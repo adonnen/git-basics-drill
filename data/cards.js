@@ -3156,7 +3156,7 @@ const CARDS = [
     "author date     when the change was written    (survives a rebase)",
     "committer date  when this commit was made      (reset by a rebase)",
     "",
-    "git log --pretty=format:'%h %ad %cd %s' --date=short"
+    "git log --pretty=format:'%h %ad %cd %s' --date=iso"
   ],
   proGit:   "Git-Tools-Rewriting-History",
   bottomUp: "doing-a-soft-reset"
@@ -4875,8 +4875,8 @@ const CARDS = [
     "`--since=2.weeks --until=1.week` is the week before last. They filter on the",
     "committer date, and a rebase resets the committer date. So work written a",
     "month ago and rebased yesterday counts as yesterday's here. To compare,",
-    "`--pretty=format:\"%h %ad %cd %s\" --date=short` prints both dates side by",
-    "side."
+    "`--pretty=format:\"%h %ad %cd %s\" --date=iso` prints both dates side by",
+    "side, with the time, so a rebase made today shows up too."
   ],
   figure: [
     "--since=1.week                  the last seven days",
