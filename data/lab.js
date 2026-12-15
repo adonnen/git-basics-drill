@@ -1214,23 +1214,32 @@ const LAB = [
   title: "Rebase onto the trunk and watch the hashes change",
   level: "basics",
   task: [
-    "Note your three commit hashes. *Rebase* the branch: replay its commits on",
-    "top of the latest `main`. Then compare the hashes, and explain why the",
-    "README change is now in your branch even though it is not one of your",
-    "commits."
+    "Note your three commit hashes, and the two dates in the newest commit: the",
+    "*author date*, when the change was written, and the *committer date*, when",
+    "the commit itself was made. `git log` has a `fuller` format that shows both.",
+    "*Rebase* the branch: replay its commits on top of the latest `main`. Then",
+    "compare the hashes and the dates, and explain why the README change is now",
+    "in your branch even though it is not one of your commits."
   ],
   solution: [
     "git log --oneline -3           # write these hashes down",
+    "git log -1 --format=fuller     # and these dates: right now they are equal",
     "",
     "git rebase main",
     "",
     "git log --oneline -3           # same messages, DIFFERENT hashes",
     "git log --oneline -5           # \"Expand README\" now sits below your work",
+    "git log -1 --format=fuller     # same AuthorDate, a new CommitDate",
     "",
     "# the replayed commits are copies with a new parent (the commit before them).",
     "# A commit's hash is computed from everything in it, its parent included, so",
     "# their hashes had to change. main's commit is not yours: it is an ancestor of",
-    "# your branch, meaning a commit further back in its history"
+    "# your branch, meaning a commit further back in its history",
+    "#",
+    "# a copy keeps the author date, because the change was written when it was,",
+    "# and gets a new committer date, because the copy was made just now. A plain",
+    "# git log shows only the author date, so a rebased branch still looks as old",
+    "# as the work in it"
   ]
 },
 
