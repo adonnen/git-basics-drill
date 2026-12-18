@@ -39,6 +39,7 @@ const REFERENCES = {
       "Git-Branching-Remote-Branches": "3.5 — Remote Branches",
       "Git-Internals-Git-References": "10.3 — Git References",
       "Git-Internals-Maintenance-and-Data-Recovery": "10.7 — Maintenance and Data Recovery",
+      "Git-Internals-The-Refspec": "10.5 — The Refspec",
       "Git-Tools-Advanced-Merging": "7.8 — Advanced Merging",
       "Git-Tools-Credential-Storage": "7.14 — Credential Storage",
       "Git-Tools-Debugging-with-Git": "7.10 — Debugging with Git",
@@ -82,7 +83,8 @@ const REFERENCES = {
       "git-push#Documentation/git-push.txt---force-if-includes": "git push --force-if-includes",
       "git-push#Documentation/git-push.txt---force-with-lease": "git push --force-with-lease",
       "git-revert#Documentation/git-revert.txt--mparent-number": "git revert -m",
-      "git-revert#_examples": "git revert examples"
+      "git-revert#_examples": "git revert examples",
+      "git-worktree#Documentation/git-worktree.txt-addpathcommit-ish": "git worktree add"
     }
   }
 

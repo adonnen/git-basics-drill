@@ -109,22 +109,10 @@ you, so you have to know the tool to get there. The solution sits underneath,
 blurred and unselectable, until you press **show solution** or click the
 blurred block itself.
 
-Acts I–IX build a single repository from nothing. Act VIII keeps a long-lived
-`release` branch beside `main`, one branching model among several, and works
-through getting a single fix into it: copying the fix with `cherry-pick -x`,
-watching the next merge of `main` into `release` bring the original into a
-branch that already holds its copy, and merging one fix into both branches as
-the same commit. Its last two steps repair commits that landed on the wrong
-branch: first by moving `main`'s label up to them with
-`git fetch . source:target`, then, once commits of your own sit under them, by
-copying only the misplaced ones and resetting the branch. Three acts are marked
-**optional**: VI puts a file into the
-repository's root commit, IX looks at the refs behind the branch names and at
-commits that sit on no branch, and X adds a remote. Skipping them leaves the
-acts after them working. Act X has you create a bare repository next door to
-act as the "server", so you practise `push`, `pull`, tracking branches,
-`--force-with-lease`, pruning and tagging a release locally, with no account
-anywhere.
+Acts I–IX build a single repository from nothing. Acts VI, IX and X are marked
+**optional**, and skipping them leaves the acts after them working. Act X has
+you create a bare repository next door to act as the "server", so you practise
+working with a remote on your own machine, with no account anywhere.
 
 The steps grow a small Python module, but the code is only a prop, and your own
 files work too. Wherever the git lesson needs an edit of a particular shape, such

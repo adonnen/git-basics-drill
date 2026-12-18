@@ -3722,6 +3722,140 @@ const CARDS = [
 },
 
 {
+  stage:    "09 cherry-picking",
+  level:    "intermediate",
+  question: "Three commits that belong on `main` landed on your branch `topic`. Do you move `main`'s label, or copy the commits?",
+  answer: [
+    "Ask what `main` lacks:",
+    "$ git log --oneline main..topic",
+    "If the list is the three and nothing else, move the label. If commits of",
+    "your own show under them, the label would take those along, so copy the",
+    "three.",
+    "| the three alone, so move the label:",
+    "|   C1 ── C2 ── T1 ── T2 ── T3              ← topic",
+    "|         ↑ main",
+    "| yours under them, so copy:",
+    "|   C1 ── C2 ── F1 ── F2 ── T1 ── T2 ── T3  ← topic",
+    "|         ↑ main"
+  ],
+  detail: [
+    "Git commits on whatever branch is checked out, so a commit lands on the",
+    "wrong one when you forget to switch, or when a script, an editor agent or a",
+    "second terminal commits while your branch is the one checked out. `T` marks",
+    "those commits here, whoever made them. Moving the label is a fast-forward",
+    "(stage 04): `main` is an ancestor of the three, so it only gains them, and",
+    "they keep their hashes. That makes it the cheaper repair. One commit of",
+    "your own between `main` and the three rules it out, because a branch name",
+    "brings along everything behind the commit it points at. So does a new",
+    "commit on `main` itself: no fast-forward exists then, and the three are",
+    "copied as well. The next two cards make each repair."
+  ],
+  figure: [
+    "$ git log --oneline main..topic",
+    "ae346ae Add the retry note         ┐",
+    "7cd3c5f Document the timeout       │ belong on main",
+    "e098019 Fix the default port       ┘",
+    "897de96 Draft the report layout    ┐ yours: the label cannot",
+    "9f343cb Start the report           ┘ move past them alone"
+  ],
+  proGit:   "Git-Tools-Revision-Selection"
+},
+
+{
+  stage:    "09 cherry-picking",
+  level:    "intermediate",
+  question: "Three commits that belong on `main` sit right on its tip, on your branch `topic`. Move `main` up to them without leaving `topic`.",
+  answer: [
+    "$ git fetch . topic:main",
+    "The dot names this repository as the place to fetch from, and `topic:main`",
+    "says: read `topic` there, write `main` here. Nothing is copied.",
+    "| before  C1 ── C2 ── T1 ── T2 ── T3   ← topic (HEAD)",
+    "|               ↑ main",
+    "| after   C1 ── C2 ── T1 ── T2 ── T3   ← topic (HEAD), main"
+  ],
+  detail: [
+    "A fetch moves a branch only as a fast-forward, so `main` can gain commits",
+    "this way and cannot lose one. Asked for any other move, git prints",
+    "`! [rejected] ... (non-fast-forward)` and leaves `main` where it was. Your",
+    "index and your files are not touched, so staged and unfinished work stays",
+    "as it is. Two limits apply. The branch you are on cannot be the target:",
+    "`fatal: refusing to fetch into branch 'refs/heads/topic' checked out at",
+    "...`. And the source must be a branch name, a tag name or a full",
+    "40-character hash. A short hash fails with `couldn't find remote ref`, and",
+    "`topic~1` with `invalid refspec`, git's word for the `source:target` pair.",
+    "With a remote's name in place of the dot, the same form brings your local",
+    "`main` up to the server's while you stay on your branch: `git fetch origin",
+    "main:main`."
+  ],
+  figure: [
+    "three ways to move main up to topic",
+    "",
+    "                              you stay    only a",
+    "                              on topic    fast-forward",
+    "git fetch . topic:main        yes         yes",
+    "git switch main, then",
+    "  git merge --ff-only topic   no          yes",
+    "git branch -f main topic      yes         no: it moves main",
+    "                                          anywhere, backward too",
+    "",
+    "$ git fetch . topic:main",
+    "From .",
+    "   39aa5fc..3d5e699  topic      -> main"
+  ],
+  proGit:   "Git-Internals-The-Refspec",
+  lab:      "Move main up without leaving your branch"
+},
+
+{
+  stage:    "09 cherry-picking",
+  level:    "intermediate",
+  question: "The three commits that belong on `main` sit on top of two commits of your own, on `topic`. Move only the three.",
+  answer: [
+    "Copy them onto `main`, then take the originals off your branch:",
+    "$ git switch main",
+    "$ git cherry-pick topic~3..topic",
+    "$ git switch topic",
+    "$ git reset --hard HEAD~3",
+    "| before  C1 ── C2 ── F1 ── F2 ── T1 ── T2 ── T3  ← topic",
+    "|               ↑ main",
+    "| after   C1 ── C2 ── T1'── T2'── T3'             ← main",
+    "|                 \\",
+    "|                  F1 ── F2                       ← topic"
+  ],
+  detail: [
+    "Count from the tip. `HEAD` is the newest of the three, so `HEAD~3` is the",
+    "commit under them, the last one of your own: the range starts after it, and",
+    "the reset puts the branch back on it. `git log --oneline -1 HEAD~3` names",
+    "it before you reset. The copies are new commits. Each has a new hash, the",
+    "old author date and a committer date of now (stage 08), so a message or a",
+    "note that quoted an old hash now points at a commit no branch holds. The",
+    "reset takes the originals off the branch, and only the reflog still lists",
+    "them. Two things can stop you on the way. `git switch main` refuses while a",
+    "staged or unstaged change touches a file that differs between the two",
+    "branches, so commit or stash first. And a pick stops on a conflict when",
+    "one of the three changed lines your own commits had changed, because",
+    "`main` holds those lines without your change. A rebase makes the same",
+    "copies without checking `main` out: start a temporary branch at `topic`,",
+    "run `git rebase --onto main topic~3` on it, then fast-forward `main` to it",
+    "as on the previous card."
+  ],
+  figure: [
+    "                original, on no    its copy",
+    "                branch any more    on main",
+    "hash            ae346ae            8ff823d",
+    "author date     20:12:07           20:12:07    kept",
+    "committer date  20:12:07           20:13:22    new",
+    "",
+    "$ git reflog -2 topic",
+    "897de96 topic@{0}: reset: moving to HEAD~3",
+    "ae346ae topic@{1}: commit: Add the retry note"
+  ],
+  proGit:   "Distributed-Git-Maintaining-a-Project",
+  bottomUp: "doing-a-hard-reset",
+  lab:      "Move only the commits that are not yours"
+},
+
+{
   stage:    "10 undo · reflog",
   level:    "basics",
   question: "Unstage a file but keep your edits in the working tree?",
@@ -4888,6 +5022,45 @@ const CARDS = [
   ],
   proGit:   "Git-Basics-Viewing-the-Commit-History",
   bottomUp: "a-commit-by-any-other-name"
+},
+
+{
+  stage:    "13 daily practice",
+  level:    "intermediate",
+  question: "You keep a branch checked out for days, and commits meant for `main` keep landing on it. Stop that at the source?",
+  answer: [
+    "Give the branch a folder of its own and leave `main` checked out in the",
+    "first one:",
+    "$ git switch main",
+    "$ git worktree add ../project-topic topic",
+    "| project/         main    scripts and tools commit here",
+    "| project-topic/   topic   your long work"
+  ],
+  detail: [
+    "A *working tree* is the folder that holds the checked-out files. A",
+    "repository starts with one, and `git worktree add` attaches another: a",
+    "second folder with its own HEAD, index and files, over the same commits and",
+    "branches. Nothing is pushed or pulled between the two, and a commit made in",
+    "one shows in the other's `git log` at once. Git keeps a branch to one",
+    "folder. `git switch topic` in the first folder now fails with `fatal:",
+    "'topic' is already used by worktree at ...`, which is also why you switch",
+    "to `main` before adding the folder. A fetch that writes a branch checked",
+    "out in either folder is refused, so `git fetch . topic:main` (stage 09) no",
+    "longer works from the new one. `git worktree list` shows the folders, and",
+    "`git worktree remove ../project-topic` takes the folder away and keeps the",
+    "branch."
+  ],
+  figure: [
+    "$ git worktree add ../project-topic topic",
+    "Preparing worktree (checking out 'topic')",
+    "HEAD is now at 897de96 Draft the report layout",
+    "",
+    "$ git worktree list",
+    "/home/you/project       8ff823d [main]",
+    "/home/you/project-topic 897de96 [topic]"
+  ],
+  proGit:   "Git-Branching-Branching-Workflows",
+  manual:   "git-worktree#Documentation/git-worktree.txt-addpathcommit-ish"
 },
 
 {
