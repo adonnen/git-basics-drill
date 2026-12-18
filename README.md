@@ -114,7 +114,11 @@ Acts I–IX build a single repository from nothing. Act VIII keeps a long-lived
 through getting a single fix into it: copying the fix with `cherry-pick -x`,
 watching the next merge of `main` into `release` bring the original into a
 branch that already holds its copy, and merging one fix into both branches as
-the same commit. Three acts are marked **optional**: VI puts a file into the
+the same commit. Its last two steps repair commits that landed on the wrong
+branch: first by moving `main`'s label up to them with
+`git fetch . source:target`, then, once commits of your own sit under them, by
+copying only the misplaced ones and resetting the branch. Three acts are marked
+**optional**: VI puts a file into the
 repository's root commit, IX looks at the refs behind the branch names and at
 commits that sit on no branch, and X adds a remote. Skipping them leaves the
 acts after them working. Act X has you create a bare repository next door to
