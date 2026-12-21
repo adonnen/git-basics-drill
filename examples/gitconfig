@@ -302,7 +302,11 @@
 [pull]
     # Replay your local commits on top of what arrives, instead of building a
     # merge commit for every pull. Keeps history readable on a shared trunk.
-    rebase = true
+    # `merges` also keeps a merge commit you made and have not pushed yet;
+    # `true` drops it with no warning. Where a server accepts straight history
+    # only, set `true` in that one repository:
+    #     git config pull.rebase true
+    rebase = merges
 
 [rebase]
     # Start a rebase even with a dirty working tree: git stashes your changes,

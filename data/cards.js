@@ -2706,7 +2706,7 @@ const CARDS = [
   question: "Pull, but replay your local commits on top of the incoming ones instead of merging?",
   answer: [
     "$ git pull --rebase",
-    "$ git config --global pull.rebase true"
+    "$ git config --global pull.rebase merges"
   ],
   detail: [
     "On a shared branch, each pull that merges leaves a commit such as “Merge",
@@ -2714,7 +2714,8 @@ const CARDS = [
     "nothing useful. Rebasing on pull keeps your commits in a line on top of what",
     "arrived, at the cost of replaying them, which can conflict once per commit.",
     "With no setting, a pull where both sides have new commits stops and asks you",
-    "to choose."
+    "to choose. The value `true` replays in the same way, but it drops a merge",
+    "commit you have not pushed yet (stage 14)."
   ],
   figure: [
     "merge-pull:  … ── origin work ──┐",

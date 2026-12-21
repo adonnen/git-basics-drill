@@ -248,7 +248,7 @@ Start with these on day one:
     fixit  = commit --amend --no-edit              # fold a forgotten file in
 
 [pull]
-    rebase = true          # replay your commits on top, no merge commit
+    rebase = merges        # replay your commits on top, keep your own merges
 [merge]
     conflictStyle = zdiff3 # show the ancestor inside a conflict (git 2.35+)
 [rerere]
