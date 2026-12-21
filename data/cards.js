@@ -5176,6 +5176,168 @@ const CARDS = [
 {
   stage:    "14 gotchas",
   level:    "intermediate",
+  question: "You merged `feature` with `--no-ff`, then pressed your editor's sync button. Nobody else had pushed and git reported no error, but the merge commit is gone from `git lg`. What happened?",
+  answer: [
+    "The button ran `git pull`, then `git push`. With `pull.rebase` set to",
+    "`true`, that pull is a rebase. A rebase replays ordinary commits and leaves",
+    "merge commits out, and the push sent the result.",
+    "| before  C1 ── C2 ────────── M    ← main (HEAD)",
+    "|                 \\           │",
+    "|                  F1 ── F2 ──┘    ← feature",
+    "| after   C1 ── C2 ── F1 ── F2     ← main (HEAD), feature"
+  ],
+  detail: [
+    "The server had nothing new, so you would expect the pull to do nothing. It",
+    "does nothing when your unpushed commits form a straight line on top of",
+    "`origin/main`: git prints `Current branch main is up to date.` One merge",
+    "commit among them is enough to make git run the rebase anyway. Here F1 and",
+    "F2 already sat in a line on C2, so they kept their hashes and only M was",
+    "left out. M's message went with it. So does any change made in the merge",
+    "commit itself, again with no warning. Two traces remain. The pull printed",
+    "`Successfully rebased and updated refs/heads/main.`, a line an editor may",
+    "show only in its output panel. And the reflog, below, has a rebase right",
+    "after the merge. The words in front of `(start)` are the command that ran,",
+    "so a pull you did not type shows up there too. All this needs a `main` you",
+    "push to yourself. Where pull requests are merged on the server, the merge",
+    "commit reaches you by fetch, and no pull of yours replays it."
+  ],
+  figure: [
+    "$ git reflog",
+    "7948586 HEAD@{0}: pull --tags origin main (finish): ...",
+    "7948586 HEAD@{1}: pull --tags origin main (start): ...",
+    "a0a2c14 HEAD@{2}: merge feature: Merge made by ...   ← M"
+  ],
+  proGit:   "Git-Branching-Rebasing",
+  lab:      "Lose a merge to a pull, then put it back"
+},
+
+{
+  stage:    "14 gotchas",
+  level:    "intermediate",
+  question: "A pull dropped your merge commit, and the straight history is already on the server. Put the merge back without a force-push?",
+  answer: [
+    "Find the merge in the reflog, check that the server has nothing it lacks,",
+    "then go back to it and push:",
+    "$ git reflog",
+    "$ git log --oneline a0a2c14..origin/main    # prints nothing",
+    "$ git reset --hard a0a2c14",
+    "$ git push"
+  ],
+  detail: [
+    "The push is a fast-forward because of M's second parent. The pull left the",
+    "server's `main` on F2, the tip of `feature`, and F2 is what M merged in. So",
+    "M is one commit ahead of the server:",
+    "| C1 ── C2 ────────── M    ← main (HEAD)",
+    "|         \\           │",
+    "|          F1 ── F2 ──┘    ← origin/main",
+    "Push before anything pulls. While `pull.rebase` is still `true`, another",
+    "pull drops M again. The reset throws away uncommitted edits, so commit or",
+    "stash them first. It also takes commits made after the pull off the branch.",
+    "Copy those back from the reflog with `git cherry-pick` before you push. If",
+    "the range check lists commits, the server has gone past M: you pushed a",
+    "later commit too, or the pull brought in someone's work and replayed F1 and",
+    "F2 on top of it as copies. A plain push is then rejected. On a shared `main`",
+    "leave the straight history as it is, since a merge commit is not worth a",
+    "force-push there."
+  ],
+  figure: [
+    "git log --oneline a0a2c14..origin/main",
+    "",
+    "prints nothing    M holds all the server has",
+    "                  → reset, then a plain push",
+    "prints commits    the server has gone past M",
+    "                  → a plain push is rejected"
+  ],
+  proGit:   "Git-Internals-Maintenance-and-Data-Recovery",
+  bottomUp: "doing-a-hard-reset",
+  lab:      "Lose a merge to a pull, then put it back"
+},
+
+{
+  stage:    "14 gotchas",
+  level:    "intermediate",
+  question: "Keep replaying your commits on every pull, without losing a merge commit you have not pushed yet?",
+  answer: [
+    "$ git config --global pull.rebase merges",
+    "Your commits still go on top of what arrived, and a merge commit among them",
+    "is made again there. For a single pull, use `git pull --rebase=merges`."
+  ],
+  detail: [
+    "With nothing new on the server, M stays as it is and keeps its hash. When a",
+    "teammate's T1 has arrived, F1 and F2 are copied onto it and the copies are",
+    "merged, under M's message:",
+    "| C1 ── C2 ── T1 ──────────── M'   ← main (HEAD)",
+    "|               \\             │",
+    "|                F1'── F2'────┘",
+    "Git runs the merge again and does not copy M's content. A conflict you",
+    "resolved in M therefore stops the pull a second time. `rerere` (stage 07)",
+    "fills in the resolution if it recorded one, and you stage the file and",
+    "continue. A change you added to M outside any conflict is lost. And",
+    "`feature` still points at the original F2, so git does not count it as",
+    "merged. You avoid all three by pushing a merge before you pull again. If the",
+    "push is rejected and the merge is all you have unpushed, redo it: `git reset",
+    "--hard origin/main`, then merge again. `true` is the better value when you",
+    "do not want the merge commit, for example where the server accepts straight",
+    "history only. Set it in that one repository: `git config pull.rebase true`."
+  ],
+  figure: [
+    "M is a merge commit you have not pushed",
+    "",
+    "pull.rebase   server unchanged   server has new commits",
+    "false         M kept             M kept, plus a new merge",
+    "true          M dropped          M dropped",
+    "merges        M kept             M made again on top"
+  ],
+  proGit:   "Git-Branching-Rebasing",
+  manual:   "git-pull#Documentation/git-pull.txt---rebasetruemergesfalseinteractive",
+  lab:      "Lose a merge to a pull, then put it back"
+},
+
+{
+  stage:    "14 gotchas",
+  level:    "intermediate",
+  question: "Your pull request's branch is behind `main`. How do you update it, and why not finish with the editor's sync button?",
+  answer: [
+    "If the branch is yours alone, rebase it and force-push:",
+    "$ git fetch",
+    "$ git rebase origin/main",
+    "$ git push --force-with-lease --force-if-includes",
+    "If someone else has it too, run `git merge origin/main` and push at once.",
+    "The sync button pulls before it pushes, and that pull can copy `main`'s",
+    "commits onto your branch."
+  ],
+  detail: [
+    "After the rebase your branch is C1, T1, F1', and the server still holds the",
+    "old F1. Sync pulls that F1 back in. It skips F1', because F1 already makes",
+    "the same change, and replays T1, a teammate's commit from `main`:",
+    "| C1 ── T1         ← origin/main",
+    "|   \\",
+    "|    F1 ── T1'     ← feature (HEAD), origin/feature",
+    "The push that follows needs no force, so nothing stops it, and the review",
+    "shows T1 as part of your change. After a merge, sync builds the same graph",
+    "when `pull.rebase` is `true`. To repair either, run `git rebase origin/main`",
+    "again, which drops the copy, and force-push as above. Once your own push has",
+    "gone through, sync is harmless, because the server has nothing old to bring",
+    "back. Merging also suits two cases on a branch of your own: a conflict that a",
+    "rebase stops on commit after commit, and a pull request that will be",
+    "squashed into one commit, since the branch's history disappears anyway."
+  ],
+  figure: [
+    "pressing sync before you have pushed the update",
+    "",
+    "pull.rebase   after a rebase       after a merge",
+    "true          T1 copied            T1 copied",
+    "merges        T1 copied            merge kept",
+    "false         F1 twice, and an     merge kept",
+    "              extra merge"
+  ],
+  proGit:   "Git-Branching-Rebasing",
+  lab:      "Follow the bad hint, and watch what it builds"
+},
+
+{
+  stage:    "14 gotchas",
+  level:    "intermediate",
   question: "`--since` combined with `--graph --all` returns a set that looks arbitrary. What is going on?",
   answer: [
     "`--since` cuts the walk short: git follows parents from each starting point",
