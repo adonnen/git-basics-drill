@@ -2491,7 +2491,8 @@ const CARDS = [
     "",
     "error: cannot rebase: You have unstaged changes."
   ],
-  proGit:   "Git-Branching-Rebasing"
+  proGit:   "Git-Branching-Rebasing",
+  lab:      "Reorder a branch so that main can take one commit"
 },
 
 {
@@ -3315,7 +3316,8 @@ const CARDS = [
     "                    ↑ conflicts: the code F3 edits no longer exists"
   ],
   proGit:   "Git-Tools-Rewriting-History",
-  bottomUp: "interactive-rebasing"
+  bottomUp: "interactive-rebasing",
+  lab:      "Delete a line from the rebase list, then rescue the commit"
 },
 
 {
