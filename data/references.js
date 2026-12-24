@@ -1,6 +1,6 @@
 /* =============================================================================
-   references.js: the two books and the manual a card can link to, and the
-   aliases.
+   references.js: the two books and the two manuals a card can link to, and
+   the aliases.
 
    A card names a section with a short key instead of a full URL, so the same
    section can be reused by many cards and fixed in one place if it moves.
@@ -75,10 +75,12 @@ const REFERENCES = {
     }
   },
 
-  // git's own manual, for features newer than both books. A key is a page
+  // git's own manual, for facts that are in neither book. A key is a page
   // name and the anchor git-scm.com gives the option on it. If the anchor
-  // has moved, the link still opens the right page, just at the top.
+  // has moved, the link still opens the right page, just at the top. The
+  // "name" stands in front of every link to this manual.
   manual: {
+    name: "git manual",
     base: "https://git-scm.com/docs/",
     sections: {
       "git-add#Documentation/git-add.txt---resolved": "git add --resolved",
@@ -130,6 +132,21 @@ const REFERENCES = {
       "gitrevisions#Documentation/gitrevisions.txt-ORIGHEAD": "gitrevisions: ORIG_HEAD",
       "gitrevisions#Documentation/gitrevisions.txt-branchnamepushegmasterpushp": "gitrevisions: @{push}",
       "gitworkflows#_merging_upwards": "gitworkflows: merging upwards"
+    }
+  },
+
+  // OpenSSH's manual, for the cards on SSH keys. Its keys work like those of
+  // git's manual, and a card names them in the same field, `manual`.
+  openssh: {
+    name: "OpenSSH manual",
+    base: "https://man.openbsd.org/",
+    sections: {
+      "ssh#T": "ssh -T",
+      "ssh-keygen#l": "ssh-keygen -l",
+      "ssh-keygen#t": "ssh-keygen -t",
+      "ssh_config#AddKeysToAgent": "ssh_config: AddKeysToAgent",
+      "ssh_config#IdentitiesOnly": "ssh_config: IdentitiesOnly",
+      "ssh_config#IdentityFile": "ssh_config: IdentityFile"
     }
   }
 

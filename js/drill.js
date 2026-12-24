@@ -2,7 +2,7 @@
    drill.js — the engine.
 
    Reads three data files that index.html loads before it:
-     references.js  REFERENCES   the two books and their sections
+     references.js  REFERENCES   the books and manuals, and their sections
      cards.js       CARDS        the flashcards
      lab.js         LAB          the exercise
 
@@ -481,6 +481,15 @@ function setLink(anchor, href, label){
   anchor.hidden = false;
 }
 
+/** Find the manual page that a card names, in git's manual or in OpenSSH's.
+    Returns its address and its label, or null when neither list has the key. */
+function manualPage(key){
+  const manual = [REFERENCES.manual, REFERENCES.openssh].find(m => m.sections[key]);
+  return manual
+    ? { href: manual.base + key, label: manual.name + ' — ' + manual.sections[key] }
+    : null;
+}
+
 function openDetails(){
   const card = current();
   if(!card) return;
@@ -501,11 +510,8 @@ function openDetails(){
           section ? bottomUp.base + section.path : null,
           section ? 'Git from the Bottom Up — ' + section.title : null);
 
-  const manual = REFERENCES.manual;
-  const page   = card.manual && manual.sections[card.manual];
-  setLink(el.mLink3,
-          page ? manual.base + card.manual : null,
-          page ? 'git manual — ' + page : null);
+  const page = manualPage(card.manual);
+  setLink(el.mLink3, page && page.href, page && page.label);
 
   el.backdrop.hidden = false;
   el.mClose.focus();
@@ -1200,7 +1206,7 @@ function validateData(){
     if(card.bottomUp && !REFERENCES.bottomUp.sections[card.bottomUp]){
       problems.push(where + ': "' + card.bottomUp + '" is not in references.js');
     }
-    if(card.manual && !REFERENCES.manual.sections[card.manual]){
+    if(card.manual && !manualPage(card.manual)){
       problems.push(where + ': "' + card.manual + '" is not in references.js');
     }
     // A misspelt level is the one mistake here that hides rather than shows:

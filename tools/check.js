@@ -387,18 +387,21 @@ api.pos = 0;
 
 /* -------------------------------------------------------- details pop-up
    The fine print links every card to Pro Git, and to Git from the Bottom Up
-   and git's own manual when the card names a section there. The manual link
-   is the one most often absent, so both sides of it are checked. */
+   and a manual, git's or OpenSSH's, when the card names a section there. The
+   manual link is the one most often absent, so both sides of it are checked. */
 
 console.log('\ndetails pop-up');
-const cited = api.visible().filter(i => api.DECK[i].manual);
-check(cited.length > 0, cited.length + ' cards cite the manual');
-showCard(cited[0], 'answer');
-api.openDetails();
-check(!api.el.mLink3.hidden &&
-      api.el.mLink3.href === api.REFERENCES.manual.base + api.DECK[cited[0]].manual,
-      'a card citing the manual links to its page and anchor');
-api.closeDetails();
+for (const manual of [api.REFERENCES.manual, api.REFERENCES.openssh]) {
+  const cited = api.visible().filter(i => manual.sections[api.DECK[i].manual]);
+  check(cited.length > 0, cited.length + ' cards cite the ' + manual.name);
+  if (!cited.length) continue;
+  showCard(cited[0], 'answer');
+  api.openDetails();
+  check(!api.el.mLink3.hidden &&
+        api.el.mLink3.href === manual.base + api.DECK[cited[0]].manual,
+        'a card citing the ' + manual.name + ' links to its page and anchor');
+  api.closeDetails();
+}
 showCard(api.visible().find(i => !api.DECK[i].manual), 'answer');
 api.openDetails();
 check(api.el.mLink3.hidden, 'a card citing no manual page shows no manual link');

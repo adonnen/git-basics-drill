@@ -4830,7 +4830,8 @@ const CARDS = [
     "~/.ssh/github_personal       private: never leaves the machine",
     "~/.ssh/github_personal.pub   public: safe to share"
   ],
-  proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key"
+  proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key",
+  manual:   "ssh-keygen#t"
 },
 
 {
@@ -4855,7 +4856,8 @@ const CARDS = [
     "ssh -v git@github.com 2>&1 | grep -i 'offering\\|accepted'",
     "    ↑ which key file the server accepted"
   ],
-  proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key"
+  proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key",
+  manual:   "ssh-keygen#l"
 },
 
 {
@@ -4883,7 +4885,8 @@ const CARDS = [
     "",
     "~/.ssh/config must be yours, and not writable by anyone else"
   ],
-  proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key"
+  proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key",
+  manual:   "ssh_config#IdentityFile"
 },
 
 {
@@ -4912,7 +4915,8 @@ const CARDS = [
     "",
     "clone with: git@github-work:org/repo.git"
   ],
-  proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key"
+  proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key",
+  manual:   "ssh_config#IdentitiesOnly"
 },
 
 {
@@ -4951,7 +4955,8 @@ const CARDS = [
     "         Get-Service ssh-agent | Set-Service -StartupType Automatic",
     "         Start-Service ssh-agent"
   ],
-  proGit:   "Git-Tools-Credential-Storage"
+  proGit:   "Git-Tools-Credential-Storage",
+  manual:   "ssh_config#AddKeysToAgent"
 },
 
 {
@@ -4977,7 +4982,8 @@ const CARDS = [
     "",
     "$ ssh -T git@example.com exit   ← same test, your server"
   ],
-  proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key"
+  proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key",
+  manual:   "ssh#T"
 },
 
 {
