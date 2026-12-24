@@ -1,17 +1,19 @@
 /* =============================================================================
-   references.js: the two books and the two manuals a card can link to, and
-   the aliases.
+   references.js: the books and manuals that a card can link to, and the
+   aliases.
 
-   A card names a section with a short key instead of a full URL, so the same
-   section can be reused by many cards and fixed in one place if it moves.
+   A card names a section with a short key, and this file has the address for
+   each key. So many cards can link to the same section, and if the section
+   moves, you correct the address in one place.
 
-   To add a section, put a new line in the right "sections" list, then use its
-   key as a card's `proGit`, `bottomUp` or `manual` field. If a card names a
-   key that is not here, the browser console says so on the next reload.
+   To add a section, write a new line in the right "sections" list. Then write
+   its key into the `proGit`, `bottomUp` or `manual` field of a card. If a card
+   has a key that is not in this file, the browser console says so when you
+   reload the page.
 
-   ALIASES, at the foot of this file, is what makes `git lg` in a card's text
-   into something you can click. Its expansions are copied from
-   examples/gitconfig and `tools/check.js` fails if the two ever disagree.
+   ALIASES, at the end of this file, makes an alias such as `git lg` clickable
+   in the text of a card. The definitions are copied from examples/gitconfig,
+   and `tools/check.js` fails when a definition is different in the two files.
    ============================================================================= */
 
 const REFERENCES = {
@@ -75,10 +77,10 @@ const REFERENCES = {
     }
   },
 
-  // git's own manual, for facts that are in neither book. A key is a page
-  // name and the anchor git-scm.com gives the option on it. If the anchor
-  // has moved, the link still opens the right page, just at the top. The
-  // "name" stands in front of every link to this manual.
+  // git's own manual, for facts that are in neither book. A key is the name
+  // of a page and an anchor, which is the place of one option on this page. If
+  // git-scm.com changes the anchor, the link still opens the right page, but
+  // at the top. git drill shows "name" in front of every link to this manual.
   manual: {
     name: "git manual",
     base: "https://git-scm.com/docs/",
@@ -175,65 +177,67 @@ const REFERENCES = {
 
 
 /* -----------------------------------------------------------------------------
-   The aliases the cards mention.
+   The aliases that a card can mention.
 
-   Write `git lg` in a card, between backticks, and it becomes a chip that opens
-   what the alias expands to. Nothing else is needed: no field on the card, no
-   second mark to remember. A name that is not listed here stays plain code, so
-   `git status` is left alone.
+   Write `git lg` in a card, between backticks, and the page shows it as a
+   button. The button opens a pop-up with the definition of the alias. A name
+   that is not in this list, such as `git status`, stays normal code.
 
-   To add one: copy its definition out of examples/gitconfig, exactly as it
-   stands there, and write a sentence saying what it does for you. The check script
-   compares the two and fails on drift.
+   To add an alias, copy its definition from examples/gitconfig without any
+   change, and write a sentence that says what the alias does. The check script
+   compares the two definitions and fails when they are different.
    -------------------------------------------------------------------------- */
 
 const ALIASES = {
 
   lg: {
     expands: "log --all --oneline --graph --decorate",
-    note: "The shape of the whole repository in one screen: every branch and every " +
-          "tag, drawn as a graph. The one alias to learn first."
+    note: "Draws the history of the whole repository as a graph, with the names of all " +
+          "branches and tags. A tag is a fixed name for a commit. Learn this alias first."
   },
 
   s: {
     expands: "status -sb",
-    note: "Status without the tutorial: one line per file, plus a branch line at " +
-          "the top saying how far ahead or behind you are."
+    note: "A short status. The first line shows your branch. If the branch is connected " +
+          "to a branch on a server, the line also shows how many commits you are ahead or " +
+          "behind. Then there is one line for each changed or new file."
   },
 
   fixit: {
     expands: "commit --amend --no-edit",
-    note: "Folds whatever you have staged into the last commit and keeps its " +
-          "message, so a forgotten file costs no “fix typo” commit."
+    note: "Adds the staged changes to your last commit and keeps its message, for " +
+          "example when you forgot a file. Use it only for a commit that you have not " +
+          "pushed."
   },
 
   recent: {
     expands: "branch --sort=-committerdate --format='%(HEAD) %(color:yellow)%(refname:short)%(color:reset) - %(color:dim)%(committerdate:relative)%(color:reset)'",
-    note: "Your branches in the order you last touched them, each with how long " +
-          "ago that was. Answers “what was I working on last week”."
+    note: "Lists your branches with the age of their newest commit. The branch with the " +
+          "newest commit comes first, so you see what you worked on last week."
   },
 
   first: {
     expands: "!f() { if [ \"$(git symbolic-ref --short -q HEAD)\" = main ]; then " +
              "git log --oneline --max-parents=0 HEAD; " +
              "else git log main..HEAD --oneline | tail -1; fi }; f",
-    note: "The branch's own first commit: the oldest line of `ahead`. On " +
-          "main, where that range is empty, it prints the root commit."
+    note: "Prints the first commit that your branch has and `main` does not. On `main`, " +
+          "it prints the first commit of the repository."
   },
 
   "nuke-preview": {
     expands: "!echo '── tracked changes that would be reset ──' && git diff --stat && echo '── untracked files that would be removed ──' && git clean -nd",
-    note: "Shows exactly what a full reset would destroy, and destroys nothing. " +
-          "Run it before the real thing, every time."
+    note: "Shows what `git nuke` would delete, and deletes nothing. Run it every time " +
+          "before `git nuke`."
   },
 
   nuke: {
     expands: "!f() { echo 'This discards ALL uncommitted changes AND untracked files.'; " +
              "printf 'Are you sure? (y/N) '; read ans; if [ \"$ans\" = 'y' ] || [ \"$ans\" = 'Y' ]; " +
              "then git reset --hard HEAD && git clean -fd && echo 'Done.'; else echo 'Aborted.'; fi }; f",
-    note: "Working tree back to HEAD and untracked files gone, after asking. It " +
-          "asks because neither half can be recovered: no reflog returns " +
-          "uncommitted work."
+    note: "Makes all tracked files the same as in your last commit, and deletes the " +
+          "untracked files. It does not delete ignored files. It asks you first, because " +
+          "you usually cannot get the deleted changes and files back: you have never " +
+          "committed them."
   }
 
 };

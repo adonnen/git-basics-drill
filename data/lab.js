@@ -1,75 +1,84 @@
 /* =============================================================================
-   lab.js: the hands-on exercise.
+   lab.js: the exercises.
 
-   A list of steps the reader works through in a real terminal. Everything up
-   to act IX stays on the reader's own machine with no remote. Three acts are
-   optional: VI rewrites the repository's root commit, IX looks at the refs
-   behind the branch names, and X adds a remote, still locally, using a bare
-   repository as the "server".
+   This file is a list of steps that the reader does in a terminal. Everything
+   happens on the reader's own computer. Three acts are optional: VI rewrites the
+   first commit of the repository, IX shows how git saves the names of branches,
+   and X adds a server, which is a bare repository in a directory next to the
+   first repository.
 
    ---------------------------------------------------------------------------
-   THE SHAPE OF A STEP
+   THE PARTS OF A STEP
    ---------------------------------------------------------------------------
    {
      title: "Delete the merged branch",
      level: "basics",                       optional, see LEVELS below
-     task: [                                what the reader has to work out
-       "Remove the branch label using the form that refuses to delete",
-       "unmerged work. Confirm the commits survived it."
+     task: [                                what the reader has to do
+       "Delete the branch `feature/queue`. Use the flag of `git branch` that",
+       "refuses to delete a branch that is not merged. Then check that its",
+       "commits are still in `main`."
      ],
-     solution: [                            shown blurred until they ask
+     solution: [                            blurred until the reader opens it
        "git branch -d feature/queue",
-       "git branch              # only main remains"
+       "git log --oneline       # the commits of the branch are still there"
      ]
    },
 
-   Write each task as a requirement, so the reader has to know the tool to find
-   the command. In "task" all five marks from cards.js work: `code`, *italic*,
-   **bold**, "$" terminal lines and "|" drawing lines. When a step needs
-   specific file content, put it in the task as a "|" block, so the reader never
-   needs the solution just to know what to type into a file. "solution" lines
-   are shown exactly as written, so indentation and comments line up.
+   A task says what the result must be. It does not show the complete command,
+   because the reader has to find it. But it gives everything else that the
+   reader needs: the names of branches and files, the text for a file, and the
+   branch that the reader must be on. If the step needs a command or a flag that
+   no earlier step at the same or a lower level has used, the task names it or
+   says where git lists it, for example `git switch -h`.
 
-   The lab is read in order too. When a step is the first at its level to use a
-   term, say what the term means in a few words, in the task or the comment
-   where it appears.
+   In "task", you can use the same five marks as in cards.js: `code`, *italic*,
+   **bold**, "$" lines and "|" lines. If the reader has to type a certain text
+   into a file, put this text into the task as "|" lines. Nobody should need the
+   solution to find out what to type. The page shows the "solution" lines as you
+   type them.
+
+   People do the steps in order. If no earlier step at the same or a lower level
+   has explained a term, explain it in a few words, in the task or in a comment
+   of the solution. If a step needs something from a later act, it says in one
+   sentence what the reader needs to know now.
 
    ---------------------------------------------------------------------------
    ACTS
    ---------------------------------------------------------------------------
-   A divider is a step with an "act" instead of a task:
+   The heading of an act is an entry with "act" and without a task:
 
      { act: "IV — divergence and a real conflict" },
      { act: "X — optional: working with a remote", optional: true },
 
-   Steps are numbered automatically, so inserting one renumbers the rest.
+   The page numbers the steps itself. If you insert a step, the numbers of all
+   later steps change.
 
-   A reader's ticked steps are remembered by the step *title*, so reordering
-   steps is free but renaming one loses its tick in progress files people have
-   already saved.
+   The page saves each tick with the *title* of the step. So you can move a step,
+   but if you change its title, every reader loses the tick for this step.
 
    ---------------------------------------------------------------------------
    LEVELS
    ---------------------------------------------------------------------------
-   A step may carry `level: "basics"` or `level: "intermediate"`, cumulative in
-   the same way as the deck, and an untagged step belongs to the full lab only.
+   A step can have `level: "basics"` or `level: "intermediate"`. The levels work
+   as in the deck, and a step without a level is only in the full lab.
 
-   The lab has a constraint the deck does not. A level's steps are run *in
-   order, in one repository*, so the surviving steps must still form a working
-   sequence: every step's required state has to be produced by an earlier step
-   at the same level, and no step may destroy state a later one needs.
+   The lab has one more rule. The reader does the steps of a level in order and
+   in one repository. So the steps of each level must also work without the steps
+   that this level hides. A step may use only files, branches and commits that an
+   earlier step at the same or a lower level has made, and no step may delete
+   what a later step needs.
 
-   That is why some steps are tagged basics while teaching nothing a beginner
-   asked for. "Add the first real source file" is there because it writes the
-   two lines act IV puts in conflict, far enough apart that git reports two
-   conflicts. "Mix the two sides, then abandon the merge" is there because its
-   `git merge --abort` is the only one in act IV, and the step after it opens a
-   fresh merge, which git refuses while MERGE_HEAD exists.
+   This is why some basics steps exist only to prepare a later step. "Add the
+   first real source file" writes the two lines that get a conflict in act IV.
+   They are far enough apart that git reports two conflicts. "Mix the two sides,
+   then abandon the merge" ends with `git merge --abort`. The next basics step
+   starts a new merge, and git refuses a new merge while the old one is not
+   finished.
 
-   So before moving a step down a level, check what its solution *produces* as
-   well as what it teaches. The acts that end up empty at a level are hidden,
-   and the numerals keep their gaps: at basics the reader sees I, II, III, IV, V,
-   X, which shows that the lab is larger than this pass through it.
+   So before you move a step to a lower level, check what its solution creates,
+   and not only what it teaches. The page hides an act that has no steps at the
+   level of the reader. The other acts keep their numbers: at basics, the reader
+   sees the acts I, II, III, IV, V and X.
    ============================================================================= */
 
 const LAB = [

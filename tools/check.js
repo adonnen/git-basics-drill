@@ -548,7 +548,7 @@ api.deserialize(JSON.stringify({
   app: 'git-drill', version: 1, marks: { kgonestale: 'got', kalsogone: 'again' }, lab: []
 }));
 check(api.el.pStatus.className.includes('err') &&
-      api.el.pStatus.textContent.includes('older deck'),
+      api.el.pStatus.textContent.includes('older version of the deck'),
       'a file from an older deck reports a failure, not "restored 0 cards"');
 
 api.deserialize('not json at all');

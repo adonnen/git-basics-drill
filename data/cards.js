@@ -1,109 +1,115 @@
 /* =============================================================================
    cards.js: the flashcards.
 
-   You do not need to know any web development to edit this file. A card is a
-   block of plain text between braces. Copy one, change the words, save, and
-   reload the page in your browser.
+   You do not need to know web development to edit this file. A card is a block
+   of text between braces, { and }. Copy a card, change the words, save the file,
+   and reload the page in your browser.
 
    ---------------------------------------------------------------------------
-   THE SHAPE OF A CARD
+   THE PARTS OF A CARD
    ---------------------------------------------------------------------------
    {
-     stage:    "02 branching",              which group the card belongs to
+     stage:    "02 branching",              the group that the card belongs to
      level:    "basics",                    optional, see LEVELS below
      question: "How do you rename a branch?",
-     answer: [                              one line per line of text
-       "Renames the branch you are on.",
-       "$ git branch -m new-name"
+     answer: [                              one text in quotes for each line
+       "This command renames the branch that you are on:",
+       "$ git branch -m <new-name>"
      ],
-     detail: [                              the longer note in the pop-up
-       "This renames only your local branch. A copy on a server keeps the",
-       "old name."
+     detail: [                              the explanation in the pop-up
+       "Git changes only the name in your repository. If you have already",
+       "pushed the branch, the server still has the old name."
      ],
-     figure: [                              a drawing for the pop-up, kept as-is
-       "before:  old-name",
-       "after :  new-name"
+     figure: [                              a drawing in the pop-up, shown as
+       "before:  old-name",                 you type it
+       "after:   new-name"
      ],
      proGit:   "Git-Branching-Branch-Management",   required
-     bottomUp: "the-beauty-of-commits",             optional, may be left out
+     bottomUp: "the-beauty-of-commits",             optional
+     manual:   "git-describe#_description",         optional, for facts that are
+                                                    in neither book
      lab:      "Delete the merged branch"           optional, see LAB FOOTNOTES
    },
+
+   `proGit`, `bottomUp` and `manual` contain keys. A key is a short name for a
+   section of a book or of a manual, and references.js lists all the keys.
 
    ---------------------------------------------------------------------------
    WRITING THE TEXT
    ---------------------------------------------------------------------------
-   Every line goes in "double quotes" and lines are separated by commas.
+   Write every line in "double quotes", with a comma between two lines. If you
+   need a " inside a line, write \" in its place.
 
-     `like this`        shows as code, in orange
-     *like this*        shows as italic
-     **like this**      shows as bold
-     $ git status       a line starting with a dollar becomes a terminal block
-     | A ── B ── C      a line starting with a bar becomes a small drawing,
-                        shown exactly as typed
+     `like this`        code, in orange
+     *like this*        italic, for a new term at the place that explains it
+     **like this**      bold
+     $ git status       a line that starts with a dollar is a terminal block
+     | A ── B ── C      a line that starts with a bar is a small drawing, shown
+                        as you type it
 
-   Several "$" or "|" lines in a row each become one block, so a two-command
-   answer is just two lines and a four-line diagram is four. Everything else is
-   plain text: write < and & normally, and do not worry about HTML.
+   Several "$" lines after each other become one block, and so do several "|"
+   lines. All other text is normal text. You can write < and & as they are, and
+   you do not need HTML.
 
-   A drawing in "answer" is shown on the card itself; the bigger "figure" below
-   is shown in the pop-up. Use the first for the shape, the second for detail.
-
-   In "figure" the lines are shown exactly as written, so drawings line up. The
-   dollar rule does not apply there.
+   A drawing in "answer" is on the card, and a drawing in "detail" is between
+   the sentences that explain it. The "figure" is below the text of the pop-up.
+   In "figure", the page shows every line as you type it, so the "$" has no
+   special meaning there. A drawing in "detail" can be at most 58 columns wide,
+   and a figure at most 75. A wider drawing gets a scrollbar.
 
    ---------------------------------------------------------------------------
    STAGES
    ---------------------------------------------------------------------------
-   Reuse one of these to add a card to it, or invent a new one and a new stage
-   appears by itself, with its own filter button:
+   To add a card to a stage, use one of these names. If you write a new name,
+   the page creates a new stage, with its own filter button.
 
      01 foundations     05 sync basics     09 cherry-picking     13 daily practice
      02 branching       06 conflicts       10 undo · reflog      14 gotchas
      03 stashing        07 rebasing        11 remotes & server   15 tags & releases
      04 merging         08 history edits   12 ssh & auth         16 release branches
 
-   Cards appear in the order they are written here, and stages in the order
-   they first appear.
+   The page shows the cards in the order of this file, and the stages in the
+   order in which they first appear.
 
-   The order is the teaching order. A card may use only terms that an earlier
-   card at its own level has explained, or that it explains itself, in a few
-   words, where the term first appears. A reader who starts at the first card
-   should never meet an unexplained term.
+   This is also the order in which people learn. A card may use a term only if
+   an earlier card at the same or a lower level has explained it, or if the card
+   explains the term itself in a few words. If a card needs something from a
+   later stage, it says in one sentence what the reader needs to know now, and
+   names the stage: "That is all you need to know about tags for now. The rest
+   is in stage 15."
 
    ---------------------------------------------------------------------------
    LEVELS
    ---------------------------------------------------------------------------
-   A card may carry `level: "basics"` or `level: "intermediate"`. The levels are
-   cumulative: the basics filter shows the basics cards, intermediate shows
-   basics *and* intermediate, and the full deck shows everything.
+   A card can have `level: "basics"` or `level: "intermediate"`. The basics
+   filter shows the basics cards. Intermediate shows basics and intermediate.
+   The full deck shows everything.
 
-   Leaving the field off is a real choice: an untagged card appears only in the
-   full deck. That errs on the safe side, since a card nobody classified stays
-   out of a beginner's first pass.
+   A card without a level is only in the full deck. So if someone forgets the
+   level, a beginner does not get a card that is too difficult.
 
-   A card belongs in basics when someone in their first month would meet it and
-   every idea it leans on is basics too. People most often miss the second
-   condition.
+   A card belongs in basics when both of these are true: people need it in their
+   first month with git, and every term in it is explained by a basics card.
+   People often forget to check the second condition.
 
    ---------------------------------------------------------------------------
    LAB FOOTNOTES
    ---------------------------------------------------------------------------
-   A card the lab practises can name the step that does it, by the step's
-   title copied exactly from lab.js. The answer side then ends in a footnote
-   naming the act and the step, and clicking it opens the lab there.
-   Progress files already know a step by its title, so the footnote uses it
-   too and survives steps being renumbered or moved.
+   If a lab step practises the same thing as the card, copy the title of the
+   step from lab.js into the field `lab`. The answer then has a footnote with
+   the act and the step, and a click on it opens the step in the lab. Because the
+   card uses the title and not the number, you can move the steps in lab.js.
 
-   The step may not sit above the card's own level: a reader at that level
-   would be sent to a step the switch hides. The console reports both a title
-   that matches nothing and a step that is out of reach.
+   The step must not have a higher level than the card. Otherwise, a reader at
+   the level of the card does not see the step. The browser console prints a
+   warning about such a step, and about a title that does not exist.
 
    ---------------------------------------------------------------------------
    IF SOMETHING GOES WRONG
    ---------------------------------------------------------------------------
-   A blank page almost always means a missing comma or quote. Open the browser
-   console (F12), which names the line. The console also lists any card with a
-   missing field or an unknown reference key.
+   If the page is blank, a comma or a quote is usually missing. Open the browser
+   console (F12, or Cmd+Option+I on a Mac). It prints the number of the line. It
+   also lists each card with a missing field or an unknown key.
    ============================================================================= */
 
 const CARDS = [
@@ -4262,7 +4268,7 @@ const CARDS = [
     "options, `main` is on C1:",
     "| C1               ← main (HEAD)",
     "|   \\",
-    "|    C2 ── C3      ← no branch, but the reflog still has them"
+    "|    C2 ── C3      ← no branch, but still in the reflog"
   ],
   figure: [
     "                 branch   index       your files",

@@ -81,7 +81,7 @@ const renderInline = text => escapeHtml(text)
     const name = code.startsWith('git ') ? code.slice(4) : '';
     return Object.hasOwn(ALIASES, name)
       ? '<button class="alias" type="button" data-alias="' + name +
-        '" title="an alias: click to see what it expands to">' + code + '</button>'
+        '" title="a git alias: click to see its definition">' + code + '</button>'
       : '<code>' + code + '</code>';
   })
   .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
@@ -547,13 +547,16 @@ function openAlias(name){
   // Shell aliases are long and full of quoting; sending someone to the file is
   // kinder than a paste that a stray quote can break.
   el.aHow.innerHTML = alias.expands.startsWith('!')
-    ? 'A shell alias: the <code>!</code> hands the rest of the line to your shell. ' +
-      'Copy this one out of <code>examples/gitconfig</code>, where it is written ' +
-      'across several lines.'
-    : 'Aliases live under <code>[alias]</code> in your git config. To add this one:' +
+    ? 'An alias is a short name for a longer command. This is a shell alias: the ' +
+      '<code>!</code> means that your shell, the program that runs the commands in your ' +
+      'terminal, runs this line. The line is long, so copy it from ' +
+      '<code>examples/gitconfig</code> in the repository of git drill.'
+    : 'An alias is a short name for a longer command. To add this alias to your ' +
+      'settings, run:' +
       '<span class="cmdline">git config --global alias.' + name + ' ' +
       escapeHtml(shellQuote(alias.expands)) + '</span>' +
-      'Or paste the block from <code>examples/gitconfig</code> in this repository.';
+      'You can also copy it from <code>examples/gitconfig</code> in the repository of ' +
+      'git drill.';
 
   el.aliasPop.hidden = false;
   el.aClose.focus();
@@ -576,15 +579,16 @@ function showSummary(){
   const status = make('div', 'status');
   status.innerHTML = clean
     ? '$ git status<br><b>nothing to commit, working tree clean</b>'
-    : '$ git status<br><b>' + got + ' solid</b> · <b class="r">' + again + ' to revisit</b>';
+    : '$ git status<br><b>' + got + ' known</b> · <b class="r">' + again + ' to repeat</b>';
 
   const heading = make('h2', null, clean
-    ? 'All ' + list.length + ' cards solid.'
-    : again + ' card' + (again > 1 ? 's' : '') + ' need a second pass.');
+    ? 'You knew all the cards.'
+    : again + (again > 1 ? ' cards' : ' card') + ' to repeat.');
 
   const body = make('p', null, clean
-    ? 'Spaced repetition holds better than one clean pass. Run the deck again in a week.'
-    : 'Run the missed cards until the answer surfaces before the flip does.');
+    ? 'Repeat the whole deck in a week. You remember more when you repeat the cards ' +
+      'after a pause.'
+    : 'Repeat these cards until you know each answer before you flip the card.');
 
   const row = make('div', 'row');
   const button = (label, cls, fn) => {
@@ -592,7 +596,7 @@ function showSummary(){
     b.onclick = fn;
     row.appendChild(b);
   };
-  if(!clean) button('review missed (' + again + ')', 'amber', reviewMissed);
+  if(!clean) button('repeat these cards (' + again + ')', 'amber', reviewMissed);
   button('restart deck',      'ghost', () => restart(false));
   button('shuffle & restart', 'ghost', () => restart(true));
 
@@ -672,25 +676,30 @@ function buildIntro(){
   const shown = labSteps().length;
   intro.innerHTML =
     '<h2>Lab: build a repository from nothing</h2>' +
-    '<p>' + shown + ' steps in a real terminal, in a real folder on your machine. ' +
-    'Read the task, do it in your shell, then reveal the solution to check yourself.</p>' +
-    '<p>The steps grow a small Python class, <code>TaskRunner</code>, that queues work ' +
-    'and runs it. Nothing depends on it being Python, or on it ever running, so you can ' +
-    'write your own files if you prefer. A few steps need a particular kind of edit, ' +
-    'such as two changes far apart in one file. The task says when, and the solution ' +
-    'says why.</p>' +
-    '<p>' + (optionalActs || 'None') + ' of the ' + acts.length + ' acts ' +
-    (optionalActs === 1 ? 'is' : 'are') + ' marked optional and can be skipped' +
+    '<p>This lab has ' + shown + ' steps in ' + acts.length + ' parts, called acts. You do ' +
+    'the steps in your own terminal. Read the task of a step and try to do it. Then show ' +
+    'the solution, and compare it with your own commands.</p>' +
+    '<p>You need git and a terminal: Terminal on macOS or Linux, Git Bash on Windows. ' +
+    'Everything happens in a few directories on your computer, and you do not need an ' +
+    'account. In the last act, a directory on your computer does the work of a server, ' +
+    'which is a computer that keeps the shared copy of a project.</p>' +
+    '<p>The files in the lab are a small Python program. You do not need to know Python, ' +
+    'because no step runs the program, and you can also use files of your own. Some steps ' +
+    'need a special change, for example two changes that are far apart in one file. Then ' +
+    'the task says so, and the solution explains why.</p>' +
+    '<p>' +
+    (level === 'basics'
+      ? 'Do act X too, although it is marked optional. There you learn to send your work ' +
+        'to a server (push) and to get the work of other people from it (pull). '
+      : optionalActs ? 'You can skip the acts that are marked optional. ' : '') +
     (acts.length < LAB.filter(entry => entry.act).length
-      ? ', and the numbers have gaps because this level hides some acts' : '') + '. All of ' +
-    'it stays on your machine and needs no account anywhere: in the last act, a second ' +
-    'folder plays the part of a server. You need git and a shell: Terminal on macOS or ' +
-    'Linux, Git Bash on Windows.</p>' +
-    '<p>Many solution lines end with a comment after <code>#</code>. If you paste such ' +
-    'a line into zsh, the default shell on macOS, it fails on the comment. Leave the ' +
-    'comment out, or run <code>setopt interactive_comments</code> first.</p>' +
-    '<p>The last step tells you how to delete everything. Tick steps off as you go and ' +
-    'they are kept in your progress file.</p>' +
+      ? 'Some act numbers are missing, because this level does not show all acts. ' : '') +
+    'The last step deletes the directories of the lab.</p>' +
+    '<p>In the solutions, the text after <code>#</code> is a comment for you. On macOS, ' +
+    'copy the command without the comment: zsh, the program that runs your commands ' +
+    'there, does not accept comments that you paste. If you want to paste them too, run ' +
+    '<code>setopt interactive_comments</code> first.</p>' +
+    '<p>Tick each step that you have done. The page saves your ticks with your progress.</p>' +
     '<div class="lab-count" id="labCount">' + labProgressText() + '</div>';
   return intro;
 }
@@ -777,7 +786,8 @@ function buildAct(entry, tint, index){
 function setActFolded(group, folded){
   group.classList.toggle('folded', folded);
   group.fold.setAttribute('aria-expanded', String(!folded));
-  group.fold.setAttribute('aria-label', (folded ? 'unfold act ' : 'fold act ') + group.name);
+  group.fold.setAttribute('aria-label',
+    (folded ? 'show' : 'hide') + ' the steps of act ' + group.name);
 }
 
 /** Ticked over total on each act's divider, counted from the act's own steps. */
@@ -952,8 +962,10 @@ function serialize(){
 function deserialize(text){
   let data;
   try { data = JSON.parse(text); }
-  catch { return status('not valid JSON', true); }
-  if(!data || data.app !== 'git-drill' || !data.marks) return status('not a drill progress file', true);
+  catch { return status('this file is not valid JSON', true); }
+  if(!data || data.app !== 'git-drill' || !data.marks){
+    return status('this is not a progress file of git drill', true);
+  }
 
   // Card grades, matched by key so reordering the deck is harmless. Nothing is
   // committed until the tally is in: a file whose keys are hashes of questions
@@ -974,8 +986,9 @@ function deserialize(text){
   const restoredLab = labKeys ? labKeys.filter(key => LAB_STEPS.some(s => s.key === key)).length : 0;
 
   if(restored === 0 && restoredLab === 0 && unmatched){
-    return status('nothing matched · ' + unmatched + ' mark' + (unmatched === 1 ? '' : 's') +
-                  ' from an older deck', true);
+    return status('nothing restored · ' + unmatched +
+                  (unmatched === 1 ? ' grade is' : ' grades are') +
+                  ' from an older version of the deck', true);
   }
 
   if(data.theme) applyTheme(data.theme);
@@ -1009,7 +1022,7 @@ function deserialize(text){
 
   const parts = [restored + ' card' + (restored === 1 ? '' : 's')];
   if(labDone.size) parts.push(labDone.size + ' lab step' + (labDone.size === 1 ? '' : 's'));
-  if(unmatched)    parts.push(unmatched + ' unmatched');
+  if(unmatched)    parts.push(unmatched + ' grade' + (unmatched === 1 ? '' : 's') + ' lost');
   status('restored ' + parts.join(' · '));
 }
 
@@ -1092,10 +1105,13 @@ function openGate(data){
   if(count.lab) parts.push(count.lab + (count.lab === 1 ? ' lab step done' : ' lab steps done'));
 
   el.gSummary.innerHTML =
-    'This browser kept a session from ' + ago(data.saved) + ': <b>' + parts.join('</b>, <b>') + '</b>.' +
-    (count.unmatched ? ' ' + count.unmatched + ' further mark' + (count.unmatched === 1 ? '' : 's') +
-      ' belonged to cards that have since been reworded or moved, and cannot come back.' : '') +
-    ' Starting a new session discards it.';
+    'This browser has saved your session from ' + ago(data.saved) + ': <b>' +
+    parts.join('</b>, <b>') + '</b>.' +
+    (count.unmatched ? ' ' + count.unmatched + ' other ' +
+      (count.unmatched === 1
+        ? 'grade is lost, because its question has'
+        : 'grades are lost, because their questions have') + ' changed since then.' : '') +
+    ' If you start a new session, git drill deletes the saved session.';
 
   el.gate.hidden = false;
   document.body.classList.add('gated');
@@ -1137,7 +1153,7 @@ function downloadFile(text){
   a.download = 'git-drill-progress.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-  status('picker unavailable, downloaded instead');
+  status('saved as a download');
 }
 
 async function saveProgress(forcePicker){
@@ -1221,9 +1237,10 @@ function validateData(){
     if(card.lab !== undefined){
       const step = typeof card.lab === 'string' ? labStepFor(card) : undefined;
       if(!step){
-        problems.push(where + ': "lab" names no step in lab.js; copy the title exactly');
+        problems.push(where + ': "lab" is not the title of a step in lab.js; ' +
+          'copy the title exactly');
       } else if(rankOf(step) > rankOf(card)){
-        problems.push(where + ': "lab" names a step above the card\'s own level');
+        problems.push(where + ': "lab" names a step with a higher level than the card');
       }
     }
   });
@@ -1365,15 +1382,14 @@ document.addEventListener('keydown', e => {
 
 // Counts are read from the data, so adding a card or a step needs no edit here.
 el.blurb.innerHTML =
-  DECK.length + ' cards in ' + STAGES.length + ' stages, plus a ' + LAB_STEPS.length +
-  '-step lab you run in a real terminal. New to git? Set the switch to ' +
-  '<b>basics</b> and both halves shrink to the minimum you need. ' +
-  'Flip a card, then hit <b>details</b> for a figure, ' +
-  'the fine print, and links into the exact section of <i>Pro Git</i> and Wiegley’s ' +
-  '<i>Git from the Bottom Up</i>. The ' +
+  DECK.length + ' cards in ' + STAGES.length + ' stages, and a lab with ' + LAB_STEPS.length +
+  ' steps for your own terminal. New to git? Set the switch to <b>basics</b>, and you see ' +
+  'only the cards and steps that you need first. Flip a card and press <b>details</b> for ' +
+  'an explanation, a drawing, and links to the right section of the books ' +
+  '<i>Pro Git</i> and <i>Git from the Bottom Up</i>, or of a manual. The ' +
   '<a href="https://github.com/adonnen/git-basics-drill#readme" target="_blank" ' +
-  'rel="noopener noreferrer">readme</a> says what this is, how to run it offline, ' +
-  'and how to add a card of your own.';
+  'rel="noopener noreferrer">readme</a> explains how to use the page offline and how to ' +
+  'add cards of your own.';
 
 // The version arrives from data/version.js: "dev" in a local copy, the output
 // of `git describe --tags` on the published site, where the deploy workflow
@@ -1389,7 +1405,7 @@ el.blurb.innerHTML =
   // A trailing "+" marks a build past the tag: v0.0.3+ was built from commits
   // newer than release 0.0.3 — the base it grew from, never the next number.
   const label =
-    !parts ? 'an untagged copy (' + escapeHtml(VERSION) + ')'
+    !parts ? 'not a release (' + escapeHtml(VERSION) + ')'
            : 'release v' + parts.join('.') + (m[7] ? '+' : '');
   el.blurb.innerHTML += ' This copy is ' + label + '.';
 })();
@@ -1418,8 +1434,10 @@ if(stored){
   if(count.cards || count.lab) openGate(stored);
   // A session whose every mark predates a rewording has nothing left to offer.
   // Say so once, quietly, and let the first grade overwrite it.
-  else if(count.unmatched) status('the session in this browser is from an older deck', true);
+  else if(count.unmatched){
+    status('the session in this browser is from an older version of the deck', true);
+  }
 } else if(!store){
-  status('this browser keeps nothing · save to a file');
+  status('this browser cannot save your session · save it to a file');
 }
 
