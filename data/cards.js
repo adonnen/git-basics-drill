@@ -2378,30 +2378,32 @@ const CARDS = [
   answer: [
     "$ git switch feature",
     "$ git rebase main",
-    "A *rebase* sets your commits aside, moves the branch to `main`'s tip, and",
-    "replays them one by one: git makes each change again as a new commit.",
-    "| before        C4 ── F1 ── F2 ── F3   (feature)",
-    "|                 \\",
-    "|                  C5                  (main)",
+    "A *rebase* goes to `main`'s tip and *replays* your commits there: one by",
+    "one, it makes each change again as a new commit. At the end, it moves",
+    "`feature` to the last new commit.",
+    "| before:  C4 ── F1 ── F2 ── F3          ← feature (HEAD)",
+    "|            \\",
+    "|             C5                         ← main",
     "|",
-    "| after   C4 ── C5 ── F1'── F2'── F3'  (feature)"
+    "| after:   C4 ── C5 ── F1'── F2'── F3'   ← feature (HEAD)",
+    "|                ↑",
+    "|                main"
   ],
   detail: [
-    "A prime marks a copy: F1' is the copy of F1. If the target is a branch on a",
-    "server, run `git fetch` first and rebase onto `origin/main`. Otherwise you",
-    "may replay onto an out-of-date local branch and have to do it again. After",
-    "the fetch, `origin/main` points at the server's new C6, but `main` still",
-    "points at C5:",
+    "The mark ' means a copy: F1' is a copy of F1. After the rebase, the history",
+    "looks as if you had created `feature` from C5. If you want your commits on",
+    "top of the server's `main`, run `git fetch` first. Then rebase onto",
+    "`origin/main`, your record of the server's `main`, because your own `main`",
+    "can be out of date. In this example, you have fetched a new commit C6 from",
+    "the server, and your `main` is still on C5:",
     "| C4 ── F1 ── F2 ── F3      ← feature (HEAD)",
     "|   \\",
     "|    C5 ── C6               ← origin/main",
     "|    ↑",
     "|    main",
-    "`git rebase main` puts your commits on C5, one commit behind the server.",
-    "`git rebase origin/main` puts them on C6:",
-    "| C4 ── C5 ── C6 ── F1'── F2'── F3'   ← feature (HEAD)",
-    "The old split point is gone from the branch's history. Afterwards the graph",
-    "reads as though you had branched today."
+    "`git rebase main` puts your commits after C5, so your branch does not get",
+    "the server's C6. `git rebase origin/main` puts them after C6:",
+    "| C4 ── C5 ── C6 ── F1'── F2'── F3'   ← feature (HEAD)"
   ],
   figure: [
     "$ git rebase main",
@@ -2417,20 +2419,22 @@ const CARDS = [
   level:    "basics",
   question: "What happens to the hashes of rebased commits?",
   answer: [
-    "They all change. A rebase makes *copies* on the new base, the commit the",
-    "branch now starts from: the same changes, with different parents and",
-    "different hashes. No branch leads to the originals any more, so only the",
-    "reflog still reaches them.",
-    "| old   C4 ── F1 ── F2 ── F3     abandoned, reflog only",
-    "| new   C5 ── F1'── F2'── F3'    new parents ⇒ new hashes",
-    "|       same changes, different hashes"
+    "Every commit that the rebase replays gets a new hash. The rebase makes",
+    "*copies* of your commits on the new *base*, the commit that the branch now",
+    "starts from. A copy makes the same change as the original. But it has a",
+    "different parent, so it also has a different hash.",
+    "| old:  C4 ── F1 ── F2 ── F3       no branch points here any more",
+    "| new:  C5 ── F1'── F2'── F3'      ← feature (HEAD)"
   ],
   detail: [
-    "A commit's hash is calculated from its content, its parents, its message,",
-    "its author and its timestamps. Change the parent and the hash must change,",
-    "and so does the hash of every commit after it. Replacing commits with new",
-    "copies is called *rewriting history*. It causes trouble on a shared branch",
-    "because everyone else still has the old commits."
+    "Git calculates a commit's hash from everything in the commit: its files, its",
+    "message, its author, its dates and its parents. If a commit gets a new",
+    "parent, its hash changes. Then the next commit has a new parent too, so its",
+    "hash changes as well, and so on up to the tip. When you replace commits with",
+    "new copies, you are *rewriting history*. On a shared branch this causes",
+    "trouble, because everyone else still has the old commits. In your own",
+    "repository, git keeps the old commits for some weeks, so they are not lost",
+    "at once."
   ],
   figure: [
     "before:  9c8b7a6 Add overflow counter",
@@ -2451,24 +2455,29 @@ const CARDS = [
   level:    "basics",
   question: "A rebase stops on a conflict. What steps do you repeat, and which command do you avoid until it finishes?",
   answer: [
-    "**Fix → `git add` → `git rebase --continue`**, repeated for each commit that",
-    "conflicts. Do not run `git commit` during a rebase: `--continue` makes the",
-    "commit for you."
+    "**Resolve the conflict → `git add` → `git rebase --continue`.** Repeat these",
+    "steps for each commit that stops with a conflict. Do not run `git commit`",
+    "during a rebase, because `--continue` makes the commit for you."
   ],
   detail: [
-    "A rebase replays commits one at a time, so the same file can conflict",
-    "several times, once for each commit that touched it. A merge resolves",
-    "everything in one commit. A rebase gives you a straight history and asks you",
-    "to resolve per commit."
+    "A rebase replays your commits one at a time. So the same file can have a",
+    "conflict several times, once for each commit that changes it. A merge is",
+    "different: there, you resolve all conflicts in one commit. After",
+    "`--continue`, git opens your editor with the commit's old message. Save the",
+    "message and close the editor, and the rebase goes on. If you use `git",
+    "commit` instead, the new commit gets your name and today's date, even if a",
+    "colleague wrote the original. `--continue` keeps the original author and",
+    "date."
   ],
   figure: [
-    "replaying three commits onto the new base:",
+    "a rebase that replays three commits:",
     "",
-    "  F1 ✓ ─▶ F2 ✗ conflict ─▶ fix ─▶ add ─▶ --continue ─▶ F3 ✓",
+    "  F1 ✓ ─▶ F2 ✗ conflict ─▶ resolve ─▶ add ─▶ --continue ─▶ F3 ✓",
     "",
-    "each ✗ is its own resolution round"
+    "each ✗ needs its own resolve, add and --continue"
   ],
-  proGit:   "Git-Branching-Rebasing"
+  proGit:   "Git-Branching-Rebasing",
+  manual:   "git-rebase#Documentation/git-rebase.txt---continue"
 },
 
 {
@@ -2476,21 +2485,25 @@ const CARDS = [
   level:    "basics",
   question: "Besides `--continue`, the two other exits from a conflicted rebase?",
   answer: [
-    "`git rebase --skip` drops the commit being replayed. `git rebase --abort`",
-    "puts everything back as it was before the rebase."
+    "`git rebase --skip` leaves out the commit that has the conflict, and goes on",
+    "with the next one. `git rebase --abort` stops the rebase and puts your",
+    "branch and your files back as they were before it."
   ],
   detail: [
-    "`--skip` is right when the commit is no longer needed, because its change",
-    "already reached `main` another way and replaying it adds nothing. Use it on",
-    "purpose: skipping a commit whose work you still need removes that work from",
-    "the branch with no warning."
+    "Use `--skip` if you do not need the commit any more, for example because",
+    "`main` already has the same change from another commit. Be careful: if you",
+    "skip a commit whose change you still need, the change is missing from your",
+    "branch, and git does not warn you."
   ],
   figure: [
-    "--continue  resolve, keep the commit, move on",
-    "--skip      discard this commit entirely, move on",
-    "--abort     unwind everything, back to the pre-rebase branch"
+    "when a rebase has stopped with a conflict:",
+    "",
+    "  --continue   makes the commit that you resolved, and goes on",
+    "  --skip       leaves this commit out, and goes on",
+    "  --abort      puts everything back as it was before the rebase"
   ],
-  proGit:   "Git-Branching-Rebasing"
+  proGit:   "Git-Branching-Rebasing",
+  manual:   "git-rebase#Documentation/git-rebase.txt---skip"
 },
 
 {
@@ -2498,33 +2511,37 @@ const CARDS = [
   level:    "intermediate",
   question: "Which side is “ours” and which is “theirs”, and why does the answer flip during a rebase?",
   answer: [
-    "In a **merge**, ours is the branch you are on. In a **rebase** they swap:",
-    "ours is the branch you are replaying *onto*, and theirs is your own commit",
-    "being replayed."
+    "In a **merge**, “ours” is the branch you are on, and “theirs” is the branch",
+    "that you merge. In a **rebase**, “ours” is the branch that you replay",
+    "*onto*, and “theirs” is your own commit, the one that git is replaying now.",
+    "The reason is that a rebase starts at the tip of the branch that you replay",
+    "onto, and adds your commits there."
   ],
   detail: [
-    "A rebase starts from the target branch and applies your commits to it, so",
-    "from git's position your work is the incoming side. This surprises nearly",
-    "everyone at first, so read the marker labels and do not assume. Here the",
-    "rebase of `feature` onto `main` has replayed F1 and stopped on F2:",
+    "Almost everyone finds this surprising at first, so read the labels at the",
+    "conflict markers before you choose a side. In this example, you rebase",
+    "`feature` onto `main`. Git has replayed F1, and F2 has a conflict:",
     "| C1 ── C2 ── C3 ── F1'     ← HEAD",
     "|         \\",
     "|          F1 ── F2         ← feature",
-    "During a rebase HEAD points straight at a commit and no branch moves, which",
-    "is called a *detached HEAD*. That commit is the new base, so its side is",
-    "“ours”. F2, the commit being applied, is “theirs”. The `feature` branch",
-    "moves only once the rebase has finished."
+    "`main` is on C3. During a rebase, HEAD points directly to a commit, here",
+    "F1', and not to a branch. This state is called a *detached HEAD*. “Ours” is",
+    "the version at HEAD: it has `main`'s changes, and also the changes that git",
+    "has already replayed. “Theirs” is the version in F2. `feature` moves to the",
+    "new commits only when the rebase has finished."
   ],
   figure: [
-    "merge  feature into main:",
-    "  <<<<<<< HEAD          ← main   (ours)",
-    "  >>>>>>> feature       ← feature (theirs)",
+    "you merge feature into main:",
+    "  <<<<<<< HEAD                  ours:   main",
+    "  >>>>>>> feature               theirs: feature",
     "",
-    "rebase feature onto main:",
-    "  <<<<<<< HEAD          ← main   (ours: the new base)",
-    "  >>>>>>> your commit   ← your work (theirs)"
+    "you rebase feature onto main:",
+    "  <<<<<<< HEAD                  ours:   main, and what git has",
+    "                                        already replayed",
+    "  >>>>>>> 5e6f7a8 (Add parser)  theirs: your own commit"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
+  manual:   "git-checkout#Documentation/git-checkout.txt---ours",
   lab:      "The replay that stops"
 },
 
@@ -2534,21 +2551,27 @@ const CARDS = [
   question: "The same conflict keeps returning every time you rebase onto the moving trunk. Which setting makes git replay your past resolution automatically?",
   answer: [
     "$ git config --global rerere.enabled true",
-    "*rerere* stands for “reuse recorded resolution”. After you fix a conflict by",
-    "hand, git stores the fix and uses it when that exact conflict appears again."
+    "*rerere* is short for “reuse recorded resolution”. When you resolve a",
+    "conflict, git saves your resolution. When the same conflict comes back, git",
+    "writes the saved resolution into the file."
   ],
   detail: [
-    "Git stores the fix under `.git/rr-cache`, keyed by a hash of the conflict's",
-    "text, and applies it only when that text matches, so it cannot apply an old",
-    "fix to a conflict that has changed. The cache stays on your machine and is",
-    "never pushed, so nobody else has to do anything."
+    "The rebase still stops, so you can check the file. Then run `git add` and",
+    "`git rebase --continue` as usual. Git uses a saved resolution only if the",
+    "text of the conflict is exactly the same. If you saved a wrong resolution,",
+    "`git rerere forget <file>` deletes it, but only while the file has that",
+    "conflict. The saved resolutions are in `.git/rr-cache` in your own",
+    "repository, and a push does not send them."
   ],
   figure: [
-    "first rebase :  conflict ─▶ you resolve ─▶ recorded in rr-cache",
-    "later rebase :  same conflict ─▶ resolved automatically",
-    "                you still git add + --continue"
+    "first rebase:  conflict ─▶ you resolve it ─▶ git saves your resolution",
+    "",
+    "next rebase:   the same conflict",
+    "               Resolved 'src/queue.py' using previous resolution.",
+    "               ─▶ you check it, git add, --continue"
   ],
-  proGit:   "Git-Tools-Rerere"
+  proGit:   "Git-Tools-Rerere",
+  manual:   "git-rerere#Documentation/git-rerere.txt-forgetpathspec"
 },
 
 {
@@ -2556,24 +2579,24 @@ const CARDS = [
   level:    "intermediate",
   question: "You rebased onto main, but main’s changes don’t appear as “your” commits in `git log`. Where are they?",
   answer: [
-    "Below yours, as ancestors. A branch contains *every commit you can reach",
-    "from its tip* by following parents, including ones you did not write. The",
-    "files on disk already include them."
+    "In the list from `git log`, they are below your commits, because they are",
+    "ancestors of your commits. A branch contains *every commit that you can",
+    "reach from its tip* when you go from parent to parent, including commits",
+    "that other people wrote. So your files already have `main`'s changes."
   ],
   detail: [
-    "To check, run `git diff origin/main --stat`. If the only files listed are",
-    "ones you changed, `main`'s work is fully in your branch. If your editor",
-    "still shows old content after that, the disk is right and the editor has an",
-    "old copy in memory."
+    "To check this, run `git diff main --stat`. If it lists only files that you",
+    "changed, your branch has everything from `main`. If your editor still shows",
+    "an old version of a file, open the file again. The file on the disk is",
+    "correct."
   ],
   figure: [
-    "feature tip",
-    "   │",
-    "   F3'── F2'── F1'── C5 ── C4 ── C3 ── …",
-    "                     └──────────────── main's work, as ancestors",
+    "C3 ── C4 ── C5 ── F1'── F2'── F3'   ← feature (HEAD)",
+    "            ↑",
+    "            main",
     "",
-    "git log main..HEAD  ← just your commits",
-    "git log             ← everything your branch contains"
+    "git log                F3' F2' F1' C5 C4 C3 …   everything",
+    "git log main..HEAD     F3' F2' F1'              only your commits"
   ],
   proGit:   "Git-Branching-Rebasing",
   lab:      "Rebase onto the trunk and watch the hashes change"
@@ -2584,21 +2607,29 @@ const CARDS = [
   level:    "intermediate",
   question: "Rebase refuses to start because you have uncommitted changes. What are the two ways past it?",
   answer: [
-    "Stash them yourself, or have git do it every time:",
+    "Stash your changes yourself, or let git stash them for every rebase:",
     "$ git config --global rebase.autoStash true"
   ],
   detail: [
-    "With autoStash on, git stashes your changes, runs the rebase and puts them",
-    "back. This is also why a working tree can show changes the moment a rebase",
-    "finishes: `rebase.autoStash` has put your own changes back."
+    "With this setting, git stashes your changes before the rebase and puts them",
+    "back after it. So your working tree can show changes right after a rebase:",
+    "they are the ones that you had before. If your changes conflict with the new",
+    "files, git tells you, and keeps your changes in the stash too. If you want",
+    "this for one rebase only, use `git rebase --autostash`."
   ],
   figure: [
-    "manual:  git stash → git rebase origin/main → git stash pop",
-    "auto  :  git config --global rebase.autoStash true",
+    "$ git rebase origin/main",
+    "error: cannot rebase: You have unstaged changes.",
+    "error: Please commit or stash them.",
     "",
-    "error: cannot rebase: You have unstaged changes."
+    "you do it:     git stash",
+    "               git rebase origin/main",
+    "               git stash pop",
+    "",
+    "git does it:   git config --global rebase.autoStash true"
   ],
   proGit:   "Git-Branching-Rebasing",
+  manual:   "git-rebase#Documentation/git-rebase.txt---autostash",
   lab:      "Reorder a branch so that main can take one commit"
 },
 
@@ -2607,31 +2638,39 @@ const CARDS = [
   level:    "intermediate",
   question: "Can you try a rebase without running it?",
   answer: [
-    "`git rebase` has no dry run. It replays commits one at a time, and each",
-    "step's conflicts depend on how you resolved the step before. What you can",
-    "preview is the list of commits it will replay:",
+    "Not completely. `git rebase` has no *dry run*, a way to show what would",
+    "happen without doing it. That is because the conflicts in one commit depend",
+    "on how you resolve the conflicts in the commits before it. But you can list",
+    "the commits that git will replay:",
     "$ git log --oneline main..HEAD"
   ],
   detail: [
-    "The list in an interactive rebase (`git rebase -i`, stage 08) is the same",
-    "list in a form you can edit. `git merge-tree --write-tree main HEAD`, which",
-    "works out a merge without touching your files, gives a first approximation:",
-    "it says whether the branch's final content conflicts with `main`. A rebase",
-    "applies one commit at a time, so it can still stop on a conflict when this",
-    "check is clean. If something goes wrong, `git rebase --abort` restores",
-    "everything during the rebase. `git reset --hard ORIG_HEAD` undoes a finished",
-    "one, where `ORIG_HEAD` is the name git gives the branch's previous position.",
-    "`git replay --ref-action=print --onto main main..HEAD` works out a whole",
-    "replay and moves nothing, but git's manual still marks it experimental."
+    "You can also ask whether your branch as a whole conflicts with `main`. `git",
+    "merge-tree --write-tree main HEAD` calculates a merge of `main` and your",
+    "branch, and does not change your files. If it prints no `CONFLICT` line, a",
+    "merge would have no conflict. A rebase can still stop with a conflict,",
+    "because it replays the commits one at a time. You can always go back: with",
+    "`git rebase --abort` during the rebase, and with `git reset --hard",
+    "ORIG_HEAD` right after it. `ORIG_HEAD` is git's name for the commit where",
+    "your branch was before the rebase. Be careful: `git reset --hard` also",
+    "deletes uncommitted changes. That is all you need to know about `reset` for",
+    "now. The rest is in stage 10. Git also has a command that can calculate a",
+    "whole rebase without changing anything: `git replay --ref-action=print",
+    "--onto main main..HEAD`. Git's manual calls `git replay` experimental, so it",
+    "may still change."
   ],
   figure: [
-    "the list   :  git log --oneline main..HEAD          what gets replayed",
-    "the check  :  git merge-tree --write-tree main HEAD  a dry-run merge",
-    "the undo   :  git rebase --abort                     during the rebase",
-    "              git reset --hard ORIG_HEAD             after it"
+    "which commits?    git log --oneline main..HEAD",
+    "any conflicts?    git merge-tree --write-tree main HEAD",
+    "                  (for the branch as a whole)",
+    "",
+    "to go back:",
+    "  git rebase --abort             during the rebase",
+    "  git reset --hard ORIG_HEAD     right after it"
   ],
   proGit:   "Git-Branching-Rebasing",
   bottomUp: "branching-and-the-power-of-rebase",
+  manual:   "git-replay#Documentation/git-replay.txt---ref-actionmode",
   lab:      "Preview the rebase before you run it"
 },
 
@@ -2640,26 +2679,31 @@ const CARDS = [
   level:    "basics",
   question: "After rebasing a branch that was already pushed, plain `git push` is rejected. Why, and what’s the correct next command?",
   answer: [
-    "Your local commits are new copies, so the server's tip is no longer an",
-    "ancestor of yours: a non-fast-forward. You have to overwrite the server's",
-    "branch, which is called a *force-push*:",
+    "The server's branch has the old commits, and your branch has new copies",
+    "instead. Your push would remove the old commits from the server's branch, so",
+    "git refuses it. Here you want to remove the old commits, because the copies",
+    "replace them. So tell git to overwrite the server's branch. This is called a",
+    "*force-push*:",
     "$ git push --force-with-lease",
-    "Never plain `--force`."
+    "Do not use `--force`, because it also deletes commits that a colleague has",
+    "just pushed."
   ],
   detail: [
-    "The rejection protects the server from losing commits. Your new commits do",
-    "not descend from what is there, so accepting the push would discard the old",
-    "ones. That is what you intend here, so you have to say so explicitly. Your",
-    "clone now has both versions of the branch:",
+    "The push is not a fast-forward, because the server's F2 is not an ancestor",
+    "of your F2'. Your repository now has both versions of the branch:",
     "| C4 ── F1 ── F2          ← origin/feature",
     "|   \\",
-    "|    C5 ── F1'── F2'      ← feature (HEAD)"
+    "|    C5 ── F1'── F2'      ← feature (HEAD)",
+    "Git's message says that your branch is behind, and suggests `git pull`. Do",
+    "not do that here: a pull would bring the old commits back into your branch."
   ],
   figure: [
-    "server: feature ──▶ F3    (old commits)",
-    "local : feature ──▶ F3'   (new copies)",
+    "$ git push",
+    " ! [rejected]  feature -> feature (non-fast-forward)",
     "",
-    "           ✗ not a fast-forward: F3 is not an ancestor of F3'"
+    "$ git push --force-with-lease",
+    " + b96c84f...570dacc feature -> feature (forced update)",
+    "   ↑ F2      ↑ F2'"
   ],
   proGit:   "Git-Branching-Rebasing",
   lab:      "Rebase a pushed branch and push it again"
@@ -2670,35 +2714,37 @@ const CARDS = [
   level:    "basics",
   question: "`--force` vs `--force-with-lease`?",
   answer: [
-    "`--force-with-lease` overwrites the server's branch *only if* it still",
-    "matches your `origin/…` record, a check called the *lease*. If someone",
-    "pushed since your last fetch, it stops with “stale info”. Plain `--force`",
-    "overwrites whatever is there, including anyone else's new commits."
+    "Both replace the server's branch with yours. `--force-with-lease` first",
+    "checks that the server's branch is still where your record of it says. For",
+    "`feature`, your record is `origin/feature`. This check is called the",
+    "*lease*. If someone has pushed since your last fetch, git refuses with",
+    "“stale info”. `--force` checks nothing, so it also deletes commits that",
+    "someone else has pushed."
   ],
   detail: [
-    "Git compares the server's branch with an expected value, your",
-    "`origin/feature`, and refuses if they differ. In this example a colleague",
-    "pushed T1 after your last fetch, and you rebased onto the updated trunk (`T`",
-    "marks a teammate's commit):",
-    "| server:  C1 ── F1 ── T1    ← feature",
+    "In this example, a colleague pushed S1 after your last fetch, and you",
+    "rebased your branch onto C2:",
+    "| server:  C1 ── F1 ── S1    ← feature",
     "| yours:   C1 ── F1          ← origin/feature",
     "|            \\",
     "|             C2 ── F1'      ← feature (HEAD)",
-    "Plain `--force` replaces the server's branch with yours, and T1 is lost. The",
-    "lease compares the server's `feature` (T1) with your `origin/feature` (F1),",
-    "sees that they differ, and refuses with “stale info”. There is one gap: a",
-    "fetch that runs in the background, for example in your editor, moves",
-    "`origin/feature` to T1, and the check then passes even though T1 is not in",
-    "your branch. `push.useForceIfIncludes=true` closes that gap: the push then",
-    "also needs T1 to have been part of your branch at some point, as the reflog",
-    "records."
+    "With `--force`, your branch replaces the server's branch, and S1 is lost.",
+    "The lease compares the server's `feature`, which is on S1, with your",
+    "`origin/feature`, which is on F1. They are different, so git refuses. But",
+    "in one case the lease does not protect you. Some editors run `git fetch` in",
+    "the background. Then `origin/feature` moves to S1, and the check passes,",
+    "although your branch does not have S1. The setting `push.useForceIfIncludes`",
+    "protects you in this case: git then also checks that S1 has been in your",
+    "branch."
   ],
   figure: [
-    "--force            overwrite whatever is there",
-    "--force-with-lease  overwrite only if server == origin/feature",
-    "                    else → ! [rejected] (stale info)",
+    "--force              replaces the server's branch",
+    "--force-with-lease   replaces it only if it is still where your",
+    "                     origin/feature says. If it is not:",
+    "                     ! [rejected]  (stale info)",
     "",
-    "git config --global push.useForceIfIncludes true"
+    "to be safe after a background fetch too:",
+    "  git config --global push.useForceIfIncludes true"
   ],
   proGit:   "Git-Branching-Rebasing",
   manual:   "git-push#Documentation/git-push.txt---force-with-lease",
@@ -2710,15 +2756,16 @@ const CARDS = [
   level:    "intermediate",
   question: "A rebase finished cleanly. Do you need to stage or commit anything before pushing?",
   answer: [
-    "No. The replay already made the commits: your working tree is clean and the",
-    "branch points at the result. All that is left is to push:",
+    "No. The rebase has already made the commits, and your branch points to the",
+    "last one. You only have to push:",
     "$ git push --force-with-lease"
   ],
   detail: [
-    "If `git status` shows changes right after a rebase, the rebase did not leave",
-    "them for you to commit. Either `rebase.autoStash` brought back changes you",
-    "had before it started, or an editor wrote old content back to disk, so check",
-    "the diff before trusting it."
+    "(If this branch was never on the server, a normal push is enough.) If `git",
+    "status` shows changes right after a rebase, they are not from the rebase.",
+    "Either `rebase.autoStash` has put back the changes that you had before, or",
+    "your editor has saved an old copy of a file. Read `git diff` before you",
+    "commit them."
   ],
   figure: [
     "$ git status",
@@ -2736,15 +2783,15 @@ const CARDS = [
   level:    "basics",
   question: "The one-sentence rule for merge vs rebase on your feature branch?",
   answer: [
-    "**Rebase if the branch is yours alone; merge if anyone else has pulled it.**"
+    "**Rebase if only you have the branch. Merge if someone else has pulled it.**"
   ],
   detail: [
-    "The rule depends on who has the old commits. If only you have them,",
-    "rewriting costs only a force-push. Once anyone else has a copy, rewriting",
-    "creates repair work for them."
+    "If only you have the old commits, the only extra work after a rebase is one",
+    "force-push. If a colleague has them too, that colleague has to repair their",
+    "own copy of the branch after your rebase."
   ],
   figure: [
-    "the routine for a solo branch:",
+    "for a branch that only you have:",
     "",
     "  git fetch origin",
     "  git rebase origin/main",
@@ -2759,27 +2806,34 @@ const CARDS = [
   level:    "basics",
   question: "The golden rule of rebase?",
   answer: [
-    "**Never rewrite history another clone has already pulled.** A branch only",
-    "you hold can be rewritten freely. Once commits are in another clone, fix",
-    "things by adding new commits."
+    "**Never rewrite commits that another clone already has.** You can always",
+    "rewrite a branch that only you have, even if you have pushed it. But if",
+    "another clone has the commits, correct a mistake with a new commit."
   ],
   detail: [
-    "Say you rebased `feature` onto C5 and force-pushed. A colleague's clone",
-    "still has the old F1 and F2, and their next pull with a merge joins the old",
-    "commits with the new ones:",
+    "In this example, you rebased `feature` onto C5 and force-pushed it. A",
+    "colleague's clone still has the old F1 and F2. When the colleague pulls with",
+    "a merge, git combines the old commits with the new ones in the colleague's",
+    "clone:",
     "| C4 ── F1 ── F2 ── M      ← feature (HEAD)",
     "|   \\               │",
     "|    C5 ── F1'── F2'┘      ← origin/feature",
-    "Now each of your commits exists twice, and their next push sends both copies",
-    "to the server. The repair is to move the branch back by hand in every clone.",
-    "The rule also covers you: your second computer, or an automated build",
-    "machine holding a copy, breaks in the same way. So the test is whether any",
-    "other copy holds the commits."
+    "Now the clone has each of your commits twice, and the colleague's next push",
+    "brings the old ones back to the server. To repair this, everyone has to",
+    "remove the old commits from their branch by hand, in their own clone. The",
+    "rule also applies to clones of your own, for example on a second computer or",
+    "on a build server. So before you rewrite commits, ask: does any other clone",
+    "have them?"
   ],
   figure: [
-    "safe to rewrite      : your unpushed work, your solo branches",
-    "never rewrite        : main, anything already pulled elsewhere",
-    "undo on a shared branch: git revert  (a new commit that reverses the old one)"
+    "you may rewrite    commits that you have not pushed",
+    "                   a branch that only you have",
+    "",
+    "never rewrite      main",
+    "                   commits that another clone has",
+    "",
+    "to undo a commit that others have:",
+    "  git revert <commit>    makes a new commit that undoes its changes"
   ],
   proGit:   "Git-Branching-Rebasing",
   bottomUp: "branching-and-the-power-of-rebase"
@@ -2790,19 +2844,21 @@ const CARDS = [
   level:    "intermediate",
   question: "When would you choose merge over rebase to bring trunk changes into your feature branch?",
   answer: [
-    "When anyone else has pulled your branch. The rebased commits are copies with",
-    "new hashes, so every copy a colleague holds goes out of date. A merge only",
-    "adds a commit and changes nothing that exists."
+    "When someone else has pulled your branch. A rebase replaces your commits",
+    "with copies that have new hashes, so the colleague's branch does not match",
+    "yours any more. A merge adds one commit and changes none of the existing",
+    "ones."
   ],
   detail: [
-    "The second case is a long-lived branch rebased many times onto a busy trunk,",
-    "where you resolve the same conflict on each rebase. `rerere` handles most of",
-    "that. When it does not, one merge commit is less work than resolving the",
-    "conflict by hand a fifth time."
+    "There is a second case: a branch that you keep for a long time and rebase",
+    "again and again onto a `main` that gets many new commits. The same conflict",
+    "can come back in every rebase. `rerere` resolves most of these conflicts for",
+    "you. If `rerere` does not help, one merge commit is less work than resolving",
+    "the same conflict five times."
   ],
   figure: [
-    "branch is yours alone      ──▶ rebase (clean, linear)",
-    "someone else has pulled it ──▶ merge  (safe, additive)"
+    "only you have the branch     →  rebase   the history is a straight line",
+    "someone else has pulled it   →  merge    no commit is rewritten"
   ],
   proGit:   "Git-Branching-Rebasing",
   bottomUp: "branching-and-the-power-of-rebase"
@@ -2814,24 +2870,35 @@ const CARDS = [
   question: "Pull, but replay your local commits on top of the incoming ones instead of merging?",
   answer: [
     "$ git pull --rebase",
-    "$ git config --global pull.rebase merges"
+    "$ git config --global pull.rebase merges",
+    "Git fetches, and then replays your commits on top of the server's commits.",
+    "The flag does this for one pull, and the setting for every `git pull`",
+    "without a flag."
   ],
   detail: [
-    "On a shared branch, each pull that merges leaves a commit such as “Merge",
-    "branch 'main' of origin into main” in the history, and those commits say",
-    "nothing useful. Rebasing on pull keeps your commits in a line on top of what",
-    "arrived, at the cost of replaying them, which can conflict once per commit.",
-    "With no setting, a pull where both sides have new commits stops and asks you",
-    "to choose. The value `true` replays in the same way, but it drops a merge",
-    "commit you have not pushed yet (stage 14)."
+    "On a shared branch, every pull that merges can add a commit such as “Merge",
+    "branch 'main' of git@example.com:repos/taskrunner”. Such commits make the",
+    "history longer and tell the reader nothing. After a rebase, your commits",
+    "come after the server's commits in a straight line. The disadvantage is that",
+    "git replays each of your commits, and each of them can have a conflict. The",
+    "value `merges` means that git also keeps the merge commits that you have not",
+    "pushed yet. The value `true`, and the flag `--rebase` alone, would leave",
+    "those merge commits out. That is all you need to know about the value",
+    "`merges` for now. The rest is in stage 14."
   ],
   figure: [
-    "merge-pull:  … ── origin work ──┐",
-    "             … ── your commits ──┴── M   (an extra commit)",
+    "git pull --no-rebase",
+    "  C1 ── C2 ── L1 ── M     ← main (HEAD)",
+    "          \\         │",
+    "           S1 ──────┘     ← origin/main",
     "",
-    "rebase-pull: … ── origin work ── your commits'   (a straight line)"
+    "git pull --rebase",
+    "  C1 ── C2 ── S1 ── L1'   ← main (HEAD)",
+    "              ↑",
+    "              origin/main"
   ],
   proGit:   "Git-Branching-Rebasing",
+  manual:   "git-pull#Documentation/git-pull.txt---rebasetruemergesfalseinteractive",
   lab:      "Collide on the trunk, then recover"
 },
 
@@ -2840,52 +2907,50 @@ const CARDS = [
   level:    "intermediate",
   question: "Your `--force-with-lease` went through, and a colleague’s commit is now gone from the server. How did the lease allow that, and which option would have stopped it?",
   answer: [
-    "A fetch ran in the background, for example in your editor, and moved",
-    "`origin/feature` to their commit. The lease only compares the server with",
-    "`origin/feature`, and the two matched. `--force-if-includes` adds the",
-    "missing check: the server’s commit must have been in your branch at some",
-    "point.",
+    "A fetch ran in the background, for example in your editor, and moved your",
+    "`origin/feature` to the colleague's commit. The lease only compares the",
+    "server's branch with `origin/feature`, and both were on the same commit.",
+    "`--force-if-includes` adds the missing check: your branch must have",
+    "contained the newest commit of the server's branch at some time.",
     "$ git push --force-with-lease --force-if-includes",
     "$ git config --global push.useForceIfIncludes true"
   ],
   detail: [
-    "The lease checks against `origin/feature`, and every fetch updates it,",
-    "whether you run the fetch or your editor does. Before the fetch, the server",
-    "has T1 and your clone does not:",
-    "| server:  C1 ── F1 ── T1    ← feature",
+    "Before the fetch, the server has S1, and your repository does not:",
+    "| server:  C1 ── F1 ── S1    ← feature",
     "| yours:   C1 ── F1          ← origin/feature",
     "|            \\",
     "|             C2 ── F1'      ← feature (HEAD)",
-    "After the fetch your branch is the same, but the lease check now passes:",
-    "| yours:   C1 ── F1 ── T1    ← origin/feature",
+    "The fetch moves `origin/feature` to S1 and does not change your branch. Now",
+    "a push with the lease alone would replace F1 and S1 on the server with F1':",
+    "| yours:   C1 ── F1 ── S1    ← origin/feature",
     "|            \\",
     "|             C2 ── F1'      ← feature (HEAD)",
-    "A push with only `--force-with-lease` would now replace F1 and T1 on the",
-    "server with F1'. `--force-if-includes` also looks at the reflog of",
-    "`feature`, the list of every commit the branch has pointed at: here C1, F1",
-    "and F1'. T1 cannot be reached from any of them, so git refuses the push with",
-    "`remote ref updated since checkout`. If you reset your branch to",
-    "`origin/feature` (move it there; stage 10 covers reset) and redo the rebase,",
-    "the same push works, because the reset added T1 to the reflog:",
-    "| yours:   C1 ── F1 ── T1       ← origin/feature",
+    "`--force-if-includes` also reads the *reflog* of `feature`, git's own list",
+    "of every commit that the branch has pointed to. (That is all you need to",
+    "know about the reflog for now. The rest is in stage 10.) S1 has never been",
+    "in your branch, so git refuses with `remote ref updated since checkout`. To",
+    "continue, run `git reset --hard origin/feature`, which moves your branch to",
+    "S1, and do the rebase again. This is safe only if the server has all your",
+    "commits, as it does here. After the reset, S1 is in the reflog of `feature`,",
+    "so the same push command works:",
+    "| yours:   C1 ── F1 ── S1       ← origin/feature",
     "|            \\",
-    "|             C2 ── F1'── T1'   ← feature (HEAD)",
-    "The check asks only whether T1 was ever in your branch. If you merge T1 and",
-    "then reset it away again, the push still passes and deletes T1.",
-    "`--force-if-includes` has no effect without the lease, or with",
-    "`--force-with-lease=<ref>:<expect>`, where you give the expected commit",
-    "yourself. Plain `-f` turns off both checks. The option was added in git",
-    "2.30."
+    "|             C2 ── F1'── S1'   ← feature (HEAD)",
+    "The check has limits. If you merge S1 and then remove it from your branch",
+    "again, the push still passes, and S1 is lost. `--force-if-includes` does",
+    "nothing without `--force-with-lease`, and also nothing if you name the",
+    "expected commit yourself, as in `--force-with-lease=<branch>:<commit>`. It",
+    "needs git 2.30 or newer."
   ],
   figure: [
-    "                             lease alone   + --force-if-includes",
-    "nobody else pushed           passes        passes",
-    "pushed, not fetched          stale info    stale info",
-    "pushed, fetched, not merged  passes  ✗     refused",
-    "pushed, merged or rebased    passes        passes",
-    "merged, then reset away      passes  ✗     passes  ✗",
+    "S1 is on the server, and you …     lease alone   with if-includes",
+    "  have not fetched it              refuses       refuses",
+    "  fetched it, nothing more         passes  ✗     refuses",
+    "  merged it, or rebased onto it    passes        passes",
+    "  merged it, then removed it       passes  ✗     passes  ✗",
     "",
-    "✗  the server loses a commit someone else pushed"
+    "✗  the push deletes S1 from the server"
   ],
   proGit:   "Git-Branching-Rebasing",
   bottomUp: "stashing-and-the-reflog",
@@ -2898,36 +2963,36 @@ const CARDS = [
   level:    "intermediate",
   question: "Nobody else works on your branch, so a plain `--force` can’t hurt anyone. What is wrong with that reasoning?",
   answer: [
-    "Working alone protects you from one problem: nobody else has the old",
-    "commits, so rewriting them cannot break anyone else's clone. The server can",
-    "still get new commits while you work. Only the lease checks for those, at",
-    "the moment you push:",
+    "One part of it is right: nobody else has the old commits, so your rewrite",
+    "breaks nobody else's clone. But the server's branch can still get new",
+    "commits while you work, and `--force` deletes them. The lease and a second",
+    "check look for such commits when you push:",
     "$ git push --force-with-lease --force-if-includes"
   ],
   detail: [
-    "The first problem is the one the golden rule covers: a clone that still has",
-    "the old commits merges them back in. The second can happen even when you",
-    "work alone. New commits can come from a hosting site's *Update branch*",
-    "button, a suggestion committed from a review, a formatting bot, or your",
-    "other computer. Here a bot pushed B1 while you were rebasing:",
-    "| server:  C1 ── F1 ── B1    ← feature",
+    "Such commits can come from a button on the server's website that updates",
+    "your branch, from a program that formats the code automatically (a *bot*),",
+    "or from your own second computer. In this example, a bot pushed S1 while you",
+    "were rebasing:",
+    "| server:  C1 ── F1 ── S1    ← feature",
     "| yours:   C1 ── F1          ← origin/feature",
     "|            \\",
     "|             C2 ── F1'      ← feature (HEAD)",
-    "Plain `--force` deletes B1 without any warning. The lease refuses, unless a",
-    "background fetch has already moved `origin/feature` to B1, and",
-    "`--force-if-includes` refuses in that case too. So the golden rule tells you",
-    "whether you may rewrite at all, and the two push checks make sure the",
-    "server's latest commit has been in your branch before you overwrite it."
+    "`--force` deletes S1 without a warning. The lease refuses. If a fetch in the",
+    "background has already moved `origin/feature` to S1, the lease passes, but",
+    "`--force-if-includes` refuses. So you need the golden rule and the two",
+    "checks. The golden rule tells you whether you may rewrite the branch at all.",
+    "The two checks tell you whether the newest commit of the server's branch has",
+    "been in your branch."
   ],
   figure: [
-    "problem                        what protects you",
-    "a clone with the old commits   the golden rule: never rewrite",
-    "                               what another clone has pulled",
-    "new commits on the server      --force-with-lease,",
-    "                               with --force-if-includes",
+    "what can go wrong              what protects you",
+    "another clone has the          the golden rule: never rewrite",
+    "  old commits                    commits that another clone has",
+    "the server has                 --force-with-lease",
+    "  new commits                    with --force-if-includes",
     "",
-    "working alone removes only the first problem"
+    "if you work alone, the first cannot happen, but the second can"
   ],
   proGit:   "Git-Branching-Rebasing",
   manual:   "git-push#Documentation/git-push.txt---force-with-lease",
@@ -2939,46 +3004,42 @@ const CARDS = [
   level:    "intermediate",
   question: "You rebased a pushed branch, the push was rejected, and the hint claims your branch is *behind* and suggests `git pull`. What happens if you follow it?",
   answer: [
-    "The hint is written for the usual cause of rejection, new commits on the",
-    "server, and git cannot tell the two causes apart. The pull brings the *old*",
-    "copies of your commits back into the branch, and the push after it succeeds,",
-    "so the server gets them too."
+    "The pull brings your *old* commits back into your branch. The server then",
+    "accepts your next push, so the server's branch gets the mistake too. Git",
+    "suggests the pull because it only sees that your branch and the server's",
+    "branch have different commits. It cannot know that you rewrote yours."
   ],
   detail: [
-    "With no pull mode set, nothing happens: the pull stops with `fatal: Need to",
-    "specify how to reconcile divergent branches.` and prints the three settings",
-    "you can choose from. The pull goes ahead only with `pull.rebase` already",
-    "set, or with `--rebase` or `--no-rebase` on the command line. Which one you",
-    "have decides the result. Both start from this state after your rebase:",
+    "If you have not told git how to pull, the pull stops with `fatal: Need to",
+    "specify how to reconcile divergent branches.`, and your branch has not",
+    "changed. The pull goes on if you add `--rebase` or `--no-rebase`, or if",
+    "`pull.rebase` is set. A pull that merges and a pull that rebases both start",
+    "from this state, after your rebase:",
     "| C4 ── F1 ── F2            ← origin/feature",
     "|   \\",
     "|    C5 ── F1'── F2'        ← feature (HEAD)",
-    "A merge-pull keeps both versions, so each of your commits exists twice,",
-    "joined by a merge commit:",
+    "A pull that merges keeps both versions, so each of your commits is in your",
+    "branch twice:",
     "| C4 ── F1 ── F2 ──────┐    ← origin/feature",
     "|   \\                  │",
     "|    C5 ── F1'── F2'── M    ← feature (HEAD)",
-    "The commits that return are the originals, with their original hashes. The",
-    "new hashes belong to the copies your rebase made. A rebase-pull replays your",
-    "branch onto the old remote tip, F2. It skips F1' and F2', because their",
-    "changes are already there, and replays only C5, a commit from `main`. So a",
-    "copy of someone else's work ends up on your branch with a new hash:",
+    "A pull that rebases replays your branch on top of F2, the old commit on the",
+    "server. Git leaves out F1' and F2', because F1 and F2 already have their",
+    "changes. It replays only C5, a commit from `main`. So your branch now has a",
+    "copy of someone else's commit:",
     "| C4 ── F1 ── F2 ── C5'     ← feature (HEAD)",
-    "The right response to the rejection was `--force-with-lease`. It replaces",
-    "the server's branch with yours, but only if that branch still points where",
-    "your last fetch saw it. If anyone pushed in between, it refuses (“stale",
-    "info”). The old copies of your commits are then deleted from the server, as",
-    "intended, because your rebase replaced them."
+    "The right answer to the rejected push is `git push --force-with-lease`. It",
+    "replaces the server's branch with yours, but only if the server's branch is",
+    "still where your record of it says. The old commits are then gone from the",
+    "server's branch."
   ],
   figure: [
-    "merge-pull :  … ── F1 ── F2 ──────┐",
-    "              … ── F1'── F2'──────┴── M    everything twice, plus a merge",
+    "git pull --no-rebase   your commits twice, and a merge commit",
+    "git pull --rebase      a copy of a commit from main",
     "",
-    "rebase-pull:  … ── F1 ── F2 ── C5'         C5' = a commit from main, copied",
-    "",
-    "git push --force-with-lease",
-    "   server holds F2, as fetched  →  replaced by F2', old copies deleted",
-    "   server changed meanwhile     →  ! [rejected] (stale info)"
+    "git push --force-with-lease     ← the right answer",
+    "  server still on F2     →  F2' replaces it",
+    "  someone else pushed    →  ! [rejected]  (stale info)"
   ],
   proGit:   "Git-Branching-Rebasing",
   lab:      "Follow the bad hint, and watch what it builds"
@@ -2990,22 +3051,22 @@ const CARDS = [
   question: "Before pushing a rebased branch, list the commits it would add to `main`?",
   answer: [
     "$ git log --oneline origin/main..HEAD",
-    "You should see your own commits, once each. Anything more means the branch",
-    "picked up commits that should only sit beneath it."
+    "You should see only your own commits, each of them once. If there are more,",
+    "the branch has commits that do not belong on it."
   ],
   detail: [
-    "Look for two things in the list. A commit by someone else is `main`'s work,",
-    "copied onto your branch under a new hash. If one of your own commits appears",
-    "twice, the old and the rebased commits have been merged together. Both come",
-    "from pulling a branch you had just rebased, and this one line shows them",
-    "before a reviewer does."
+    "Look for two things. If you see a commit that someone else made on `main`,",
+    "it is a copy of that commit, with a new hash. If you see one of your own",
+    "commits twice, the old and the new version of your branch were merged. Both",
+    "happen when you pull a branch that you have just rebased. This one command",
+    "shows you both problems before your colleagues see them."
   ],
   figure: [
-    "correct:  F2' F1'                your commits, once each",
-    "wrong:    C5' F2  F1             a commit from main, copied in",
-    "wrong:    M   F2' F1' F2 F1      everything twice, plus a merge",
+    "right:  F2' F1'               your commits, each of them once",
+    "wrong:  C5' F2  F1            a copy of a commit from main",
+    "wrong:  M   F2' F1' F2 F1     your commits twice, and a merge commit",
     "",
-    "stage 13 covers the two-dot range"
+    "A..B lists the commits that B has and A does not"
   ],
   proGit:   "Git-Tools-Revision-Selection",
   bottomUp: "a-commit-by-any-other-name",
@@ -3017,54 +3078,62 @@ const CARDS = [
   level:    "intermediate",
   question: "The pull already happened: the branch holds copies of trunk commits, or your own commits twice. Clean it without picking commits apart by hand?",
   answer: [
-    "The fix depends on which of the two you have. For copies of `main`'s",
-    "commits, replay onto `origin/main` and force-push:",
+    "If the branch has copies of `main`'s commits, rebase it onto `origin/main`",
+    "again, and force-push it:",
     "$ git rebase origin/main",
     "$ git push --force-with-lease",
-    "For your own commits twice, go back to the earlier tip:",
-    "$ git reset --hard <the tip your rebase produced, from the reflog>"
+    "If the branch has your own commits twice, move the branch back to the commit",
+    "where your rebase ended, and then force-push it. The reflog shows you the",
+    "hash of that commit:",
+    "$ git reflog feature",
+    "$ git reset --hard <hash>"
   ],
   detail: [
-    "A rebase compares changes as well as hashes, so it leaves out any commit",
-    "whose change is already on the target, and git names each one it drops. That",
-    "fixes a branch with copies of `main`'s commits. C5' is dropped because C5",
-    "already has its change, and F1 and F2 are replayed onto the trunk:",
+    "A rebase also compares what the commits change. If the branch that you",
+    "rebase onto already has the same change, git leaves the commit out and",
+    "prints a warning with the hash of that commit. So a rebase repairs a branch",
+    "that has copies of `main`'s commits. In this example, git leaves out C5',",
+    "because C5 already makes the same change, and replays F1 and F2 on top of",
+    "C5:",
     "| before:  C4 ── F1 ── F2 ── C5'   ← feature (HEAD)",
     "|            \\",
     "|             C5                   ← origin/main",
     "|",
     "| after:   C4 ── C5 ── F1'── F2'   ← feature (HEAD)",
-    "The same rebase will not fix a merge-pull. There the duplicates are not on",
-    "the target: both sets sit on your own branch, so both get replayed and the",
-    "second copy of a commit conflicts with the first. Expect `CONFLICT",
-    "(content)` where your commits edited a file and `CONFLICT (add/add)` where",
-    "they created one, all to be resolved by hand, which is what you wanted to",
-    "avoid. For that case, use the reflog: the tip from right after your rebase",
-    "is still in it. `git reset --hard` with that hash moves the branch there and",
-    "makes your files match (stage 10 covers reset), which puts the branch back",
-    "at the point where you should have force-pushed:",
+    "The second case is a pull that merged. Both versions of your commits are",
+    "then on your own branch, and `origin/main` has neither of them. A rebase",
+    "would replay both versions, and it would stop with a conflict if two of your",
+    "commits changed the same lines. The reflog is easier: it still has the",
+    "commit where your rebase ended, in a line with `rebase (finish)`. `git reset",
+    "--hard` moves the branch to that commit, changes your files to match, and",
+    "deletes uncommitted changes. (That is all you need to know about `reset` for",
+    "now. The rest is in stage 10.) Your branch is then as it was before the",
+    "pull:",
     "| before:  C4 ── F1 ── F2 ──────┐",
     "|            \\                  │",
     "|             C5 ── F1'── F2'── M   ← feature (HEAD)",
     "|",
     "| after:   C4 ── C5 ── F1'── F2'    ← feature (HEAD)",
-    "Either way, read `git log origin/main..HEAD` before pushing."
+    "In both cases, read `git log --oneline origin/main..HEAD` before you push."
   ],
   figure: [
-    "copies of commits from main, cleared by the replay:",
+    "a copy of a commit from main:",
     "  $ git rebase origin/main",
-    "  dropping c5c0f3e Add licence -- patch contents already upstream",
+    "  warning: skipped previously applied commit c5c0f3e",
     "",
-    "your own commits twice, where the replay stops:",
-    "  $ git rebase origin/main",
-    "  CONFLICT (content): Merge conflict in src/runner.py",
-    "  $ git reset --hard 4ad0c11        ← the tip your rebase produced",
+    "your own commits twice:",
+    "  $ git reflog feature",
+    "  2d05fe1 feature@{0}: pull --no-rebase: Merge made by …",
+    "  4ad0c11 feature@{1}: rebase (finish): refs/heads/feature …",
+    "  $ git reset --hard 4ad0c11",
     "",
-    "$ git log --oneline origin/main..HEAD    ← only your commits remain",
-    "$ git push --force-with-lease"
+    "in both cases:",
+    "  $ git log --oneline origin/main..HEAD    ← only your commits",
+    "  $ git push --force-with-lease"
   ],
   proGit:   "Git-Branching-Rebasing",
   bottomUp: "stashing-and-the-reflog",
+  manual:   "git-rebase#Documentation/git-rebase.txt---reapply-cherry-picks",
   lab:      "Take the stray commit back out"
 },
 
@@ -3073,21 +3142,21 @@ const CARDS = [
   level:    "intermediate",
   question: "Your fetch prints `+ ae653d0...58f7c2b topic -> origin/topic  (forced update)`, on a branch you did not change. What is git telling you?",
   answer: [
-    "Someone rewrote that branch and force-pushed it. The `+` marks an update",
-    "that was not a fast-forward: your `origin/topic` left the old commits and",
-    "jumped to the rewritten ones. Nothing on your side caused this; fetch is",
-    "reporting what the server now holds."
+    "Someone rewrote that branch and force-pushed it. The `+` means that the",
+    "update was not a fast-forward: your `origin/topic` pointed to the old",
+    "commits, and now it points to the new ones. You did nothing wrong. Git only",
+    "tells you what is on the server now."
   ],
   detail: [
-    "Remote-tracking branches follow the server, so the jump has already happened",
-    "when you read the line, and the line is the only notice you get. If you also",
-    "have a local `topic`, it still sits on the old commits, and `git status` now",
-    "says “have diverged, and have 1 and 1 different commits each” on a branch",
-    "where you committed nothing. Its hint suggests `git pull`, which would join",
-    "the old commits to the new ones and give the duplicates back to the person",
-    "who just removed them. Say the last commit was reworded. Before the fetch,",
-    "`topic` and `origin/topic` both pointed at B. After it, only `origin/topic`",
-    "has moved:",
+    "Git prints this line only once, because `origin/topic` has now moved. If you",
+    "also have a local `topic`, it is still on the old commits. So `git status`",
+    "says that your `topic` and `origin/topic` “have diverged, and have 1 and 1",
+    "different commits each”, although you did not commit anything. `git status`",
+    "also suggests `git pull`. Do not do that: the pull would combine the old",
+    "commits with the new ones, and your next push would bring the old ones back",
+    "to the server. In this example, a colleague changed the message of the last",
+    "commit. Before the fetch, `topic` and `origin/topic` both pointed to B.",
+    "After the fetch, only `origin/topic` has moved:",
     "| C1 ── A ── B       ← topic",
     "|        \\",
     "|         B'         ← origin/topic"
@@ -3095,11 +3164,13 @@ const CARDS = [
   figure: [
     "$ git fetch",
     " + ae653d0...58f7c2b topic -> origin/topic  (forced update)",
+    "   ↑ B       ↑ B'",
     "",
-    "old commits:  … ── A ── B     where origin/topic and topic were",
-    "new commits:  … ── A'── B'    where the server points now"
+    "ae653d0   the old commit, where your topic still is",
+    "58f7c2b   the new commit, where origin/topic is now"
   ],
   proGit:   "Git-Branching-Remote-Branches",
+  manual:   "git-fetch#_output",
   lab:      "Watch the force-push arrive"
 },
 
@@ -3108,38 +3179,42 @@ const CARDS = [
   level:    "intermediate",
   question: "A branch you track was force-pushed. Update your local copy, first when nothing on it is yours, then when some commits are.",
   answer: [
-    "`git cherry -v origin/topic` marks every commit that is only on your copy:",
-    "`-` means its change is already on the new version of the branch, and `+`",
-    "means it is yours alone. If all are minus, take the new version:",
+    "First ask git which commits are yours. `git cherry -v origin/topic` lists",
+    "the commits that your branch has and `origin/topic` does not. A `-` means",
+    "that `origin/topic` already has the same change. A `+` means that it does",
+    "not. If every line has a `-`, move your branch to `origin/topic`:",
     "$ git reset --hard origin/topic",
-    "If any are plus, replay only yours onto it:",
+    "If one or more lines have a `+`, replay your commits onto the new version:",
     "$ git rebase origin/topic"
   ],
   detail: [
-    "`reset --hard` moves your branch to where `origin/topic` now points and",
-    "makes your files match, so anything that existed only here is gone. That is",
-    "why you ask `cherry` first. The rebase needs no sorting by hand: the `-`",
-    "commits hold changes the new version already has, so the replay drops them",
-    "(“skipped previously applied commit”) and keeps the `+` ones. Either way you",
-    "end up on the rewritten branch and keep your own work. Say you added a",
-    "commit of your own, N, on top of the old version. `cherry` marks B with a",
-    "minus and N with a plus:",
+    "`git reset --hard` moves your branch to `origin/topic` and changes your",
+    "files to match. Commits that only you had are then not on the branch any",
+    "more, and uncommitted changes are deleted. So run `git cherry` first, and",
+    "read the messages of the commits with a `+`. Such a commit is not always",
+    "yours: if the rewrite changed or removed an old commit, that old commit gets",
+    "a `+` too, and the rebase would bring it back. The rebase sorts the commits",
+    "by itself: it leaves out the ones with a `-` (“skipped previously applied",
+    "commit”) and replays the ones with a `+`. In this example, you added a",
+    "commit N to the old version. `git cherry` marks B with a `-` and N with a",
+    "`+`:",
     "| C1 ── A ── B ── N    ← topic (HEAD)",
     "|        \\",
     "|         B'           ← origin/topic",
-    "The rebase drops B and puts N on top of the new version:",
+    "The rebase leaves out B, and puts N on top of the new version:",
     "| C1 ── A ── B'── N'   ← topic (HEAD)"
   ],
   figure: [
     "$ git cherry -v origin/topic",
-    "- ae653d0… Add metrics    change already on the new version: an old copy",
-    "+ a8e569d… Add a note     only here: this one is yours",
+    "- ae653d0… Add metrics    origin/topic already has this change",
+    "+ a8e569d… Add a note     only you have this change",
     "",
-    "all -  →  git reset --hard origin/topic",
-    "any +  →  git rebase origin/topic    (the - lines drop out by themselves)"
+    "only -        →  git reset --hard origin/topic",
+    "one or more + →  git rebase origin/topic"
   ],
   proGit:   "Git-Branching-Rebasing",
   bottomUp: "branching-and-the-power-of-rebase",
+  manual:   "git-cherry#_description",
   lab:      "Sort your copy, then follow the rewrite"
 },
 
