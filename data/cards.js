@@ -4102,17 +4102,22 @@ const CARDS = [
   level:    "basics",
   question: "Unstage a file but keep your edits in the working tree?",
   answer: [
-    "$ git restore --staged src/runner.py"
+    "$ git restore --staged src/runner.py",
+    "This takes the file's changes out of the index again. The file on your disk",
+    "does not change."
   ],
   detail: [
-    "The index goes back to matching HEAD and your edits stay on disk. Nothing is",
-    "lost, so staging too much is a harmless mistake and you can use `git add .`",
-    "freely."
+    "Git copies the file from the last commit back into the index. So if you have",
+    "staged too much, for example with `git add .`, you can always take the extra",
+    "files out again. If a file is new and was never committed, git takes it out",
+    "of the index, and the file is *untracked* again. You do not have to remember",
+    "the command: `git status` prints it above the list of staged files."
   ],
   figure: [
-    "                    restore --staged",
-    "index        ◀───────────────────────  back to HEAD",
-    "working tree ─────── unchanged ──────▶  your edits survive"
+    "git add src/runner.py                  your file   ──▶  index",
+    "git restore --staged src/runner.py     last commit ──▶  index",
+    "",
+    "neither command changes your file"
   ],
   proGit:   "Git-Basics-Undoing-Things",
   bottomUp: "doing-a-mixed-reset",
@@ -4125,17 +4130,24 @@ const CARDS = [
   question: "Throw away your uncommitted edits to one file, back to the committed version?",
   answer: [
     "$ git restore src/runner.py",
-    "This destroys the edits, and you cannot undo it."
+    "This deletes the edits that you have not staged. Git has no copy of them, so",
+    "it cannot bring them back."
   ],
   detail: [
-    "Git did not store those edits, so nothing can recover them. If you want a",
-    "clean working tree and might want the work back, use `git stash -u`, and",
-    "`git stash pop` brings it back."
+    "`git restore` copies the file from the index into your working tree. So if",
+    "you have already staged some of the edits, these edits stay. To delete the",
+    "staged edits too, first take them out of the index with `git restore",
+    "--staged`, and then run `git restore`. If you may need the edits later, run",
+    "`git stash -u` instead. It takes all your uncommitted changes, in every file",
+    "and not only in this one, out of your files and saves them. `git stash pop`",
+    "puts them back. That is all you need to know about `git stash` for now."
   ],
   figure: [
-    "git restore src/runner.py    one file",
-    "git restore .                every tracked file, no undo",
-    "git stash -u                 same clean working tree, work recoverable"
+    "git restore src/runner.py    deletes the edits in one file",
+    "git restore .                deletes the edits in every tracked",
+    "                             file, here and in all subdirectories",
+    "git stash -u                 takes the edits out of your files too,",
+    "                             but saves them"
   ],
   proGit:   "Git-Basics-Undoing-Things",
   bottomUp: "doing-a-hard-reset"
@@ -4146,21 +4158,29 @@ const CARDS = [
   level:    "intermediate",
   question: "`restore` cleaned up the tracked files, but scratch files and build output are still there. Which command removes them, and how do you look first?",
   answer: [
-    "$ git clean -nd     ← dry run: lists, deletes nothing",
-    "$ git clean -fd     ← deletes"
+    "$ git clean -nd     ← only shows what it would delete",
+    "$ git clean -fd     ← deletes those files",
+    "`git restore` changes only files that git tracks. `git clean` deletes the",
+    "files that git does not track."
   ],
   detail: [
-    "`restore` touches only files git tracks. `-d` includes directories, `-f` is",
-    "required because you cannot undo this, and `-x` also removes ignored files.",
-    "Run the dry form first every time."
+    "Always run the command with `-n` first, because git cannot bring deleted",
+    "files back. `-d` includes directories, and `-f` (force) is required: without",
+    "`-n` or `-f`, git stops with an error. `git clean` does not delete files",
+    "that an ignore rule matches, and many projects ignore their build output. To",
+    "delete ignored files too, add `-x`. Be careful: `-x` also deletes ignored",
+    "files that you need, for example a file with your local settings."
   ],
   figure: [
     "$ git clean -nd",
     "Would remove src/scratch.py",
-    "Would remove build/",
     "",
-    "-n  dry run      -d  include directories",
-    "-f  do it        -x  ignored files too (usually too much)"
+    "$ git clean -ndx        ← a rule in .gitignore matches build/",
+    "Would remove build/",
+    "Would remove src/scratch.py",
+    "",
+    "-n  only show        -d  directories too",
+    "-f  delete           -x  ignored files too"
   ],
   proGit:   "Git-Tools-Stashing-and-Cleaning",
   lab:      "Remove untracked clutter, carefully"
@@ -4172,32 +4192,30 @@ const CARDS = [
   question: "You want *one file* back as it stood three commits ago, with everything else left as it is.",
   answer: [
     "$ git restore --source=HEAD~3 src/core/runner.py",
-    "This writes that one file into the working tree from the named commit. HEAD,",
-    "the branch and every other file stay where they were."
+    "Git writes this one file into your working tree, as it was in commit",
+    "`HEAD~3`. HEAD, your branch and all other files stay the same."
   ],
   detail: [
-    "Without `--source`, `git restore` takes the file from the index, which is",
-    "the everyday discard. With it, any commit will do: a hash, or a form like",
-    "`HEAD~3`. The default writes the working tree only, leaving the change",
-    "*unstaged*, so `git diff` shows it before anything is committed. `--staged`",
-    "writes the index, and `-SW` writes both. The older form is `git checkout",
-    "HEAD~3 -- src/core/runner.py`, which you will see in other people's answers.",
-    "The `--` there separates paths from commits, so a file named like a branch",
-    "cannot confuse git."
+    "`--source` takes any commit: a hash, a branch, or a form such as `HEAD~3`.",
+    "Without `--source`, git takes the file from the index. The command in the",
+    "answer does not stage the change, so you can read the change with `git diff`",
+    "before you commit. With `--staged`, git writes the file into the index only,",
+    "and with `-SW`, short for `--staged --worktree`, into both. With `-p`, git",
+    "asks about each hunk, as `git add -p` does. In older instructions, you will",
+    "find `git checkout HEAD~3 -- src/core/runner.py`. This command does the same",
+    "as `git restore` with `-SW`, so the change is staged at once."
   ],
   figure: [
-    "                    --source=HEAD~3",
-    "                          │",
-    "  HEAD~3 ── HEAD~2 ── HEAD~1 ── HEAD      (main, unmoved)",
-    "     │",
-    "     └──→ one path ──→ working tree",
+    "HEAD~3 ── HEAD~2 ── HEAD~1 ── HEAD     ← main (does not move)",
+    "  │",
+    "  └──▶ src/core/runner.py ──▶ your working tree",
     "",
-    "git restore --source=X file           worktree only, unstaged",
-    "git restore --source=X --staged file  index only",
-    "git restore --source=X -SW file       both at once"
+    "git restore --source=X file            into the working tree",
+    "git restore --source=X --staged file   into the index",
+    "git restore --source=X -SW file        into both"
   ],
   proGit:   "Git-Basics-Undoing-Things",
-  bottomUp: "to-reset-or-not-to-reset",
+  manual:   "git-restore#Documentation/git-restore.txt---sourcetree",
   lab:      "Take one file back to an older commit"
 },
 
@@ -4206,26 +4224,29 @@ const CARDS = [
   level:    "intermediate",
   question: "`reset --soft` vs the default (`--mixed`) vs `--hard`?",
   answer: [
-    "All three move the current branch to the commit you name. **soft** stops",
-    "there: the index and working tree stay as they are. **mixed** also resets",
-    "the index, which unstages everything, and leaves your files alone. **hard**",
-    "also rewrites your files, discarding uncommitted edits."
+    "All three move your branch to the commit that you name. They differ in what",
+    "else they change. `--soft` changes nothing else, so the changes from the",
+    "commits that left the branch are now staged. `--mixed` also makes the index",
+    "match the commit that you name, so these changes are still in your files,",
+    "but they are not staged any more. `--hard` makes both the index and your",
+    "tracked files match that commit, so uncommitted changes in these files are",
+    "deleted."
   ],
   detail: [
-    "`--soft HEAD~3` gives a clean way to collapse three commits into one: the",
-    "branch moves back, all the changes are staged, and you commit once. Only",
-    "`--hard` can lose work, and only uncommitted work. The commits it moves away",
-    "from stay in the reflog. All three move the branch the same way. Starting",
-    "from C3, `git reset HEAD~2` in any mode gives:",
+    "Commits that are not on the branch any more are not lost. `git reflog` still",
+    "lists them. More about the reflog comes later in this stage. But uncommitted",
+    "changes that `--hard` has deleted are lost. In this example, `main` was on",
+    "C3 before `git reset HEAD~2`. After the reset, with any of the three",
+    "options, `main` is on C1:",
     "| C1               ← main (HEAD)",
     "|   \\",
-    "|    C2 ── C3      no branch now, still in the reflog"
+    "|    C2 ── C3      ← no branch, but the reflog still has them"
   ],
   figure: [
-    "                 branch    index     working tree",
-    "reset --soft     moves     kept      kept",
-    "reset --mixed    moves     reset     kept            (default)",
-    "reset --hard     moves     reset     reset"
+    "                 branch   index       your files",
+    "reset --soft     moves    unchanged   unchanged",
+    "reset --mixed    moves    reset       unchanged    ← the default",
+    "reset --hard     moves    reset       reset"
   ],
   proGit:   "Git-Tools-Reset-Demystified",
   bottomUp: "to-reset-or-not-to-reset"
@@ -4238,19 +4259,22 @@ const CARDS = [
   answer: [
     "$ git reset --hard HEAD",
     "$ git clean -fd",
-    "Together they leave the working tree as HEAD has it, plus any ignored files."
+    "The first command makes all tracked files the same as in the last commit.",
+    "The second command deletes all untracked files and directories. It does not",
+    "delete ignored files."
   ],
   detail: [
-    "Nothing this pair removes can be recovered, so use an alias that asks first:",
-    "the example config's `git nuke` asks before it runs, and `git nuke-preview`",
-    "shows what it would delete. If you only want the work out of your way, `git",
-    "stash -u` gives the same clean tree and keeps the work."
+    "No git command undoes this. So the example config of this deck has two",
+    "aliases: `git nuke-preview` shows what you would lose, and `git nuke` asks",
+    "you before it runs both commands. If you may need your changes later, use",
+    "`git stash -u` instead. Your files then look the same as after the two",
+    "commands, and `git stash pop` brings the changes back."
   ],
   figure: [
-    "git reset --hard HEAD   tracked files back to HEAD",
-    "git clean -fd           untracked files and dirs removed",
+    "git reset --hard HEAD    tracked files: as in the last commit",
+    "git clean -fd            untracked files and directories: deleted",
     "",
-    "reversible alternative:  git stash -u"
+    "if you may need the changes later:   git stash -u"
   ],
   proGit:   "Git-Tools-Reset-Demystified",
   bottomUp: "doing-a-hard-reset"
@@ -4262,22 +4286,25 @@ const CARDS = [
   question: "Your last three commits should have been one. Collapse them without an interactive rebase?",
   answer: [
     "$ git reset --soft HEAD~3",
-    "$ git commit -m \"Add task queue\""
+    "$ git commit -m \"Add task queue\"",
+    "The first command moves your branch back by three commits, but it does not",
+    "change the index or your files. So all the changes from the three commits",
+    "are now staged, and the second command makes one commit from them."
   ],
   detail: [
-    "The branch moves back three commits while the index and working tree stay as",
-    "they are, so all the changes are staged and ready. Only the branch name",
-    "moved, and the three original commits stay in the reflog if you want them",
-    "back."
+    "If you had staged something else before, it becomes part of the new commit",
+    "too. The three old commits are not on the branch any more, but the reflog",
+    "still has them. If they are already on the server, you need a force-push",
+    "afterwards, as after a rebase."
   ],
   figure: [
-    "before:  … ── A ── B ── C   (HEAD)",
+    "before:                   C1 ── C2 ── C3 ── C4   ← main (HEAD)",
     "",
-    "reset --soft HEAD~3",
-    "         … ──             (HEAD)   + all changes staged",
+    "git reset --soft HEAD~3   C1                     ← main (HEAD)",
+    "                          staged: the changes of C2, C3 and C4",
     "",
-    "commit",
-    "         … ── ABC         (HEAD)"
+    "git commit                C1 ── C5               ← main (HEAD)",
+    "                          C5 has all these changes"
   ],
   proGit:   "Git-Tools-Reset-Demystified",
   bottomUp: "doing-a-soft-reset",
@@ -4290,24 +4317,30 @@ const CARDS = [
   question: "Undo a commit that colleagues have already pulled?",
   answer: [
     "$ git revert a1b2c3d",
-    "This adds a new commit that reverses the old one. Existing commits stay as",
-    "they are, so it is safe on shared branches.",
-    "| … ── A ── B ── C ── C⁻¹",
-    "|                     ↑ a new commit that reverses C;",
-    "|                       C stays visible in the history"
+    "Git makes a new commit that undoes the changes of a1b2c3d, which is C3 in",
+    "this drawing. `git revert` does not change any existing commit, so it is",
+    "safe on a shared branch.",
+    "| C1 ── C2 ── C3 ── C3⁻¹   ← main (HEAD)",
+    "|                   ↑",
+    "|                   the new commit: it undoes C3"
   ],
   detail: [
-    "Because it only adds, everyone else's history stays valid and a plain `git",
-    "pull` brings in the undo. Reverting a merge commit needs `-m 1` to say which",
-    "parent counts as the main line. Without it git cannot tell which side you",
-    "want to keep."
+    "After you push, your colleagues get the new commit with a normal `git pull`.",
+    "C3 stays in the history, so everyone can see what happened. Git opens your",
+    "editor with a message for the new commit, for example `Revert \"Add retry\"`.",
+    "With `--no-edit`, git uses this message and does not open the editor. If a",
+    "later commit has changed the same lines as C3, the revert stops with a",
+    "conflict. Resolve the conflict, stage the file, and run `git revert",
+    "--continue`. To revert a merge commit, you need one more flag, `-m`. You do",
+    "not need that yet. It comes later in this stage."
   ],
   figure: [
-    "git revert a1b2c3d            undo one commit",
-    "git revert --no-edit HEAD     keep the generated message",
-    "git revert -m 1 <merge-hash>  undo a merge"
+    "git revert a1b2c3d            opens your editor with a message",
+    "git revert --no-edit HEAD     uses git's message",
+    "git revert --abort            stops a revert that has a conflict"
   ],
-  proGit:   "Git-Basics-Undoing-Things",
+  proGit:   "Git-Tools-Advanced-Merging",
+  manual:   "git-revert#_sequencer_subcommands",
   lab:      "Undo a commit by adding history, not removing it"
 },
 
@@ -4316,22 +4349,25 @@ const CARDS = [
   level:    "intermediate",
   question: "`revert` vs `reset`: what is the one-line distinction?",
   answer: [
-    "**Revert adds a commit. Reset moves the branch back and drops commits from",
-    "it.** Use revert for anything shared and reset for commits only you have."
+    "**`revert` adds a commit. `reset` moves your branch back, so that commits",
+    "are not on it any more.** Use `revert` for commits that other people have,",
+    "and `reset` for commits that only you have."
   ],
   detail: [
-    "This is the same question as merge against rebase: does anyone else hold the",
-    "hashes you are about to replace? If nothing is pushed and nobody has pulled,",
-    "reset. Otherwise revert, which also leaves the original commit visible for",
-    "anyone asking what happened. Here is C3 undone each way:",
+    "To choose, ask the same question as for merge and rebase: does another clone",
+    "already have these commits? The drawing shows two ways to undo C3, with",
+    "`reset` or with `revert`:",
     "| reset:   C1 ── C2                 ← main (HEAD)",
     "| revert:  C1 ── C2 ── C3 ── C3⁻¹   ← main (HEAD)",
-    "After a reset, anyone whose clone already has C3 keeps it, and their next",
-    "push puts C3 back on the server."
+    "If you use `reset` and then force-push, a colleague's clone can still have",
+    "C3, and the colleague's next push puts C3 back on the server. With `revert`,",
+    "that cannot happen, because every clone gets the commit that undoes C3."
   ],
   figure: [
-    "unpushed, nobody has it   ──▶ reset  (replaces commits)",
-    "pushed, colleagues pulled ──▶ revert (adds a commit)"
+    "only you have the commit      →  git reset    it is not on your",
+    "                                              branch any more",
+    "another clone has it too      →  git revert   a new commit",
+    "                                              undoes it"
   ],
   proGit:   "Git-Tools-Reset-Demystified",
   lab:      "Undo a commit by adding history, not removing it"
@@ -4343,26 +4379,27 @@ const CARDS = [
   question: "A feature arrived as a merge commit and has to go. Undo all of it in one commit?",
   answer: [
     "$ git revert -m 1 <merge>",
-    "The merge commit stands for the whole feature. `-m 1` keeps the side of",
-    "parent 1, the branch you merged into, and the new commit takes out",
-    "everything parent 2 brought.",
+    "A merge commit has two parents. The first parent is the commit where your",
+    "branch was before the merge. `-m 1` tells git to keep the side of this first",
+    "parent, so the new commit undoes everything that the merge brought in from",
+    "the other branch.",
     "| C1 ─────────── M ── M⁻¹   ← shared (HEAD)",
     "|   \\            │",
     "|    F1 ── F2 ───┘",
-    "M⁻¹ takes out F1 and F2 together."
+    "M⁻¹ undoes F1 and F2 together."
   ],
   detail: [
-    "Without `-m` git refuses, with `error: commit … is a merge but no -m option",
-    "was given.` A merge has two parents, and git does not guess which side is",
-    "the main line. `git show -s --format='%h  parents: %p' <merge>` lists them,",
-    "the first one first. F1 and F2 stay in the history, and the revert itself",
-    "is an ordinary commit with one parent, so reverting it later needs no `-m`."
+    "Without `-m`, git stops with `error: commit … is a merge but no -m option",
+    "was given.`, because it does not choose a side for you. To see the parents,",
+    "run `git show -s --format='%h  parents: %p' <merge>`. The command prints the",
+    "short hash of the merge commit and the short hashes of its parents, the",
+    "first parent first. F1 and F2 stay in the history."
   ],
   figure: [
     "git revert <merge>         error: no -m option was given",
-    "git revert -m 1 <merge>    keep parent 1, the branch you merged into",
-    "git revert -m 2 <merge>    keep parent 2, and take out what the",
-    "                           trunk gained since the branch split off"
+    "git revert -m 1 <merge>    undoes what the feature branch brought",
+    "git revert -m 2 <merge>    keeps the feature, and undoes what",
+    "                           only shared had before the merge"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
   manual:   "git-revert#Documentation/git-revert.txt--mparent-number",
@@ -4374,24 +4411,27 @@ const CARDS = [
   level:    "intermediate",
   question: "A feature was rebased and fast-forwarded, so no merge commit stands for it. Undo all of it?",
   answer: [
-    "Find where it starts on the trunk's own line, then revert the range:",
+    "Find the first and the last commit of the feature, and revert the range:",
     "$ git log --oneline --first-parent",
     "$ git revert <first>^..<last>",
-    "git makes one revert per commit, newest first.",
+    "Git makes one new commit for each commit in the range, and it starts with",
+    "the newest commit.",
     "| C1 ── F1 ── F2 ── F2⁻¹ ── F1⁻¹   ← shared (HEAD)"
   ],
   detail: [
-    "Nothing in the history marks where the feature starts or ends, so you read",
-    "it off the messages. `<first>^` is the parent of the first commit, which",
-    "puts the first commit inside the range. Newest first means each commit is",
-    "undone before the one it builds on. Named one by one, `git revert A B` goes",
-    "in the order you type, and the wrong order conflicts. To make the reverts",
-    "one commit, add `--no-commit`, which stages them all, then run `git commit`."
+    "The history does not say where the feature starts or ends, so you have to",
+    "read the messages. A range `A..B` does not contain the commit A. So write",
+    "`<first>^`, which is the parent of the feature's first commit, and the range",
+    "contains the first commit too. Later commits of a feature often change lines",
+    "that its earlier commits wrote, so git undoes the newest commit first. If",
+    "you want only one new commit, use `--no-commit`: git then only stages the",
+    "changes, and you run `git commit` yourself."
   ],
   figure: [
-    "git revert <first>^..<last>                one revert per commit",
-    "git revert --no-commit <first>^..<last>    stage them all,",
-    "git commit -m \"Revert the progress bar\"    then make one commit"
+    "git revert <first>^..<last>                one new commit for each",
+    "",
+    "git revert --no-commit <first>^..<last>    stages the changes",
+    "git commit -m \"Revert the progress bar\"    one new commit for all"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
   manual:   "git-revert#_examples",
@@ -4403,27 +4443,30 @@ const CARDS = [
   level:    "intermediate",
   question: "You reverted a merged feature, fixed its branch and merged it again. Why is the feature still missing?",
   answer: [
-    "Its old commits are already in the trunk's history, and a merge brings only",
-    "the commits a branch lacks. So only the fix arrives, the revert stays in",
-    "force, and nothing warns you. Revert the revert first, then merge:",
-    "$ git revert <the revert>",
-    "$ git merge <the branch>"
+    "The old commits of the feature are already in the history of `shared`, the",
+    "branch that you merged into. A merge brings only commits that `shared` does",
+    "not have yet. So the second merge brings only your fix, and the revert still",
+    "undoes the rest of the feature. Git does not warn you. First revert the",
+    "revert commit, and then merge the feature branch:",
+    "$ git revert <the revert commit>",
+    "$ git merge <the feature branch>"
   ],
   detail: [
-    "A feature that was fast-forwarded behaves the same way: merging its branch",
-    "again prints `Already up to date.` In both cases the revert is an ordinary",
-    "commit, and reverting it puts the feature back. Since git 2.43 the new",
-    "commit's message reads `Reapply \"…\"`. Do it before the merge: if the fix",
-    "edits a file the revert deleted, merging first stops with `CONFLICT",
-    "(modify/delete)`."
+    "A revert is a normal commit with one parent. So you can revert it too,",
+    "without `-m`, and that brings the feature back. Since git 2.43, the message",
+    "of a revert of a revert starts with `Reapply`. Keep this order. If your fix",
+    "changes a file that the revert deleted, and you merge first, git stops with",
+    "`CONFLICT (modify/delete)`. A feature that was fast-forwarded behaves in the",
+    "same way: if you merge its branch again and it has no new commit, git says",
+    "`Already up to date.`"
   ],
   figure: [
     "C1 ─────────── M ── M⁻¹ ── M2   ← shared (HEAD)",
     "  \\            │           │",
     "   F1 ── F2 ───┴─── fix ───┘",
     "",
-    "M2 brings only fix: F1 and F2 are already behind M,",
-    "and M⁻¹ still takes them out"
+    "M already has F1 and F2, so M2 brings only the fix.",
+    "M⁻¹ still undoes F1 and F2."
   ],
   proGit:   "Git-Tools-Advanced-Merging",
   manual:   "git-revert#Documentation/git-revert.txt--mparent-number",
@@ -4435,28 +4478,35 @@ const CARDS = [
   level:    "intermediate",
   question: "What is the reflog?",
   answer: [
-    "*ref* + *log*: a local record of every move of HEAD and your branches,",
-    "including commits, switches, rebases and resets. It can show commits `git",
-    "log` cannot. It is never pushed, and entries expire after 30 to 90 days.",
-    "| git log     what you can reach from here, now",
-    "| git reflog  everywhere HEAD has been, including",
-    "|             commits a rebase or reset left with no branch"
+    "The *reflog* is git's own list of the commits that HEAD has pointed to. Git",
+    "adds a line each time HEAD moves, for example with a commit, a switch, a",
+    "rebase or a reset. So the list still has commits that are on no branch any",
+    "more. Each branch has a reflog too.",
+    "| git log       the commits that you can reach from HEAD now",
+    "| git reflog    every commit that HEAD has pointed to"
   ],
   detail: [
-    "`git log` follows parents, so it shows only what you can reach from where",
-    "you are now. The reflog lists where HEAD has been, in order. A server's",
-    "repository usually keeps no reflog, so a force-push there is harder to undo",
-    "than a local mistake."
+    "The word is short for *reference log*. A *reference* is a name that points",
+    "to a commit, such as HEAD or a branch. The newest line comes first, and",
+    "`HEAD@{2}` is the commit where HEAD was two moves ago. `git reflog feature`",
+    "prints the reflog of the branch `feature`. A reflog exists only in your own",
+    "repository, and git deletes its lines after one to three months. A server",
+    "usually keeps no reflog. So after a wrong force-push, you need a clone that",
+    "still has the old commits."
   ],
   figure: [
     "$ git reflog",
-    "5e6f7a8 HEAD@{0}: rebase -i (finish): returning to feature/task-queue",
-    "2b3c4d5 HEAD@{1}: rebase -i (fixup): Add queue skeleton",
-    "9c8b7a6 HEAD@{2}: commit: Add overflow counter   ← the one you want",
-    "f2a3b4c HEAD@{3}: checkout: moving from main to feature"
+    "2b3c4d5 HEAD@{0}: reset: moving to HEAD~1",
+    "9c8b7a6 HEAD@{1}: commit: Add overflow counter",
+    "2b3c4d5 HEAD@{2}: commit: Add queue skeleton",
+    "7d6e5f4 HEAD@{3}: checkout: moving from main to feature",
+    "",
+    "after the reset, 9c8b7a6 is on no branch,",
+    "but the reflog still has it"
   ],
   proGit:   "Git-Internals-Maintenance-and-Data-Recovery",
-  bottomUp: "stashing-and-the-reflog"
+  bottomUp: "stashing-and-the-reflog",
+  manual:   "git-reflog#Documentation/git-reflog.txt---expiretime"
 },
 
 {
@@ -4465,22 +4515,25 @@ const CARDS = [
   question: "A hard reset went to the wrong place. The recovery sequence?",
   answer: [
     "$ git reflog",
-    "$ git reset --hard HEAD@{2}",
-    "Find the entry from before the mistake and reset to it. `HEAD@{n}` means",
-    "where HEAD was *n* moves ago."
+    "$ git reset --hard HEAD@{1}",
+    "Find the newest line from before the mistake, and move your branch back to",
+    "the commit in that line. If the wrong reset was your last command, it is in",
+    "the line `HEAD@{0}`, and the line from before it is `HEAD@{1}`. You can also",
+    "use the hash at the start of the line."
   ],
   detail: [
-    "The same steps recover a bad rebase or a wrong amend: anything that moved",
-    "your current branch and left the commits in place. For a branch deleted with",
-    "`-D`, use the next card, because a reset would move the branch you are on.",
-    "These steps cannot recover uncommitted work: the reflog records only",
-    "commits."
+    "The same two steps also work after a wrong rebase or a wrong amend, because",
+    "these commands move your branch too and do not delete the old commits. The",
+    "reflog has only commits, so you cannot get back the uncommitted changes that",
+    "the wrong reset deleted. The second reset deletes uncommitted changes too,",
+    "so first commit or stash any new work. If you deleted a whole branch, do not",
+    "use `git reset`, because it would move the branch that you are on now. The",
+    "next question shows what to do."
   ],
   figure: [
-    "recoverable    : bad reset · bad rebase · wrong amend",
-    "deleted branch : git branch <name> <hash>, on the next card",
-    "not recoverable: uncommitted edits discarded by restore",
-    "                 or reset --hard"
+    "wrong reset, rebase or amend    git reset --hard HEAD@{n}",
+    "deleted branch                  git branch <name> <hash>",
+    "deleted uncommitted changes     the reflog does not have them"
   ],
   proGit:   "Git-Internals-Maintenance-and-Data-Recovery",
   bottomUp: "doing-a-hard-reset"
@@ -4493,18 +4546,24 @@ const CARDS = [
   answer: [
     "$ git reflog",
     "$ git branch feature/task-queue 5e6f7a8",
-    "Find the tip commit in the reflog, then create a new branch on it."
+    "Find the last commit of the branch in the reflog. Then create a branch with",
+    "the same name on that commit."
   ],
   detail: [
-    "Deleting a branch removes only a small file. The commits stay until *garbage",
-    "collection*, git's periodic clean-up of commits nothing refers to, which",
-    "spares them for about thirty days. `git branch <name> <hash>` creates a",
-    "branch at any commit without switching to it."
+    "If you can still see what git printed when you deleted the branch, you do",
+    "not need the reflog: `Deleted branch feature/task-queue (was 5e6f7a8).`",
+    "Here, `5e6f7a8` is the hash of the last commit of the branch. A branch is",
+    "only a name for a commit, so git deletes the name and keeps the commits. Git",
+    "also deletes the branch's own reflog. So run `git reflog` without the name",
+    "of the branch, and it prints the reflog of HEAD. Later, git deletes the",
+    "commits that nothing points to, in a clean-up called *garbage collection*.",
+    "As long as the reflog lists a commit, git keeps that commit. So you have",
+    "about 30 days to create the branch again."
   ],
   figure: [
-    "git reflog                       find the old tip",
-    "git branch <name> <hash>         create the branch, stay where you are",
-    "git switch -c <name> <hash>      create it and switch to it"
+    "git reflog                     find the last commit of the branch",
+    "git branch <name> <hash>       create the branch, stay where you are",
+    "git switch -c <name> <hash>    create the branch, and switch to it"
   ],
   proGit:   "Git-Internals-Maintenance-and-Data-Recovery"
 },
@@ -4513,30 +4572,31 @@ const CARDS = [
   stage:    "10 undo · reflog",
   question: "What is `ORIG_HEAD`, and when does it save you?",
   answer: [
-    "A name git sets to your previous position before any big change: merge,",
-    "rebase, reset, pull. `git reset --hard ORIG_HEAD` undoes the last one."
+    "`ORIG_HEAD` is a name for the commit where your branch was before the last",
+    "merge, rebase, reset or pull. So this command undoes the last of these four:",
+    "$ git reset --hard ORIG_HEAD"
   ],
   detail: [
-    "It is a one-slot shortcut for the reflog: quicker to type when the very last",
-    "operation was the mistake, and useless once a second one has overwritten it.",
-    "It is also the fallback when `git merge --abort` refuses because git cannot",
-    "rebuild the earlier state. After `git merge dev`, `ORIG_HEAD` points at C3,",
-    "where `main` was before the merge:",
+    "If the mistake was your last command, this is quicker than the reflog. But",
+    "`ORIG_HEAD` holds only one commit, and the next merge, rebase, reset or pull",
+    "replaces it. In this example, you ran `git merge dev`. `ORIG_HEAD` is now",
+    "C3, where `main` was before the merge:",
     "| C1 ── C2 ── C3 ── M     ← main (HEAD)",
     "|         \\         │",
     "|          D1 ──────┘     ← dev",
-    "`git reset --hard ORIG_HEAD` moves `main` back to C3. The reset sets",
-    "`ORIG_HEAD` too, to M, so running the same command again brings the merge",
-    "back."
+    "`git reset --hard ORIG_HEAD` moves `main` back to C3 and deletes uncommitted",
+    "changes. This reset sets `ORIG_HEAD` too, now to M. So if you run the same",
+    "command again, `main` is on M again."
   ],
   figure: [
     "git merge dev",
-    "git reset --hard ORIG_HEAD     undo that merge",
+    "git reset --hard ORIG_HEAD     undoes the merge",
     "",
-    "set by: merge · rebase · reset · pull",
-    "holds only ONE position; the reflog holds the rest"
+    "set by a merge, a rebase, a reset and a pull",
+    "holds one commit. The reflog has the older ones"
   ],
   proGit:   "Git-Internals-Maintenance-and-Data-Recovery",
+  manual:   "gitrevisions#Documentation/gitrevisions.txt-ORIGHEAD",
   lab:      "Decide the winner before the merge starts"
 },
 

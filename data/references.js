@@ -107,15 +107,19 @@ const REFERENCES = {
       "git-rebase#Documentation/git-rebase.txt---reapply-cherry-picks": "git rebase --reapply-cherry-picks",
       "git-rebase#Documentation/git-rebase.txt---rebase-mergesrebase-cousinsno-rebase-cousins": "git rebase --rebase-merges",
       "git-rebase#Documentation/git-rebase.txt---skip": "git rebase --skip",
+      "git-reflog#Documentation/git-reflog.txt---expiretime": "git reflog expire",
       "git-replay#Documentation/git-replay.txt---ref-actionmode": "git replay --ref-action",
       "git-rerere#Documentation/git-rerere.txt-forgetpathspec": "git rerere forget",
+      "git-restore#Documentation/git-restore.txt---sourcetree": "git restore --source",
       "git-revert#Documentation/git-revert.txt--mparent-number": "git revert -m",
       "git-revert#_examples": "git revert examples",
+      "git-revert#_sequencer_subcommands": "git revert --continue",
       "git-stash#Documentation/git-stash.txt---patch": "git stash push -p",
       "git-stash#Documentation/git-stash.txt-show-u--include-untracked--only-untrackeddiff-optionsstash": "git stash show",
       "git-switch#Documentation/git-switch.txt---guess": "git switch --guess",
       "git-switch#Documentation/git-switch.txt---no-track": "git switch --no-track",
       "git-worktree#Documentation/git-worktree.txt-addpathcommit-ish": "git worktree add",
+      "gitrevisions#Documentation/gitrevisions.txt-ORIGHEAD": "gitrevisions: ORIG_HEAD",
       "gitrevisions#Documentation/gitrevisions.txt-branchnamepushegmasterpushp": "gitrevisions: @{push}"
     }
   }

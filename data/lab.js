@@ -1623,28 +1623,32 @@ const LAB = [
   title: "Stash again, this time with untracked files",
   level: "intermediate",
   task: [
-    "Add a `TIMEOUT = 30` line to `src/runner.py` *and* create a new untracked",
-    "file `src/probe.py`. Stash your work and check your files: one of the two is",
-    "still there. Bring the stash back, find the flag that takes untracked files",
-    "too, and stash again. Preview that stash before bringing it back."
+    "Add the line `TIMEOUT = 30` at the end of `src/runner.py`, and create a new",
+    "file, `src/probe.py`, with any text in it. Do not stage them. Stash your",
+    "work, and look at your files: one of the two changes is still there. Which",
+    "one, and why? Bring the stash back. Then find the flag that also stashes",
+    "untracked files (`git stash -h` lists it), and stash again. Look at what is",
+    "in this stash with `git stash show`, the new file included (`git stash show",
+    "-h` lists the flag). At the end, bring the stash back."
   ],
   solution: [
     "echo \"TIMEOUT = 30\" >> src/runner.py",
     "echo \"# scratch\" > src/probe.py",
     "",
-    "git stash push -m \"timeout spike\"",
-    "git status -sb          # ?? src/probe.py is STILL here",
+    "git stash push -m \"try a timeout\"",
+    "git status -sb          # ?? src/probe.py is still here: git does not track this file,",
+    "                        # so the stash did not take it",
     "",
-    "git stash pop           # take it back and try again",
-    "git stash push -u -m \"timeout spike\"",
-    "git status -sb          # clean this time",
+    "git stash pop           # bring the edit back, and stash again, now with -u",
+    "git stash push -u -m \"try a timeout\"",
+    "git status -sb          # no changes: both are in the stash",
     "",
-    "git stash list          # stash@{0}: On main: timeout spike",
-    "git stash show -p       # the full diff, applying nothing",
+    "git stash list          # stash@{0}: On main: try a timeout",
+    "git stash show -p -u    # the diff of the stash. It changes no file. Without -u, this",
+    "                        # command does not show the untracked file",
     "",
     "git stash pop",
-    "# -u adds untracked files, -a adds ignored ones too;",
-    "# the plain form takes only files git already tracks"
+    "# In git stash push, -u takes untracked files too, and -a also takes ignored files"
   ]
 },
 
@@ -1652,19 +1656,20 @@ const LAB = [
   title: "Discard an uncommitted edit for real",
   level: "intermediate",
   task: [
-    "You have decided the `TIMEOUT` line was a mistake. Throw the edit away, return",
-    "the file to its committed state, and delete `src/probe.py`. Note what makes this",
-    "different from the previous step."
+    "You decide that you do not want the `TIMEOUT` line. Delete the edit with",
+    "`git restore`, so that `src/runner.py` is as it was in the last commit. Then",
+    "delete `src/probe.py` too. In the previous step, `git stash pop` brought",
+    "your edit back. Why can it not do that now?"
   ],
   solution: [
     "git restore src/runner.py",
-    "rm src/probe.py         # untracked: restore does not touch it",
+    "rm src/probe.py         # git does not track this file, so git restore cannot help here",
     "",
-    "git status -sb          # clean",
-    "tail -3 src/runner.py   # TIMEOUT is gone",
+    "git status -sb          # no changes",
+    "tail -3 src/runner.py   # the TIMEOUT line is not there any more",
     "",
-    "# a stash can be undone and restore cannot: restore keeps no copy of the",
-    "# edit, so nothing can bring it back"
+    "# git stash saves your edit before it takes the edit out of the file. git restore saves",
+    "# nothing, so now there is no stash that git stash pop could bring back"
   ]
 },
 
@@ -1672,32 +1677,31 @@ const LAB = [
   title: "Take one file back to an older commit",
   level: "intermediate",
   task: [
-    "You want to read `src/runner.py` as it stood when it was first committed, but",
-    "only that file, with nothing else in the working tree touched. Find that",
-    "commit by reading the history: you want the oldest one that touched the file.",
-    "Bring its version of the file into your working tree with `git restore`. Then",
-    "confirm three things before you undo it: that neither the branch nor HEAD",
-    "moved, that the change arrived *unstaged*, and that the old value is really",
-    "there. Finish with a clean working tree."
+    "You want to read `src/runner.py` as it was when it was first committed,",
+    "without a change to any other file. First find that commit: `git log` with a",
+    "path lists only the commits that changed this file, and the oldest of them",
+    "is the commit that you need. Then use `git restore` to write the file from",
+    "that commit into your working tree. `git restore -h` lists the flag that",
+    "names a commit. Now check three things. Your branch has not moved. The",
+    "change is not staged. The first value of `QUEUE_DEPTH` is back. At the end,",
+    "undo the change, so that you have no uncommitted changes."
   ],
   solution: [
     "git log --oneline -- src/runner.py | tail -1",
-    "# the oldest commit that touched the file: note its hash",
+    "# the oldest commit that changed this file. You need its hash in the next command",
     "",
     "git restore --source=<that-hash> src/runner.py",
-    "# put the hash you noted in place of <that-hash>, brackets included",
+    "# write your hash in place of <that-hash>, without the < and the >",
     "",
-    "git status -sb          # ONE modified file, and the branch line unchanged:",
-    "                        # restore moves no branch, so HEAD is where it was",
-    "git diff --stat         # the change is unstaged: restore writes the",
-    "                        # working tree only, unless you ask for --staged",
-    "head -1 src/runner.py   # QUEUE_DEPTH is back to its original 8",
+    "git status -sb          # one changed file. git restore never moves a branch",
+    "git diff --stat         # git diff shows the change, so it is not staged. git restore",
+    "                        # writes into the index only if you add --staged",
+    "head -1 src/runner.py   # QUEUE_DEPTH = 8, the first value",
     "",
     "git restore src/runner.py",
-    "git status -sb          # clean again, ready for the next step",
+    "git status -sb          # no changes",
     "",
-    "# the index is restore's default source; --source lets a commit stand in",
-    "# for it here"
+    "# Without --source, git restore takes the file from the index"
   ]
 },
 
@@ -1705,18 +1709,18 @@ const LAB = [
   title: "Remove untracked clutter, carefully",
   level: "intermediate",
   task: [
-    "Create two untracked files, `src/scratch.py` and `notes.txt`. Now list what",
-    "a cleanup would delete *without deleting anything*, and only then delete",
-    "them."
+    "Create two untracked files, `src/scratch.py` and `notes.txt`. `git clean`",
+    "deletes untracked files. First let it only list what it would delete, and",
+    "then let it delete the files. `git clean -h` lists the flags that you need."
   ],
   solution: [
-    "touch src/scratch.py notes.txt",
+    "touch src/scratch.py notes.txt     # touch creates an empty file",
     "",
-    "git clean -nd           # -n: report only. -d: folders too. \"Would remove ...\"",
-    "git clean -fd           # -f: really do it. Removes them",
+    "git clean -nd           # -n only lists: \"Would remove ...\". -d: directories too",
+    "git clean -fd           # -f deletes them",
     "",
-    "git status -sb          # clean",
-    "# restore and reset leave untracked files alone; only clean removes them"
+    "git status -sb          # no changes",
+    "# git restore and git reset do not delete untracked files. git clean does"
   ]
 },
 
@@ -1724,9 +1728,14 @@ const LAB = [
   title: "Collapse three commits into one",
   level: "intermediate",
   task: [
-    "Make three trivial commits to a new `notes.md` file. Then combine all three",
-    "into a single commit called `Add release notes`, without an interactive",
-    "rebase and without losing the file contents."
+    "Make three small commits. Each one adds one line to a new file, `notes.md`.",
+    "Then turn the three commits into one, with the message `Add release notes`.",
+    "Use `git reset`, and not an interactive rebase. `git reset <commit>` moves",
+    "your branch to the commit that you name. With `--soft`, it changes nothing",
+    "else. With `--mixed`, the default, it also makes the index match that",
+    "commit, so your changes are not staged any more. With `--hard`, it makes",
+    "both the index and your files match that commit, so uncommitted changes are",
+    "deleted. Which of the three do you need here?"
   ],
   solution: [
     "printf 'A\\n' >> notes.md && git add notes.md && git commit -m \"note A\"",
@@ -1734,15 +1743,14 @@ const LAB = [
     "printf 'C\\n' >> notes.md && git add notes.md && git commit -m \"note C\"",
     "",
     "git reset --soft HEAD~3",
-    "# reset moves the branch to the commit you name. --soft leaves the index and",
-    "# your files as they are. The default also unstages, and --hard also rewrites",
-    "# your files",
+    "# HEAD~3 is the commit from before the first note. Your branch is there now, but the",
+    "# index and your files have not changed",
     "",
-    "git status -sb          # all three changes are STAGED, nothing lost",
-    "cat notes.md            # A B C all present",
+    "git status -sb          # A  notes.md: the changes of all three commits are staged",
+    "cat notes.md            # A, B and C are still there",
     "",
     "git commit -m \"Add release notes\"",
-    "git log --oneline -2"
+    "git log --oneline -2    # one commit for the notes, and below it the commit from before"
   ]
 },
 
@@ -1750,41 +1758,44 @@ const LAB = [
   title: "Undo a commit by adding history, not removing it",
   level: "intermediate",
   task: [
-    "Undo the release-notes commit using the method that is safe on a branch",
-    "other people already have: the one that adds a commit and leaves existing",
-    "commits alone. Confirm afterwards that both the original and the undo are",
-    "visible in the log."
+    "Now pretend that your colleagues already have the commit with the release",
+    "notes. Undo it with `git revert`, which is safe in this case: it makes a new",
+    "commit that undoes the changes, and it does not change any existing commit.",
+    "Then check that `git log` shows both the commit with the release notes and",
+    "the commit that undoes it."
   ],
   solution: [
-    "git revert HEAD --no-edit       # a new commit that reverses the old one",
+    "git revert HEAD --no-edit",
+    "# git writes the message of the new commit. --no-edit uses it and opens no editor",
     "",
     "git log --oneline -3",
-    "# \"Revert \\\"Add release notes\\\"\" sits on top of the original",
+    "# Revert \"Add release notes\" is the newest commit, and \"Add release notes\" is below it",
     "",
     "ls notes.md 2>/dev/null || echo \"notes.md is gone\"",
-    "# 2>/dev/null hides ls's error message, and || runs echo only if ls fails.",
-    "# The file is removed, but the history of it remains"
+    "# 2>/dev/null hides the error message of ls, and || runs echo only if ls fails.",
+    "# The file is not there any more, but the history still has it"
   ]
 },
 
 {
-  title: "Land two features, one of them with no merge commit",
+  title: "Merge two features, one with a merge commit and one without",
   level: "intermediate",
   task: [
-    "The next four steps undo two features on a branch other people already",
-    "have, and then bring them back. So that `main` keeps its history for the",
-    "rest of the lab, cut a branch `shared` from `main` and treat it as the",
-    "trunk your team has pulled. From `shared`, cut two feature branches, each",
-    "growing a new file one line per commit, two commits in all. `feature/cache`",
-    "grows `src/cache.py`:",
+    "This step and the next three belong together: you undo two features on a",
+    "branch that other people already have, and then bring both features back.",
+    "`main` should not change, so create a branch `shared` from `main`. Pretend",
+    "that your whole team works on `shared`, and that everyone has pulled it.",
+    "From `shared`, create two feature branches. Each of them adds one new file",
+    "in two commits, with one line in each commit. `feature/cache` adds",
+    "`src/cache.py`:",
     "| CACHE_SIZE = 128",
     "| CACHE_TTL = 60",
-    "and `feature/progress` grows `src/progress.py`:",
+    "`feature/progress` adds `src/progress.py`:",
     "| BAR_WIDTH = 40",
     "| BAR_FILL = \"#\"",
-    "Land `feature/cache` on `shared` with a merge commit. Then rebase",
-    "`feature/progress` onto `shared` and land it with a fast-forward. Keep both",
-    "branches for now, and read the graph."
+    "Merge `feature/cache` into `shared` with a merge commit. Then rebase",
+    "`feature/progress` onto `shared`, and merge it into `shared` with a",
+    "fast-forward. Do not delete the two feature branches yet. Look at the graph."
   ],
   solution: [
     "git switch -c shared main",
@@ -1805,7 +1816,7 @@ const LAB = [
     "git merge --no-ff feature/cache -m \"Merge feature/cache\"",
     "",
     "git switch feature/progress",
-    "git rebase shared              # onto the merge, so shared can fast-forward",
+    "git rebase shared              # onto the merge commit, so that shared can fast-forward",
     "git switch shared",
     "git merge feature/progress     # Fast-forward",
     "",
@@ -1818,9 +1829,9 @@ const LAB = [
     "# | * dcaa8ae Add cache size",
     "# |/",
     "# * be74056 (main) Revert \"Add release notes\"",
-    "#   (your hashes will differ). The cache is a side line with one commit",
-    "#   that stands for all of it. The progress bar is two commits in a row on",
-    "#   the trunk, and only their messages say where it starts"
+    "#   (your hashes are different). The two cache commits have a merge commit above them.",
+    "#   The two progress commits have no merge commit: they are two normal commits on shared,",
+    "#   and only their messages say that they belong together"
   ]
 },
 
@@ -1828,28 +1839,33 @@ const LAB = [
   title: "Undo a whole feature in one commit",
   level: "intermediate",
   task: [
-    "The cache is broken, and the team has already pulled `shared`. Undo all of",
-    "`feature/cache` with one new commit on `shared`. Name the merge commit alone",
-    "first, and read what git says. Then find out which of the merge's parents",
-    "is `shared`'s own line, and tell git to keep that side."
+    "The cache does not work, and your team has already pulled `shared`. Undo all",
+    "of `feature/cache` with one new commit on `shared`. First run `git revert`",
+    "with the merge commit and no flag, and read the error. A merge commit has",
+    "two parents, and git wants to know which side to keep. To see the parents,",
+    "use `git show -s --format='%h  parents: %p' <commit>`: it prints the short",
+    "hash of a commit and the short hashes of its parents. Which parent is the",
+    "commit where `shared` was before the merge? Then run `git revert` again, and",
+    "tell git to keep the side of that parent. `git revert -h` lists the flag.",
+    "The flag takes the number of the parent: 1 for the first parent that `git",
+    "show` printed, 2 for the second."
   ],
   solution: [
     "git revert --no-edit HEAD~2",
     "# error: commit 0f28fa9… is a merge but no -m option was given.",
-    "#   HEAD~2 is the merge: ~ steps back along first parents, past the two",
-    "#   progress commits. A merge has two parents, and git will not guess which",
-    "#   side to keep",
+    "#   HEAD~2 is the merge commit, because the two progress commits come after it. Git does",
+    "#   not choose a side for you",
     "",
     "git show -s --format='%h  parents: %p' HEAD~2",
     "# 0f28fa9  parents: be74056 292e6b3",
-    "#   the first is main's last commit, where shared stood before the merge.",
-    "#   The second is the tip of feature/cache",
+    "#   -s leaves out the diff. The first parent is the last commit of main, where shared",
+    "#   was before the merge. The second is the newest commit of feature/cache",
     "",
     "git revert --no-edit -m 1 HEAD~2",
     "# [shared c2d85d8] Revert \"Merge feature/cache\"",
     "#  delete mode 100644 src/cache.py",
-    "#   -m 1 keeps parent 1's side and takes out everything parent 2 brought:",
-    "#   both cache commits, undone in one commit",
+    "#   -m 1 keeps the side of the first parent, and undoes everything that came from the",
+    "#   second parent. So one new commit undoes both cache commits",
     "",
     "ls src/cache.py 2>/dev/null || echo \"cache.py is gone\"",
     "git log --oneline --graph -5"
@@ -1860,9 +1876,12 @@ const LAB = [
   title: "Undo a feature that left no merge commit",
   level: "intermediate",
   task: [
-    "The progress bar has to go too. No commit stands for `feature/progress`,",
-    "so find where it starts on `shared`'s own line, and revert all of its",
-    "commits with one command."
+    "Now undo the progress bar too. `feature/progress` has no merge commit, so",
+    "you have to find its first and its last commit yourself. Use `git log",
+    "--oneline --first-parent`: at a merge commit, it follows only the first",
+    "parent, so it leaves out the commits that came in with the merge. Then",
+    "revert the two progress commits with one command. `git revert` also takes a",
+    "range `A..B`: the commits that B has and A does not."
   ],
   solution: [
     "git log --oneline --first-parent -5",
@@ -1871,17 +1890,17 @@ const LAB = [
     "# 7ebeae9 Add progress bar",
     "# 0f28fa9 Merge feature/cache",
     "# be74056 Revert \"Add release notes\"",
-    "#   --first-parent follows only each merge's first parent: the trunk's own",
-    "#   line. The feature is the two commits after the merge",
+    "#   The feature is the two commits after the merge commit",
     "",
     "git revert --no-edit HEAD~3..HEAD~1",
     "# [shared d567eb4] Revert \"Add bar fill\"",
     "# [shared 6920d09] Revert \"Add progress bar\"",
-    "#   a range, as in act V: the commits HEAD~1 has that HEAD~3 lacks. git",
-    "#   reverts a range newest first, so the line goes before the file that",
-    "#   holds it. Named one by one, commits are reverted in the order you type,",
-    "#   and the other order conflicts. With --no-commit and then git commit,",
-    "#   the two reverts would be one commit",
+    "#   A range, as in act V: the commits that HEAD~1 has and HEAD~3 does not. Git reverts",
+    "#   the newest commit first: it removes the second line, and then it removes the file,",
+    "#   which has only the first line now. If you name the commits one by one, git reverts",
+    "#   them in the order that you type. If you type the older commit first, the revert stops",
+    "#   with a conflict here. With --no-commit and then git commit, you would get one new",
+    "#   commit for both",
     "",
     "ls src/progress.py 2>/dev/null || echo \"progress.py is gone\"",
     "git log --oneline --graph -6"
@@ -1892,14 +1911,15 @@ const LAB = [
   title: "Merge the fixed branch, and watch half of it stay gone",
   level: "intermediate",
   task: [
-    "The reviewers want a test before the cache goes back in. Commit it on",
-    "`feature/cache` as `tests/test_cache.py`:",
+    "Your team wants the cache back, with a test. Switch to `feature/cache`, and",
+    "commit the test there as `tests/test_cache.py`:",
     "| from src.cache import CACHE_SIZE",
     "| assert CACHE_SIZE == 128",
-    "Merge the branch into `shared` again and look for `src/cache.py`, then try",
-    "to land `feature/progress` again too. Bring both features back with one",
-    "command that reverts all three reverts. Finish on `main`, with `shared` and",
-    "both feature branches deleted."
+    "Merge `feature/cache` into `shared` again, and look for `src/cache.py`. Then",
+    "try to merge `feature/progress` again too. Which files are missing, and why?",
+    "Now bring both features back: revert the three revert commits with one",
+    "command and a range. At the end, switch to `main`, and delete `shared` and",
+    "both feature branches."
   ],
   solution: [
     "git switch feature/cache",
@@ -1915,78 +1935,90 @@ const LAB = [
     "# Merge made by the 'ort' strategy.",
     "#  tests/test_cache.py | 2 ++",
     "ls src/cache.py 2>/dev/null || echo \"cache.py is gone\"",
-    "#   the test arrived and the code it tests did not. Both cache commits are",
-    "#   in shared's history already, and a merge brings only the commits a",
-    "#   branch lacks, so the revert stays in force. Nothing warned you",
+    "#   The test is there, but the code that it tests is not. A merge brings only commits",
+    "#   that shared does not have yet, and shared already has both cache commits. So the",
+    "#   revert of the cache still undoes them, and git does not warn you",
     "",
     "git merge feature/progress",
     "# Already up to date.",
-    "#   and progress.py stays gone: its commits are on shared already",
+    "#   progress.py is still missing too, because shared already has both progress commits",
     "",
     "git log --oneline --first-parent -5",
-    "#   the new merge, then the three reverts in a row",
+    "#   the new merge commit, and below it the three reverts",
     "git revert --no-edit HEAD~4..HEAD~1",
     "# [shared 7cbb1bc] Reapply \"Add progress bar\"",
     "# [shared 8ea7639] Reapply \"Add bar fill\"",
     "# [shared da8d4ba] Reapply \"Merge feature/cache\"",
-    "#   a revert is an ordinary commit with one parent, so it reverts like any",
-    "#   other, with no -m. Since git 2.43 the message says Reapply",
+    "#   A revert is a normal commit with one parent, so you can revert it without -m. Since",
+    "#   git 2.43, the message then says Reapply",
     "ls src/cache.py src/progress.py tests/test_cache.py",
     "",
-    "#   the safer order is the other way round: revert the revert, then merge.",
-    "#   Had the fix edited src/cache.py, merging first would have conflicted",
-    "#   with the deletion",
+    "#   In your own projects, revert the revert first, and then merge. If the new commit on",
+    "#   feature/cache had changed src/cache.py, the merge would have stopped with a conflict,",
+    "#   because the revert of the cache had deleted that file",
     "",
     "git switch main",
     "git branch -D shared feature/cache feature/progress",
-    "# -D deletes a branch even when no other branch holds its commits. -d",
-    "# refuses here, since main has none of them"
+    "# -d would refuse, because main does not have the commits of these branches. -D deletes",
+    "# the branches anyway"
   ]
 },
 
 {
   title: "Rescue a commit from a deleted branch",
   task: [
-    "Create a branch `spike`, commit a `src/version.py` file on it, then return",
-    "to `main` and force-delete the branch. No branch points at the commit now.",
-    "Find it again and copy just that commit onto `main` with `git cherry-pick`."
+    "Create a branch `experiment`. On it, commit a new file, `src/version.py`,",
+    "with one line: `VERSION = \"0.1.0\"`. Return to `main`, and delete the branch",
+    "with `-D`. No branch points to your commit now. Find the commit again in the",
+    "reflog, git's own list of the commits that HEAD has pointed to (`git reflog`",
+    "prints it). Then use `git cherry-pick` with the hash of the commit. This",
+    "command copies the commit onto the branch that you are on, here `main`. That",
+    "is all you need to know about `cherry-pick` for now. The rest is in act",
+    "VIII."
   ],
   solution: [
-    "git switch -c spike",
+    "git switch -c experiment",
     "printf 'VERSION = \"0.1.0\"\\n' > src/version.py",
     "git add src/version.py && git commit -m \"Add version constant\"",
     "",
     "git switch main",
-    "git branch -D spike   # -D deletes even unmerged work. No branch points at it now",
+    "git branch -D experiment",
+    "# Deleted branch experiment (was 3c1d9ab).",
+    "#   git prints the hash of the last commit of the branch. When you cannot see this line any",
+    "#   more, the reflog still has the hash",
     "",
-    "git reflog                     # where HEAD has been: find \"Add version constant\"",
+    "git reflog                     # find the line with \"commit: Add version constant\"",
     "git cherry-pick <that-hash>",
-    "# the hash on that reflog line. cherry-pick makes a new commit with the same change",
+    "# write the hash from that line in place of <that-hash>",
     "",
     "git log --oneline -2",
-    "cat src/version.py             # the file is back, on main, new hash"
+    "cat src/version.py             # the file is on main now. The copy has a new hash"
   ]
 },
 
 {
   title: "Break the branch, then recover it",
   task: [
-    "Record the current commit hash. Now hard-reset three commits back, and",
-    "confirm the damage in the log. Then put the branch back where it was, using",
-    "the reflog: the local record of every place HEAD has been."
+    "Write down the hash of the newest commit on `main`. Now make a mistake: move",
+    "`main` two commits back with `git reset --hard`, and check in `git log` that",
+    "the two newest commits are missing. Then bring `main` back to where it was.",
+    "Use the reflog of `main` to find the commit: `git reflog main` lists every",
+    "commit that `main` has pointed to, the newest first."
   ],
   solution: [
-    "git rev-parse HEAD             # write this down",
+    "git log --oneline -3           # write down the hash in the first line",
     "",
-    "git reset --hard HEAD~3",
-    "git log --oneline -3           # three commits gone from the branch",
+    "git reset --hard HEAD~2",
+    "git log --oneline -3           # the two newest commits are not on main any more",
     "",
-    "git reflog                     # every HEAD move, most recent first",
-    "git reset --hard HEAD@{1}      # or: git reset --hard <the hash above>",
-    "# HEAD@{1} is where HEAD was one move ago",
+    "git reflog main",
+    "# ... main@{0}: reset: moving to HEAD~2",
+    "# ... main@{1}: the line from before the reset, with the hash that you wrote down",
+    "git reset --hard main@{1}      # or: git reset --hard <your hash>",
+    "# main@{1} is the commit where main was before its last move",
     "",
-    "git log --oneline -3           # restored",
-    "# reset moved the branch; it deleted no commits"
+    "git log --oneline -3           # the same three commits as at the start",
+    "# git reset moved the branch. It did not delete the commits"
   ]
 },
 
@@ -1994,20 +2026,23 @@ const LAB = [
   title: "Final review",
   level: "intermediate",
   task: [
-    "Take stock. Print the full history as a graph across all branches, list",
-    "every branch, and count how many commits the repository holds. Two merges",
-    "should be visible and everything else should be a straight line: every other",
-    "branch in this lab was either rebased before merging or fast-forwarded, and",
-    "neither leaves a fork behind."
+    "Look at the result of your work. Print the whole history of all branches as",
+    "a graph, list all branches, and count the commits. You have merged many",
+    "branches into `main`, but the graph shows only a few merge commits. Why does",
+    "it not show the other merges?"
   ],
   solution: [
-    "git log --oneline --graph --all --decorate",
+    "git log --oneline --graph --all",
+    "# Two merge commits: the conflict from act IV and the logging branch from act V. All",
+    "# other merges into main were fast-forwards, and a fast-forward makes no merge commit. So",
+    "# those commits are in the straight line of main. The branch shared had merge commits",
+    "# too, but you deleted shared, so the graph does not show them",
     "",
     "git branch -a                  # only main",
-    "git rev-list --count HEAD      # total commits",
+    "git rev-list --count HEAD      # the number of commits",
     "",
-    "# the next act goes on in this same repository. When you are done with",
-    "# the lab, the whole exercise is disposable:",
+    "# The next act uses this repository too. When you have finished the whole lab, you can",
+    "# delete it:",
     "#   cd .. && rm -rf taskrunner"
   ]
 },
