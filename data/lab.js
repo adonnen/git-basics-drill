@@ -622,8 +622,8 @@ const LAB = [
   title: "Branch and switch in one command",
   level: "basics",
   task: [
-    "Create a branch called `feature/queue` and move onto it with a single",
-    "command. Confirm where you are."
+    "Create a branch called `feature/queue` and *switch* to it (make it the",
+    "branch you are on) with one command. Then check which branch you are on."
   ],
   solution: [
     "git switch -c feature/queue",
@@ -631,8 +631,9 @@ const LAB = [
     "git branch              # * marks feature/queue",
     "git status -sb          # \"## feature/queue\"",
     "",
-    "# a branch is a label on its newest commit, and it moves forward as you commit.",
-    "# Switching to a branch rewrites your files to match that commit"
+    "# A branch name points at one commit, the newest on that branch. When you commit,",
+    "# the name moves to the new commit. When you switch to a branch, git changes your",
+    "# files to match that branch's newest commit"
   ]
 },
 
@@ -640,11 +641,12 @@ const LAB = [
   title: "Two commits on the branch",
   level: "basics",
   task: [
-    "Add a new file `src/queue.py` and commit it:",
+    "Add a new file `src/queue.py` with this content, and commit it:",
     "| class Queue:",
     "|     def __init__(self):",
     "|         self.items = []",
-    "Then add this method and commit again, making two separate commits:",
+    "Then add this method and commit again, so that you have two separate",
+    "commits:",
     "|     def push(self, item):",
     "|         self.items.append(item)"
   ],
@@ -676,9 +678,10 @@ const LAB = [
     "Start a third change in `src/queue.py`, but do not commit it:",
     "|     def pop(self):",
     "|         return self.items.pop(0)",
-    "Now you need to check something on `main`. Set the unfinished edit aside",
-    "with a label, switch to `main`, switch straight back, and restore the edit.",
-    "Then commit it properly."
+    "Now you need to check something on `main`. Git can save the unfinished edit",
+    "in its *stash*, a list of changes that you set aside. Put the edit there,",
+    "with a label that says what it is. Switch to `main` and back, and then get",
+    "the edit back. Finish by committing it."
   ],
   solution: [
     "cat >> src/queue.py <<'EOF'",
@@ -687,18 +690,18 @@ const LAB = [
     "        return self.items.pop(0)",
     "EOF",
     "",
-    "git switch main                     # refused: the edit is in the way",
+    "git switch main                     # refused: it would overwrite your edit",
     "",
     "git stash push -m \"queue pop method\"   # the stash: git's list of changes set aside",
-    "git status -sb                      # clean, nothing to block the switch",
+    "git status -sb                      # no changes left, so the switch will work",
     "",
     "git switch main",
     "git log --oneline -1                # whatever you needed to check",
-    "git switch -                        # back, without typing the branch name",
+    "git switch -                        # - means the branch you were on before",
     "",
     "git stash list                      # stash@{0}: On feature/queue: queue pop method",
     "# stash@{0} is the newest entry",
-    "git stash pop                       # applied, and dropped from the list",
+    "git stash pop                       # puts the edit back and takes it off the list",
     "",
     "git add src/queue.py && git commit -m \"Add Queue.pop\""
   ]
@@ -708,11 +711,12 @@ const LAB = [
   title: "Merge it back, then delete the branch",
   level: "basics",
   task: [
-    "Return to `main` and merge the branch, which brings its work into the branch",
-    "you are on. Read the word git prints. Is there a merge commit (a commit with",
-    "two *parents*, a parent being the commit before it), and why or why not?",
-    "Then remove the branch label using the form that refuses to delete unmerged",
-    "work, and confirm the commits survived it."
+    "Switch back to `main` and *merge* the branch: a merge brings another",
+    "branch's commits into the branch you are on. In git's output, find the word",
+    "that says how git merged. A commit's *parent* is the commit before it, and a",
+    "*merge commit* has two parents. Did git make a merge commit here? Why, or",
+    "why not? Then delete the branch, with the flag that refuses when its commits",
+    "are not merged, and check that the commits are still there."
   ],
   solution: [
     "git switch main",
@@ -720,14 +724,14 @@ const LAB = [
     "# \"Fast-forward\"",
     "",
     "git log --oneline --graph -5",
-    "# --graph draws the history as a diagram. Here it is a straight line, with no",
-    "# merge commit: main had not moved since the branch was created, so git just",
-    "# moved main forward",
+    "# --graph draws the history. Here it is a straight line, with no merge commit.",
+    "# main had no new commits since you created the branch, so git only moved the",
+    "# name main forward to the branch's newest commit. Git calls this a fast-forward",
     "",
-    "git branch -d feature/queue     # -d refuses if work is unmerged",
+    "git branch -d feature/queue     # -d refuses if the commits are not merged",
     "git branch                      # only main remains",
     "git log --oneline -3            # the commits are still there",
-    "# a branch is only a label; deleting it removes the label"
+    "# a branch is only a name, so deleting it removes the name and not the commits"
   ]
 },
 

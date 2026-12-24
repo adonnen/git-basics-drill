@@ -797,27 +797,27 @@ const CARDS = [
   question: "Create a new branch and switch to it in one command?",
   answer: [
     "$ git switch -c feature/task-queue",
-    "Add a *start point* to begin somewhere other than where you are: `git switch",
-    "-c feature/foo main`."
+    "The new branch starts at the commit you are on. To start it at another",
+    "commit, add a *start point*: `git switch -c feature/task-queue main`."
   ],
   detail: [
-    "A new branch starts at HEAD unless you name a start point, and uncommitted",
-    "changes come with you. Switching to a branch rewrites your files to match",
-    "that branch's newest commit. Right after `switch -c`, both branches point at",
-    "the same commit, and HEAD is on the new one:",
+    "When you switch to a branch, git changes your files to match that branch's",
+    "newest commit. Edits you have not committed stay in your files. If the",
+    "switch would overwrite one of them, git refuses to switch, so commit the",
+    "edit first. Right after `switch -c`, the old branch and the new branch point",
+    "at the same commit, and HEAD is on the new branch:",
     "| C1 ── C2      ← main, feature/task-queue (HEAD)",
-    "Your next commit moves only the branch HEAD is on. `F1` is a commit on the",
-    "feature branch:",
+    "Your next commit moves only the branch that HEAD is on. `F1` is that commit:",
     "| C1 ── C2      ← main",
     "|         \\",
     "|          F1   ← feature/task-queue (HEAD)",
-    "The commit a branch points at is its *tip*. The long-lived branch that a",
-    "team's work ends up on, usually `main`, is often called the *trunk*."
+    "The commit a branch points at is called its *tip*. The branch that collects",
+    "a team's finished work, usually `main`, is often called the *trunk*."
   ],
   figure: [
-    "git switch -c feature/x           from where you are",
-    "git switch -c feature/x main      from main's tip",
-    "git branch feature/x              create it, stay where you are"
+    "git switch -c feature/x           starts at the commit you are on",
+    "git switch -c feature/x main      starts at main's tip",
+    "git branch feature/x              creates it, but does not switch to it"
   ],
   proGit:   "Git-Branching-Branches-in-a-Nutshell",
   bottomUp: "the-beauty-of-commits",
@@ -833,8 +833,9 @@ const CARDS = [
     "The `*` marks the branch you are on."
   ],
   detail: [
-    "With many branches, a plain list is hard to use. Sorted by date, it answers",
-    "“what was I working on last week”."
+    "A long list is easier to read when you sort it by date, as the second",
+    "command in the figure does. The branches with the newest commits then come",
+    "first."
   ],
   figure: [
     "git branch                              all your branches",
@@ -853,14 +854,15 @@ const CARDS = [
     "$ git switch -"
   ],
   detail: [
-    "The dash is short for `@{-1}`, “the branch I was on one switch ago”, and",
-    "`git switch @{-2}` goes back two. This helps when you visit another branch",
-    "to check something and want to return without typing a long name."
+    "The dash is short for `@{-1}`, the branch you were on before the last",
+    "switch. `git switch @{-2}` takes you to the branch you were on two switches",
+    "ago. `git switch -` is useful when you go to another branch to check",
+    "something, and want to return without typing a long name."
   ],
   figure: [
     "$ git switch feature/task-queue     # ...work...",
-    "$ git switch main             # check something on the trunk",
-    "$ git switch -                # back to feature/task-queue"
+    "$ git switch main                   # check something on main",
+    "$ git switch -                      # back to feature/task-queue"
   ],
   proGit:   "Git-Branching-Branches-in-a-Nutshell",
   lab:      "Park an edit, switch away, and bring it back"
@@ -871,24 +873,23 @@ const CARDS = [
   level:    "intermediate",
   question: "Why prefer `switch` over `checkout` for branch work?",
   answer: [
-    "`checkout` did two jobs, switching branches and restoring files, and the",
-    "file form discards uncommitted work without asking. Git 2.23 split them:",
-    "**switch** for branches, **restore** for files."
+    "`checkout` has two jobs: it switches branches, and it restores files, which",
+    "means that it replaces a file with a saved version. Your unstaged edits to",
+    "that file are then lost, and git does not ask first. Git 2.23 added one",
+    "command for each job: **switch** for branches, **restore** for files."
   ],
   detail: [
-    "`git checkout name` had to guess whether you meant a branch or a file, and a",
-    "wrong guess could discard edits with no undo. `switch` refuses file paths,",
-    "so that accident cannot happen. `checkout` still works and is not",
-    "deprecated."
+    "`git checkout name` switches to the branch `name`. If there is no such",
+    "branch, but there is a file called `name`, git restores the file, and your",
+    "edits are gone. `git switch name` never touches a file: without such a",
+    "branch, it stops with an error. `checkout` still works, and you will see it",
+    "in many older guides."
   ],
   figure: [
     "git checkout ──┬── branches ──▶ git switch",
-    "               └── files    ──▶ git restore",
-    "",
-    "one verb, two unrelated jobs  →  two verbs, one job each"
+    "               └── files    ──▶ git restore"
   ],
-  proGit:   "Git-Basics-Undoing-Things",
-  bottomUp: "introduction"
+  proGit:   "Git-Branching-Branches-in-a-Nutshell"
 },
 
 {
@@ -899,9 +900,10 @@ const CARDS = [
     "$ git branch -m feature/better-name"
   ],
   detail: [
-    "This renames only your local branch. If the branch also exists on a server",
-    "(a shared copy of the repository, stage 05), that copy keeps the old name;",
-    "stage 11 shows how to delete a branch there."
+    "This renames the branch in your own repository. If you have shared the",
+    "branch through a server, the copy there keeps its old name. You do not need",
+    "that yet. Servers come in stage 05, and deleting a branch on a server comes",
+    "in stage 11."
   ],
   figure: [
     "git branch -m new-name             rename the branch you are on",
@@ -914,24 +916,28 @@ const CARDS = [
 {
   stage:    "02 branching",
   level:    "intermediate",
-  question: "What is a branch, mechanically?",
+  question: "What is a branch, as git stores it?",
   answer: [
-    "A *ref*: a small file under `.git/refs/heads/` that holds one commit hash.",
-    "Branches are movable names. Creating one costs a 41-byte file, which is why",
-    "they are cheap."
+    "A *ref*: a name that git keeps together with one commit hash. The ref for",
+    "`main` is usually a small file, `.git/refs/heads/main`, that holds the hash",
+    "of `main`'s newest commit. Git copies none of your files when you create a",
+    "branch, so creating a branch is very fast."
   ],
   detail: [
-    "The file holds forty hex characters and a newline. Committing rewrites it to",
-    "point at the new commit, and switching branches changes which file HEAD",
-    "names. Because a branch is only a name, one branch per task costs almost",
-    "nothing."
+    "When you commit, git writes the hash of the new commit into the file of the",
+    "branch you are on. When you switch branches, git changes HEAD to name the",
+    "file of the other branch. A new branch adds only one file to",
+    "`.git/refs/heads/`, so it is normal to make a branch for every task. Git can",
+    "also pack many refs into one file, `.git/packed-refs`, and a branch then has",
+    "no file of its own."
   ],
   figure: [
     "$ cat .git/refs/heads/main",
     "5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f",
     "",
     "$ ls .git/refs/heads/",
-    "dev   feature   main       ← feature/ is a folder: feature/task-queue"
+    "dev   feature   main     ← feature/ is a directory, for the",
+    "                           branch feature/task-queue"
   ],
   proGit:   "Git-Branching-Branches-in-a-Nutshell",
   bottomUp: "the-beauty-of-commits",
@@ -941,65 +947,72 @@ const CARDS = [
 {
   stage:    "03 stashing",
   level:    "intermediate",
-  question: "Set aside all uncommitted work with a label you’ll recognize later?",
+  question: "Set aside your uncommitted edits, with a label that you will recognize later?",
   answer: [
-    "$ git stash push -m \"queue backpressure spike\"",
-    "Your working tree goes back to the last commit, and the edits wait in the",
-    "*stash*, a list of changes you have set aside.",
+    "$ git stash push -m \"queue limit, first try\"",
+    "Your tracked files go back to how they are in the last commit. Git saves",
+    "your edits in the *stash*, a list of changes you have set aside.",
     "| before          after",
-    "|  M runner.py     (clean)      ← working tree",
+    "|  M runner.py     (no edits)   ← working tree",
     "|  ?? scratch.py   ?? scratch.py",
     "|                  stash@{0}    ← your edits, set aside"
   ],
   detail: [
-    "By default a stash takes tracked files only. New untracked files stay",
-    "behind, and git refuses a switch that would overwrite one. `-u` includes",
-    "them, and `-a` also includes ignored files. Write the message, because an",
-    "unlabelled stash from three days ago is hard to identify."
+    "Without `-u` or `-a`, `git stash push` leaves untracked files where they",
+    "are. Git refuses a switch that would overwrite one of those files. `-u`",
+    "stashes them too, and `-a` also stashes ignored files. With `-p`, git asks",
+    "about each hunk, as `git add -p` does, so you can stash a part of your",
+    "edits. Always write a message: after three days, a stash without one is hard",
+    "to recognize."
   ],
   figure: [
-    "git stash push -m \"note\"      tracked files only",
-    "git stash push -u -m \"note\"    + untracked",
-    "git stash push -a -m \"note\"    + ignored"
+    "git stash push -m \"note\"       tracked files only",
+    "git stash push -u -m \"note\"    + untracked files",
+    "git stash push -a -m \"note\"    + ignored files",
+    "git stash push -p -m \"note\"    asks about each hunk"
   ],
   proGit:   "Git-Tools-Stashing-and-Cleaning",
   bottomUp: "stashing-and-the-reflog",
+  manual:   "git-stash#Documentation/git-stash.txt---patch",
   lab:      "Park an edit, switch away, and bring it back"
 },
 
 {
   stage:    "03 stashing",
   level:    "intermediate",
-  question: "You are mid-edit and need to switch branches. How do you set the work aside and get it back afterwards?",
+  question: "You have unfinished edits and need to switch branches. How do you set the edits aside, and get them back afterwards?",
   answer: [
-    "Stash it, switch away and back, then pop it. Nothing gets committed, and",
-    "your working tree stays clean in between, so the switch cannot be blocked.",
+    "Stash the edits, switch to the other branch and back, then *pop* the stash.",
+    "Popping puts the edits back into your files and removes the stash from the",
+    "list.",
     "$ git stash push -m \"half-finished parser\"",
     "$ git switch main",
     "$ git switch -             # back where you were",
     "$ git stash pop",
     "| working tree                    stash",
     "|      │                            │",
-    "|      ├──── stash push ───────────▶│   working tree goes clean",
-    "|      │                            │   switch freely",
+    "|      ├──── stash push ───────────▶│   the edits leave your files",
+    "|      │                            │   now you can switch",
     "|      ◀──── stash pop ─────────────┤   your edits come back"
   ],
   detail: [
-    "Git refuses to switch when uncommitted changes would be overwritten, and",
-    "committing half-finished work just to change branches leaves junk in the",
-    "history. The stash avoids both problems, and this is its everyday use. `git",
-    "stash pop` puts the edits back and removes them from the list."
+    "Git refuses a switch that would overwrite your uncommitted edits. You could",
+    "commit them first, but then the history gets a commit with unfinished work",
+    "in it. With a stash there is no such commit, and the switch works. Switching",
+    "branches with unfinished work is the most common reason to use the stash."
   ],
   figure: [
     "$ git switch main",
-    "error: Your local changes would be overwritten by checkout.",
+    "error: Your local changes to the following files",
+    "would be overwritten by checkout:",
+    "        src/runner.py",
     "",
     "$ git stash push -m \"half-finished parser\"",
     "Saved working directory and index state On feature: half-finished parser",
     "",
-    "$ git switch main          # now permitted",
+    "$ git switch main          # works now",
     "$ git switch -",
-    "$ git stash pop            # applied, and dropped from the list"
+    "$ git stash pop            # edits back, stash gone from the list"
   ],
   proGit:   "Git-Tools-Stashing-and-Cleaning",
   bottomUp: "stashing-and-the-reflog",
@@ -1015,19 +1028,21 @@ const CARDS = [
     "$ git stash show -p stash@{1}"
   ],
   detail: [
-    "The stash works as a stack: `stash@{0}` is the newest, and the numbers shift",
-    "when you add or remove one. Previewing the diff is faster than applying a",
-    "stash and undoing it, especially when its label no longer tells you much."
+    "`stash@{0}` is always the newest stash, so the numbers change when you add",
+    "or remove one. Look at a stash before you *apply* it (put its edits back",
+    "into your files). This is quicker than applying the wrong stash and then",
+    "undoing the changes."
   ],
   figure: [
     "$ git stash list",
-    "stash@{0}: On feature/task-queue: queue backpressure spike",
+    "stash@{0}: On feature/task-queue: queue limit, first try",
     "stash@{1}: On dev: half-finished tests",
     "",
-    "$ git stash show -p stash@{1}    full diff, applies nothing"
+    "$ git stash show -p stash@{1}    shows the diff, applies nothing"
   ],
   proGit:   "Git-Tools-Stashing-and-Cleaning",
   bottomUp: "stashing-and-the-reflog",
+  manual:   "git-stash#Documentation/git-stash.txt-show-u--include-untracked--only-untrackeddiff-optionsstash",
   lab:      "Stash again, this time with untracked files"
 },
 
@@ -1036,19 +1051,21 @@ const CARDS = [
   level:    "intermediate",
   question: "`stash pop` vs `stash apply`?",
   answer: [
-    "`pop` applies the stash and removes it from the list. `apply` applies it and",
-    "keeps it, which helps when the same stash should go onto several branches."
+    "Both put the edits back into your files. `pop` then removes the stash from",
+    "the list, and `apply` keeps it. Use `apply` when you want the same edits on",
+    "several branches."
   ],
   detail: [
-    "If `pop` runs into a *conflict*, where your stashed edit and the branch",
-    "changed the same lines, it applies what it can and keeps the stash, so",
-    "nothing is lost. Drop it yourself once the conflict is settled. Stage 06",
-    "covers conflicts."
+    "Sometimes your stashed edit and the branch changed the same lines. That is",
+    "called a *conflict*. For now you only need to know that `pop` keeps the",
+    "stash when a conflict happens, so nothing is lost. Resolving a conflict",
+    "comes in stage 06. After you resolve it, delete the stash yourself with `git",
+    "stash drop`."
   ],
   figure: [
-    "git stash pop            apply + drop",
-    "git stash apply          apply, keep in list",
-    "git stash apply stash@{2}  a specific one"
+    "git stash pop              apply, then delete from the list",
+    "git stash apply            apply, and keep in the list",
+    "git stash apply stash@{1}  apply an older one"
   ],
   proGit:   "Git-Tools-Stashing-and-Cleaning",
   bottomUp: "stashing-and-the-reflog"
@@ -1059,17 +1076,18 @@ const CARDS = [
   level:    "intermediate",
   question: "You stashed, but new untracked files are still in your working tree. Why, and how do you include them?",
   answer: [
-    "A plain stash leaves untracked files where they are. Ask for them:",
+    "Without `-u` or `-a`, a stash takes only the files that git tracks. To stash",
+    "the new files too, add `-u`:",
     "$ git stash push -u -m \"note\""
   ],
   detail: [
-    "This is the usual reason a switch still fails after stashing, or a build",
-    "still picks up scratch files. `-u` adds untracked files. `-a` adds ignored",
-    "ones too, which is rarely what you want, since it takes your whole build",
-    "directory."
+    "A new file that the stash did not take is the usual reason why a switch",
+    "still fails after a stash, or why your program still finds a temporary file.",
+    "`-a` stashes ignored files too. You rarely want that, because the stash then",
+    "takes your whole build directory too."
   ],
   figure: [
-    "(default)  tracked, modified files",
+    "(no flag)  tracked files with changes",
     "-u         + untracked files",
     "-a         + ignored files too   ← usually too much"
   ],
@@ -1081,21 +1099,24 @@ const CARDS = [
 {
   stage:    "03 stashing",
   level:    "intermediate",
-  question: "Delete a single stash, and why avoid `git stash clear`?",
+  question: "How do you delete a single stash, and why is `git stash clear` dangerous?",
   answer: [
-    "`git stash drop stash@{1}` removes one. `clear` removes every stash at once,",
-    "and there is no normal way to get them back."
+    "`git stash drop stash@{1}` deletes one stash. `git stash clear` deletes all",
+    "of them at once, without asking, and there is no simple way to get them",
+    "back."
   ],
   detail: [
-    "*Git from the Bottom Up* suggests expiring old stashes by age: `git reflog",
-    "expire --expire=30.days refs/stash`. The stash list is stored as a *reflog*,",
-    "a log git keeps of where a name has pointed, which stage 10 explains. This",
-    "command removes entries older than 30 days and leaves recent work alone."
+    "*Git from the Bottom Up* suggests a safer command, which deletes only old",
+    "stashes: `git reflog expire --expire=30.days refs/stash`. It deletes the",
+    "ones older than 30 days and keeps the rest. The command says `reflog`",
+    "because the stash list is a *reflog*: git's record of the commits that a",
+    "name has pointed at. That is all you need to know about reflogs for now. The",
+    "rest is in stage 10."
   ],
   figure: [
-    "git stash drop stash@{1}                      one entry",
-    "git stash clear                               ALL of them, no undo",
-    "git reflog expire --expire=30.days refs/stash  remove them by age"
+    "git stash drop stash@{1}                        one stash",
+    "git stash clear                                 ALL of them",
+    "git reflog expire --expire=30.days refs/stash   the old ones"
   ],
   proGit:   "Git-Tools-Stashing-and-Cleaning",
   bottomUp: "stashing-and-the-reflog"

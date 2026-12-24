@@ -88,6 +88,8 @@ const REFERENCES = {
       "git-push#Documentation/git-push.txt---force-with-lease": "git push --force-with-lease",
       "git-revert#Documentation/git-revert.txt--mparent-number": "git revert -m",
       "git-revert#_examples": "git revert examples",
+      "git-stash#Documentation/git-stash.txt---patch": "git stash push -p",
+      "git-stash#Documentation/git-stash.txt-show-u--include-untracked--only-untrackeddiff-optionsstash": "git stash show",
       "git-worktree#Documentation/git-worktree.txt-addpathcommit-ish": "git worktree add"
     }
   }
