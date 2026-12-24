@@ -484,6 +484,8 @@ body.gated{overflow:hidden}
   background:var(--pane);border:1px solid var(--edge);border-radius:8px;
   padding:22px 26px;margin-bottom:14px;box-shadow:var(--shadow);
 }
+/* The button back to the card that led here, on its own line above the title. */
+.step > .back{display:block;margin-bottom:14px}
 .step-head{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
 .step-num{font-family:var(--mono);font-size:12px;color:var(--amber);font-variant-numeric:tabular-nums}
 .step-head h3{font-family:var(--serif);font-size:18px;font-weight:600;flex:1}

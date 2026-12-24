@@ -45,6 +45,8 @@ const check = (condition, message) => condition ? pass(message) : fail(message);
 
 function makeElement(tag = 'div') {
   const classes = new Set();
+  // Like a real page, a node has one parent at most: adding it moves it there.
+  const adopt = (parent, nodes) => nodes.forEach(n => { n.remove?.(); n.parent = parent; });
   return {
     tagName: String(tag).toUpperCase(),
     children: [], dataset: {}, style: {},
@@ -60,9 +62,14 @@ function makeElement(tag = 'div') {
         return on;
       }
     },
-    append(...nodes) { this.children.push(...nodes); },
-    appendChild(node) { this.children.push(node); return node; },
-    replaceChildren(...nodes) { this.children = [...nodes]; },
+    append(...nodes) { adopt(this, nodes); this.children.push(...nodes); },
+    appendChild(node) { this.append(node); return node; },
+    prepend(...nodes) { adopt(this, nodes); this.children.unshift(...nodes); },
+    replaceChildren(...nodes) { this.children = []; this.append(...nodes); },
+    remove() {
+      if (this.parent) this.parent.children = this.parent.children.filter(n => n !== this);
+      this.parent = null;
+    },
     querySelectorAll(selector) {
       const wanted = selector.replace('.', '');
       const found = [];
@@ -73,7 +80,12 @@ function makeElement(tag = 'div') {
       (this.children || []).forEach(walk);
       return found;
     },
-    closest: () => makeElement(),
+    closest(selector) {
+      const wanted = selector.replace('.', '');
+      let node = this;
+      while (node && !String(node.className).split(' ').includes(wanted)) node = node.parent;
+      return node || null;
+    },
     setAttribute() {}, getAttribute: () => null, focus() {}, blur() {}, click() {}
   };
 }
@@ -87,8 +99,25 @@ global.document = {
   getElementById: id => (registry[id] ||= makeElement(id === 'pInput' ? 'input' : 'div')),
   addEventListener() {}
 };
-global.window = { scrollTo() {} };
+global.window = { scrollY: 0, scrollTo(x, y) { this.scrollY = y; } };
 global.matchMedia = () => ({ matches: false });
+
+// Enough of the browser's history for the jump from a card to its lab step: a
+// list of entries, and Back and Forward, which tell the engine where they went.
+const entries = [null];
+let entryAt = 0;
+const travel = step => {
+  if (!(entryAt + step in entries)) return;
+  entryAt += step;
+  window.onpopstate?.({ state: entries[entryAt] });
+};
+global.history = {
+  get state() { return entries[entryAt]; },
+  pushState(state) { entries.splice(++entryAt, Infinity, state); },
+  replaceState(state) { entries[entryAt] = state; },
+  back: () => travel(-1),
+  forward: () => travel(1)
+};
 
 // Enough of localStorage for the session store: the engine probes it once at
 // boot and falls back to files alone if it throws.
@@ -151,7 +180,7 @@ globalThis.api = {
   remember, recall, forget, openGate, resumeSession, newSession, gateOpen, STORE_KEY,
   ALIASES, openAlias, closeAlias, aliasOpen, openDetails, closeDetails,
   LEVELS, applyLevel, setLevel, buildLab, labSteps, labProgressText, actGroups,
-  drawCard, labStepFor, actOf, openLabStep,
+  drawCard, labStepFor, actOf, backButton,
   get flipped(){ return flipped; }, set flipped(v){ flipped = v; },
   get pos(){ return pos; }, set pos(v){ pos = v; },
   get view(){ return view; },
@@ -303,7 +332,8 @@ pass(withDrawings + ' cards show a drawing on the card itself');
    A card can name the lab step that practises it. validateData() above has
    already refused a title that matches no step and a step above the card's
    level; this checks what the reader sees: a note on the answer side only,
-   naming the act as well as the step, and leading into the lab. */
+   naming the act as well as the step, leading into the lab, and a way back to
+   the same card from there. */
 
 console.log('\nlab footnotes');
 const noted = api.DECK.map((_, i) => i).filter(i => api.DECK[i].lab);
@@ -326,9 +356,32 @@ check(api.el.labNote.textContent.includes('act ' + api.actOf(notedStep).act.spli
 showCard(api.visible().find(i => !api.DECK[i].lab), 'answer');
 check(api.el.labNote.hidden, 'a card naming no step shows no footnote');
 
-api.openLabStep(notedStep);
+// The reader follows the note from a card part-way down the page, comes back by
+// each of the three ways, and goes forward again.
+const laterNoted = noted[5];
+const laterStep  = api.labStepFor(api.DECK[laterNoted]);
+const stepNode   = () => laterStep.box.closest('.step');
+const follow     = () => api.el.labNote.onclick({ stopPropagation() {} });
+const cameBack   = () => api.view === 'cards' && api.flipped && window.scrollY === 120 &&
+                         api.DECK[api.visible()[api.pos]] === api.DECK[laterNoted];
+showCard(laterNoted, 'answer');
+window.scrollY = 120;
+
+follow();
 check(api.view === 'lab', 'the footnote leads into the lab');
-api.applyView('cards');
+check(stepNode().children[0] === api.backButton, 'the step starts with a button back to the card');
+api.backButton.onclick();
+check(cameBack(), 'the button returns to the same card, at the same place, its answer still up');
+check(!stepNode().children.includes(api.backButton), 'and the button leaves the step');
+history.forward();
+check(api.view === 'lab' && stepNode().children[0] === api.backButton,
+      "the browser's Forward opens the step again");
+history.back();
+check(cameBack(), "the browser's Back returns to the card");
+follow();
+api.el.view.children.find(b => b.dataset.view === 'cards').onclick();
+check(cameBack() && history.state === null, 'the cards switch goes back the same way');
+
 api.flipped = false;
 api.pos = 0;
 

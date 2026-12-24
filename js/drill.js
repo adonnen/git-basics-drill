@@ -826,6 +826,24 @@ function buildLab(){
   syncActTallies();
 }
 
+/* The jump from a card to its lab step is an entry in the browser's history.
+   Back returns to the card and Forward opens the step again. The button on the
+   step and the cards switch only press Back, so there is one way back and it
+   behaves the same everywhere. */
+
+const backButton = make('button', 'tbtn back', '← back to the card');
+backButton.onclick = () => history.back();
+
+let deckScroll = 0;   // how far down the page the reader was on leaving the deck
+
+/** Follow a card's footnote: add the history entry, then open the step. */
+function followLabNote(step){
+  if(!step) return;
+  deckScroll = window.scrollY;
+  history.pushState({ labStep: step.key }, '');
+  openLabStep(step);
+}
+
 /** Leave the deck for the lab and bring one step into view, unfolding its act
     if it was folded. A step the current level does not draw has no box. */
 function openLabStep(step){
@@ -834,7 +852,20 @@ function openLabStep(step){
   if(!step.box) return;
   const group = actGroups.find(g => g.boxes.includes(step.box));
   if(group) setActFolded(group, false);
-  step.box.closest('.step')?.scrollIntoView?.({ block: 'start' });
+  const node = step.box.closest('.step');
+  node.prepend(backButton);
+  node.scrollIntoView?.({ block: 'start' });
+}
+
+/** After Back or Forward. An entry made by followLabNote names its step, and any
+    other entry is the deck. The deck kept its place while the lab was open, so
+    the reader finds the same card, with its answer still up. */
+function onHistoryMove(state){
+  const step = LAB_STEPS.find(s => s.key === state?.labStep);
+  if(step) return openLabStep(step);
+  backButton.remove();
+  applyView('cards');
+  window.scrollTo(0, deckScroll);
 }
 
 function syncLabCount(){
@@ -1236,7 +1267,7 @@ el.pane.onkeydown  = e => {
   if(e.key === 'Enter'){ e.preventDefault(); flip(); }
 };
 el.details.onclick = e => { e.stopPropagation(); openDetails(); };   // don't also flip
-el.labNote.onclick = e => { e.stopPropagation(); openLabStep(labStepFor(current())); };
+el.labNote.onclick = e => { e.stopPropagation(); followLabNote(labStepFor(current())); };
 $('prev').onclick  = () => move(-1);
 $('next').onclick  = () => move(1);
 $('got').onclick   = () => grade('got');
@@ -1263,10 +1294,14 @@ el.aliasPop.onclick = e => { if(e.target === el.aliasPop) closeAlias(); };
 el.search.oninput      = () => applySearch(el.search.value);
 el.searchClear.onclick = () => { clearSearch(); applySearch(''); el.search.focus(); };
 
-// switches
-for(const b of el.view.children)  b.onclick = () => applyView(b.dataset.view);
+// switches. On a step that a card led to, the cards switch goes back to that card.
+for(const b of el.view.children)  b.onclick = () =>
+  b.dataset.view === 'cards' && history.state?.labStep ? history.back() : applyView(b.dataset.view);
 for(const b of el.theme.children) b.onclick = () => applyTheme(b.dataset.theme);
 for(const b of el.level.children) b.onclick = () => applyLevel(b.dataset.level);
+
+// the browser's Back and Forward buttons
+window.onpopstate = e => onHistoryMove(e.state);
 
 // the session gate
 el.gResume.onclick = resumeSession;
@@ -1367,6 +1402,9 @@ buildChips();
 buildLab();
 render();
 applyView('cards');
+// The browser keeps this entry's state through a reload, but the page starts at
+// the deck again. Without this line, a later Back could open the old step.
+history.replaceState(null, '');
 booted = true;
 
 if(stored){

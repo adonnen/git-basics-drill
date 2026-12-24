@@ -61,6 +61,8 @@ Read the question, answer it in your head, then flip the card and grade
 yourself honestly. Cards you mark **again** come back for a second pass at the
 end; cards you mark **got it** do not. A card the lab practises says so at the
 foot of its answer, naming the act and the step; click the note to go there.
+The step then shows a **back to the card** button, and your browser's Back
+button does the same.
 
 Two filters sit above the card. The **keyword box** keeps any card containing
 at least one of your terms, so `rebase stash` shows cards about either, which
