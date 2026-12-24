@@ -1127,31 +1127,31 @@ const CARDS = [
   level:    "basics",
   question: "Merge `feature` into `main`. What are the two commands, in order?",
   answer: [
-    "A *merge* brings another branch's work into the branch you are on:",
+    "A *merge* brings another branch's commits into the branch you are on:",
     "$ git switch main",
     "$ git merge feature"
   ],
   detail: [
-    "A merge changes only the branch you are on. Merging `main` into your feature",
-    "branch updates the feature branch and leaves `main` alone, which is how you",
-    "pick up `main`'s new work while the feature is still in progress. When both",
-    "branches have new commits, the merge makes a *merge commit*, a commit with",
-    "two parents. If you are on `main`, the merge commit goes on `main` and",
-    "`feature` does not move:",
+    "A merge changes only the branch you are on. So you can also merge `main`",
+    "into your feature branch: the feature branch gets `main`'s new commits, and",
+    "`main` does not change. When both branches have new commits, git makes a",
+    "*merge commit*, a commit with two parents. If you are on `main`, the merge",
+    "commit goes on `main`, and `feature` does not move:",
     "| C1 ── C2 ── C3 ── M     ← main (HEAD)",
     "|         \\         │",
     "|          F1 ── F2─┘     ← feature",
-    "If you are on `feature`, the opposite happens:",
+    "If you are on `feature`, the merge commit goes on `feature`, and `main` does",
+    "not move:",
     "| C1 ── C2 ── C3 ──────┐   ← main",
     "|         \\            │",
     "|          F1 ── F2 ── M   ← feature (HEAD)"
   ],
   figure: [
     "git switch main",
-    "git merge feature      main gains the work; feature unchanged",
+    "git merge feature      main gets the commits, feature stays as it was",
     "",
     "git switch feature",
-    "git merge main         feature catches up; main unchanged"
+    "git merge main         feature gets the commits, main stays as it was"
   ],
   proGit:   "Git-Branching-Basic-Branching-and-Merging",
   bottomUp: "branching-and-the-power-of-rebase",
@@ -1163,17 +1163,19 @@ const CARDS = [
   level:    "basics",
   question: "What is a fast-forward merge?",
   answer: [
-    "If `main` has not moved since you branched, there is nothing to combine, so",
-    "git moves `main` up to your branch's tip. You get no merge commit and a",
-    "straight history.",
-    "| before   A ── B ── C (main) ── D ── E (feature)",
-    "| after    A ── B ── C ── D ── E",
-    "|                              ↑ main, feature"
+    "If `main` has no new commits since you created the branch, there is nothing",
+    "to combine. Git only moves `main` forward to your branch's tip. There is no",
+    "merge commit, and the history stays a straight line.",
+    "| before:  C1 ── C2              ← main",
+    "|                  \\",
+    "|                   F1 ── F2     ← feature",
+    "| after:   C1 ── C2 ── F1 ── F2  ← main, feature"
   ],
   detail: [
-    "It works because `main` is an *ancestor* of the feature tip, meaning a",
-    "commit further back in its history. The feature branch already contains",
-    "everything `main` has, so git only has to move a name."
+    "A fast-forward works when `main`'s newest commit is an *ancestor* of the",
+    "branch's tip. An ancestor is a commit that you reach when you go from the",
+    "tip to its parent, and then from parent to parent. The feature branch then",
+    "already contains everything that `main` has, so git only has to move a name."
   ],
   figure: [
     "$ git merge feature",
@@ -1191,17 +1193,19 @@ const CARDS = [
   level:    "intermediate",
   question: "What does a merge commit have that ordinary commits don’t?",
   answer: [
-    "Two parents: the tips of both merged branches. That is how the history",
-    "records when a branch came in.",
+    "Two parents: the tips of the two branches that were merged. So the history",
+    "shows that a branch was merged at this commit, and which commits that branch",
+    "added.",
     "|            ┌── G   the branch you were on   (parent 1)",
     "|       M ───┤",
     "|            └── C   what you merged in       (parent 2)"
   ],
   detail: [
-    "The parents are ordered. The first is the branch you were on and the second",
-    "is what you merged in. `git log --first-parent` follows only the first, so a",
-    "busy branch reads as a list of merges, without the commits inside each",
-    "merged branch."
+    "The parents have an order. The first is the tip of the branch you were on,",
+    "and the second is the tip of the branch you merged. At each merge commit,",
+    "`git log --first-parent main` follows only the first parent. So it lists the",
+    "commits made on `main` and the merges into `main`, without the commits of",
+    "the merged branches."
   ],
   figure: [
     "         ┌── parent 1 ── G   (main, the branch you were on)",
@@ -1221,32 +1225,35 @@ const CARDS = [
   question: "The branches have both moved. What does git compare to build the merge?",
   answer: [
     "Three versions of each file: your branch's, the other branch's, and the one",
-    "in their **common ancestor**, the newest commit both branches contain. That",
-    "commit is also called the *merge base*, and this is why the result is called",
-    "a *three-way merge*. The ancestor tells git which side changed a given line."
+    "in their **common ancestor**, the newest commit that both branches contain.",
+    "That commit is also called the *merge base*. The two branches are the two",
+    "*sides* of the merge. Git compares each side with the merge base, to see",
+    "which side changed a line. A merge that compares three versions is called a",
+    "*three-way merge*."
   ],
   detail: [
-    "If only one side changed a line since the ancestor, git takes that side",
-    "without asking. A *conflict* happens only where both sides changed the same",
-    "lines to different text. If both made the identical change, git takes it",
-    "once. So most merges finish without asking you anything. `git merge-base",
-    "main feature` prints the ancestor git will use."
+    "If only one side changed a line since the ancestor, git takes that side's",
+    "version. If both sides made the same change, git takes it once. If both",
+    "sides changed the same lines in different ways, git stops and asks you,",
+    "which is called a *conflict*. You do not need to resolve one yet. That comes",
+    "in stage 06."
   ],
   figure: [
-    "           C4 ── C5    (main) ──┐",
-    "          /                     M   ← the merge commit",
-    "A ── B ── C                     │",
-    "          \\                    │",
-    "           F1 ── F2 (feature) ──┘",
+    "C1 ── C2 ── C3 ── C4 ── C5     ← main (HEAD)",
+    "              \\",
+    "               F1 ── F2        ← feature",
     "",
-    "C = the ancestor; git merge-base main feature prints it",
+    "git merge feature compares three versions of each file:",
+    "  C3   the common ancestor: git merge-base main feature prints it",
+    "  C5   your side",
+    "  F2   the other side",
     "",
-    "only one side changed a line   →  taken automatically",
-    "both made the identical change →  taken once, no conflict",
-    "both changed it, differently   →  conflict, your call"
+    "only one side changed a line      →  git takes that side",
+    "both sides made the same change   →  git takes it once",
+    "both changed it in different ways →  conflict: you decide"
   ],
   proGit:   "Git-Branching-Basic-Branching-and-Merging",
-  lab:      "Promote again, and watch the copy meet its original"
+  lab:      "See what both sides started from"
 },
 
 {
@@ -1254,19 +1261,19 @@ const CARDS = [
   level:    "intermediate",
   question: "Make a merge commit even when a fast-forward would work. Which flag, and why?",
   answer: [
-    "`--no-ff`. The history then shows that this work arrived as a branch: the",
-    "split and the rejoin stay visible in the graph.",
-    "| default    A ── B ── C ── D ── E",
+    "`--no-ff`, short for “no fast-forward”. Git then always makes a merge",
+    "commit, so the graph still shows that this work was done on a branch.",
+    "| default    C1 ── C2 ── F1 ── F2",
     "|",
-    "| --no-ff    A ── B ── C ─────── M",
-    "|                      \\       /",
-    "|                       D ── E"
+    "| --no-ff    C1 ── C2 ─────────── M",
+    "|                    \\           /",
+    "|                     F1 ── F2 ──"
   ],
   detail: [
-    "You get a record in exchange for an extra commit. On a long-lived branch",
-    "where people ask “when did this feature arrive?”, the merge commit answers",
-    "that. On a personal repository it is clutter, and a fast-forward reads",
-    "better."
+    "The merge commit records when you merged the feature into `main`, and which",
+    "commits belong to the feature. The disadvantage is one more commit. In a",
+    "small repository of your own you rarely need that record, and a history",
+    "without it is easier to read."
   ],
   figure: [
     "$ git merge --no-ff feature -m \"Merge feature\"",
@@ -1279,7 +1286,7 @@ const CARDS = [
     "* 1a2b3c4 Add README"
   ],
   proGit:   "Git-Branching-Basic-Branching-and-Merging",
-  bottomUp: "branching-and-the-power-of-rebase",
+  manual:   "git-merge#Documentation/git-merge.txt---no-ff",
   lab:      "Merge it with the branch shape preserved"
 },
 
@@ -1288,22 +1295,23 @@ const CARDS = [
   level:    "intermediate",
   question: "Refuse the merge entirely unless it can fast-forward?",
   answer: [
-    "`--ff-only`. It either fast-forwards or fails with an error, so it never",
-    "makes a merge commit.",
+    "`--ff-only`. Git then either fast-forwards or stops with an error, so it",
+    "never makes a merge commit.",
     "$ git merge --ff-only feature"
   ],
   detail: [
-    "If `--ff-only` refuses, the two branches have *diverged*: each has commits",
-    "the other lacks. A merge commit can then combine them, or a rebase (stage",
-    "07), and you can decide which you want. Stage 05 uses the same flag when",
-    "downloading from a server."
+    "If git stops, the two branches have *diverged*: each has commits that the",
+    "other does not have. If you want a merge commit then, run `git merge",
+    "feature` without the flag. The other way to bring diverged branches together",
+    "is a *rebase*. You do not need that yet. It comes in stage 07."
   ],
   figure: [
     "$ git merge --ff-only feature",
     "fatal: Not possible to fast-forward, aborting.",
-    "       ↑ the branches have diverged, so no fast-forward is possible"
+    "       ↑ each branch has commits that the other does not have"
   ],
-  proGit:   "Git-Branching-Basic-Branching-and-Merging"
+  proGit:   "Git-Branching-Basic-Branching-and-Merging",
+  manual:   "git-merge#Documentation/git-merge.txt---ff-only"
 },
 
 {
@@ -1311,13 +1319,14 @@ const CARDS = [
   level:    "intermediate",
   question: "Name a commit by its position: the parent of HEAD, and five commits back?",
   answer: [
-    "`HEAD^` is the parent and `HEAD~5` is five generations back. You can combine",
-    "them: `HEAD~2^` is legal."
+    "`HEAD^` is the parent of HEAD. `HEAD~5` is the commit five steps back, from",
+    "parent to parent. You can combine the two, for example `HEAD~2^`."
   ],
   detail: [
-    "The two differ only at merge commits, which have two parents. `^1` and `^2`",
-    "pick one of them, while `~` always follows the first. On a merge commit they",
-    "lead to different commits:",
+    "Without a number, both signs mean the parent. With a number, they are",
+    "different. After `~`, the number says how many steps to go back, always to",
+    "the first parent. After `^`, it chooses one of the parents, so `HEAD^2`",
+    "works only if HEAD is a merge commit. Here HEAD is on the merge commit `M`:",
     "| C1 ── C2 ── C3 ── M     ← main (HEAD)",
     "|         \\         │",
     "|          F1 ── F2─┘",
@@ -1326,10 +1335,10 @@ const CARDS = [
     "| HEAD^2 = F2             HEAD^2~1 = F1"
   ],
   figure: [
-    "HEAD      where you are",
-    "HEAD^     its parent            (= HEAD~1)",
-    "HEAD~3    three generations back",
-    "HEAD^2    the second parent; only merge commits have one"
+    "HEAD      the commit you are on",
+    "HEAD^     its parent, the same commit as HEAD~1",
+    "HEAD~5    five steps back, always to the first parent",
+    "HEAD^2    the second parent, which only a merge commit has"
   ],
   proGit:   "Git-Tools-Revision-Selection",
   bottomUp: "a-commit-by-any-other-name",
@@ -1341,17 +1350,19 @@ const CARDS = [
   level:    "basics",
   question: "The feature is merged. What do you do with the branch label?",
   answer: [
-    "Delete it: `git branch -d feature/…`. The merge keeps the commits in",
-    "`main`'s history, so the branch name has done its job."
+    "Delete it: `git branch -d feature/task-queue`. The commits are part of",
+    "`main` now, so you do not need the name any more."
   ],
   detail: [
-    "With hundreds of branches, old names make every branch listing hard to read.",
-    "`git branch --merged main` lists the branches already merged into `main`,",
-    "which are safe to remove."
+    "If you keep the names of old branches, the list that `git branch` prints",
+    "gets long and hard to read. `git branch --merged main` lists the branches",
+    "that are already merged into `main`. You can delete all of them except",
+    "`main` itself, which is in the list too."
   ],
   figure: [
-    "git branch --merged main          ← what is already merged",
-    "git branch -d feature/task-queue  ← safe delete, refuses if unmerged"
+    "git branch --merged main            the branches already in main",
+    "git branch -d feature/task-queue    delete one; git refuses if it",
+    "                                    is not merged"
   ],
   proGit:   "Git-Branching-Branch-Management",
   lab:      "Merge it back, then delete the branch"
@@ -1362,24 +1373,23 @@ const CARDS = [
   level:    "basics",
   question: "Delete a merged branch, and force-delete an unmerged one?",
   answer: [
-    "`git branch -d` is the safe form: it refuses if the branch holds unmerged",
-    "work. `-D` deletes anyway, for work you are abandoning."
+    "`git branch -d` deletes a branch only if its commits are already merged.",
+    "`git branch -D` deletes the branch even if its commits are not merged, so",
+    "use it only for work that you do not want to keep."
   ],
   detail: [
-    "“Merged” means merged into the branch's upstream, if it is paired with a",
-    "branch on a server (stage 05), and otherwise into your current branch. So",
-    "check against the branch you care about first: `git branch --merged main`.",
-    "Deleting a branch deletes only the name. The commits remain for weeks,",
-    "because git's *reflog*, a private log of where HEAD and your branches have",
-    "pointed, still refers to them. Run `git reflog` to list those positions. In",
-    "this example `feature/done` is already part of `main`, and X1 and X2 are",
-    "only on `feature/scrapped`:",
+    "“Merged” means merged into the branch you are on, so switch to `main` first.",
+    "(For a branch that you share through a server, git looks at the server's",
+    "copy. You do not need that yet. It comes in stage 05.) In this example,",
+    "`feature/done` is already part of `main`, and X1 and X2 are only on",
+    "`feature/scrapped`:",
     "| C1 ── C2 ── C3      ← main (HEAD), feature/done",
     "|         \\",
     "|          X1 ── X2   ← feature/scrapped",
-    "`git branch -d feature/done` works, because `main` contains C3. `git branch",
-    "-D feature/scrapped` leaves X1 and X2 with no branch. Git prints the old",
-    "tip's hash, so you can create the branch again if you need it."
+    "`git branch -d feature/done` works, because `main` contains C3. For",
+    "`feature/scrapped` you need `-D`. It deletes only the name: X1 and X2 stay",
+    "in the repository for some weeks, on no branch. Git prints the hash of the",
+    "old tip, and with that hash you can create the branch again."
   ],
   figure: [
     "$ git branch -d feature/scrapped",
@@ -1387,7 +1397,8 @@ const CARDS = [
     "",
     "$ git branch -D feature/scrapped",
     "Deleted branch feature/scrapped (was 5e6f7a8).",
-    "                    ↑ still recoverable from the reflog"
+    "",
+    "$ git branch feature/scrapped 5e6f7a8    ← brings it back"
   ],
   proGit:   "Git-Branching-Branch-Management",
   lab:      "Merge it back, then delete the branch"
@@ -1399,17 +1410,18 @@ const CARDS = [
   question: "List only the branches already merged into `main`?",
   answer: [
     "$ git branch --merged main",
-    "The opposite, `--no-merged main`, lists branches that still hold unmerged",
-    "work."
+    "`--no-merged main` does the opposite: it lists the branches with commits",
+    "that `main` does not have."
   ],
   detail: [
-    "With no argument, both compare against your current HEAD, which may not be",
-    "what you meant. Naming the branch makes the list safe to feed into a bulk",
-    "delete."
+    "Without a branch name, both flags compare with the branch you are on, so",
+    "write `main` if you mean `main`. The `--merged` list also contains `main`",
+    "itself. Remove `main` from the list before you delete all the other branches",
+    "with one command."
   ],
   figure: [
-    "git branch --merged main      safe to delete",
-    "git branch --no-merged main   still holds unmerged work"
+    "git branch --merged main      safe to delete, except main itself",
+    "git branch --no-merged main   has commits that main does not have"
   ],
   proGit:   "Git-Branching-Branch-Management"
 },
@@ -1963,25 +1975,30 @@ const CARDS = [
 {
   stage:    "06 conflicts",
   level:    "basics",
-  question: "A merge stops with `CONFLICT (content)`. First command to see where you stand?",
+  question: "A merge stops with `CONFLICT (content)`. Which command shows you what is left to do?",
   answer: [
     "$ git status",
-    "A *conflict* means both branches changed the same lines differently, so git",
-    "cannot choose for you. Status lists the *unmerged paths*: the files waiting",
-    "for your decision."
+    "A *conflict* means that both branches changed the same lines in different",
+    "ways, so git cannot choose for you. Git calls a file with a conflict",
+    "*unmerged*, and `git status` lists it under *Unmerged paths*. The merge is",
+    "still in progress until you finish it or abandon it."
   ],
   detail: [
-    "Git merges everything it can and stops only where both sides changed the",
-    "same lines. Files not listed as unmerged are already staged and finished."
+    "Git merges everything that it can merge by itself. If it could merge a file",
+    "completely, it stages the file, and you do not have to do anything with it.",
+    "Above the lists, `git status` also prints the two commands you can choose",
+    "from now: one finishes the merge, and one abandons it."
   ],
   figure: [
     "$ git status",
     "You have unmerged paths.",
+    "  (fix conflicts and run \"git merge --continue\")",
+    "  (use \"git merge --abort\" to abort the merge)",
     "",
-    "Changes to be committed:      ← git resolved these itself",
+    "Changes to be committed:      ← git merged these by itself",
     "        modified:   src/states.py",
     "",
-    "Unmerged paths:",
+    "Unmerged paths:               ← here you have to decide",
     "        both modified:   src/runner.py"
   ],
   proGit:   "Git-Branching-Basic-Branching-and-Merging",
@@ -1993,26 +2010,28 @@ const CARDS = [
   level:    "basics",
   question: "The three markers git writes into a conflicted file?",
   answer: [
-    "`<<<<<<<` opens your side, `=======` divides, `>>>>>>>` closes the other",
-    "side. Edit the file to the text you want and delete all three marker lines."
+    "Your side, the version from the branch you are on, is between `<<<<<<<` and",
+    "`=======`. The other side, from the branch that you merge, is between",
+    "`=======` and `>>>>>>>`. To *resolve* the conflict, edit the part from",
+    "`<<<<<<<` to `>>>>>>>` until it contains the text you want, and delete all",
+    "three marker lines."
   ],
   detail: [
-    "Git calls your side *ours* and the branch you are merging in *theirs*. The",
-    "result does not have to match either side: you are writing the final text.",
-    "Plain `git add` does not check the file, so a leftover marker gets committed",
-    "without complaint. `git add --resolved`, new in git 2.56, does check."
+    "Git calls your side *ours* and the other side *theirs*. The final text can",
+    "be one of the two, a mix of both, or something new. `git add` does not check",
+    "the file, so a marker that you forgot gets committed. From git 2.56, `git",
+    "add --resolved` does check."
   ],
   figure: [
     "<<<<<<< HEAD",
-    "  QUEUE_DEPTH = 16",
+    "  QUEUE_DEPTH = 16        ← ours: the branch you are on",
     "=======",
-    "  QUEUE_DEPTH = 8",
+    "  QUEUE_DEPTH = 8         ← theirs: the branch you merge",
     ">>>>>>> feature/task-queue",
     "",
-    "grep -rn \"<<<<<<<\" src/    ← a quick check before continuing"
+    "grep -rn \"<<<<<<<\" src/    ← finds a marker that you forgot"
   ],
   proGit:   "Git-Branching-Basic-Branching-and-Merging",
-  bottomUp: "branching-and-the-power-of-rebase",
   lab:      "Trigger the conflict and read it"
 },
 
@@ -2023,34 +2042,35 @@ const CARDS = [
   answer: [
     "$ git add src/runner.py",
     "$ git merge --continue",
-    "`git add` tells git this file is settled, and `--continue` makes the merge",
-    "commit."
+    "`git add` tells git that the conflicts in this file are resolved. When no",
+    "unmerged file is left, `git merge --continue` makes the merge commit, and",
+    "the merge is finished."
   ],
   detail: [
-    "Git counts a file as settled once you stage it, and `git add` does not check",
-    "whether you resolved anything, so a stray `<<<<<<<` gets committed and",
-    "breaks the build later. Search for markers before continuing, or from git",
-    "2.56 use `git add --resolved`. It stages only the files that were in",
-    "conflict, and refuses while any of them still holds a marker. Markers are",
-    "all it checks. A conflict where one side deleted the file, or a conflict in",
-    "a binary file, never had markers, so `--resolved` stages it as git left it,",
-    "decided or not. For the delete conflict, `git rm <file>` is the other way to",
-    "settle it. `--resolved` also refuses on a line that only looks like a",
-    "marker, such as seven `=` under a Markdown heading. Stage that file with",
-    "plain `git add`."
+    "Git counts a file as resolved as soon as you stage it. `git add` does not",
+    "check the text, so look for forgotten markers before you continue. From git",
+    "2.56, `git add --resolved` does that check for you: it stages only the files",
+    "that were in conflict, and it refuses while one of them still contains a",
+    "marker. It checks nothing else. Some conflicts have no markers, for example",
+    "when one side deleted the file, or when the file is binary (not text).",
+    "`--resolved` stages such a file as it is, even if you have not decided yet.",
+    "If you want the file to be deleted, run `git rm <file>`. A line that only",
+    "looks like a marker, such as seven `=` under a Markdown heading, also makes",
+    "`--resolved` refuse. Stage that file with `git add <file>`."
   ],
   figure: [
-    "                     a stray marker     your other edits",
-    "git add <file>       staged anyway      left alone",
-    "git add -A           staged anyway      swept into the merge,",
-    "                                        and gone if you --abort",
-    "git add --resolved   refused, and       left alone",
-    "  (git 2.56+)        nothing staged",
+    "                     a forgotten marker   edits in other files",
+    "git add <file>       is staged too        are not staged",
+    "git add -A           is staged too        become part of the merge;",
+    "                                          --abort then deletes them",
+    "git add --resolved   git refuses, and     are not staged",
+    "  (git 2.56+)        stages nothing",
     "",
-    "git status             ← confirm nothing unmerged remains",
+    "git status             ← are there still unmerged files?",
     "git merge --continue"
   ],
   proGit:   "Git-Branching-Basic-Branching-and-Merging",
+  manual:   "git-add#Documentation/git-add.txt---resolved",
   lab:      "Resolve, finish, and inspect the merge commit"
 },
 
@@ -2062,13 +2082,13 @@ const CARDS = [
     "$ git merge --abort"
   ],
   detail: [
-    "It puts your working tree and index back as they were before the merge",
-    "started. If you had uncommitted changes when you started, git may not be",
-    "able to restore them exactly, so start merges with a clean working tree."
+    "Your files and the index go back to how they were before the merge. If you",
+    "started the merge with uncommitted changes, git cannot always bring those",
+    "back, so commit them before you merge."
   ],
   figure: [
-    "git merge --abort     undo the whole merge",
-    "git status            clean: as if the merge never started"
+    "git merge --abort     undoes the whole merge",
+    "git status            no conflicts, and no merge in progress"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
   lab:      "Mix the two sides, then abandon the merge"
@@ -2077,21 +2097,23 @@ const CARDS = [
 {
   stage:    "06 conflicts",
   level:    "intermediate",
-  question: "Both sides of a conflict look plausible and you cannot tell which one moved. Show the text they started from?",
+  question: "A conflict shows you two versions of a line. How do you make git also show the version that both sides started from?",
   answer: [
     "$ git config --global merge.conflictStyle zdiff3",
-    "Conflicts then have a third section, opened by `|||||||`, holding the common",
-    "ancestor's version."
+    "Each new conflict then has a third section, which starts with `|||||||`. It",
+    "holds the common ancestor's version, the text that both sides started from."
   ],
   detail: [
-    "With only two versions of a line, you cannot tell whether two people raised",
-    "the same number or one raised it while the other kept an old value. The",
-    "ancestor tells those apart, and without it you may undo someone's fix",
-    "without noticing. `zdiff3` also removes lines both sides changed identically",
-    "from the conflict, leaving only the real disagreement between the markers.",
-    "Without `--global`, the setting covers only the current repository. To",
-    "redraw a conflict already on disk in that style, run `git checkout",
-    "--conflict=zdiff3 <file>`."
+    "The two sides alone show you where the branches differ, but they do not show",
+    "what each branch changed. If you see the old text too, you can keep both",
+    "changes instead of undoing one by accident. `zdiff3` also keeps a conflict",
+    "short: lines at its start or end that are the same on both sides stay",
+    "outside the markers. `zdiff3` needs git 2.35 or newer. The older style",
+    "`diff3` leaves those lines inside the markers. Without `--global`, the",
+    "setting applies only to the current repository. If you already have a",
+    "conflict in a file, `git checkout --conflict=zdiff3 <file>` writes the file",
+    "again, with its conflicts in this style. You lose the edits you made to that",
+    "file since the merge stopped."
   ],
   figure: [
     "<<<<<<< HEAD",
@@ -2102,8 +2124,7 @@ const CARDS = [
     "QUEUE_DEPTH = 16          ← theirs",
     ">>>>>>> feature/retry",
     "",
-    "both raised it from 8, so you have to decide",
-    "without the middle section, either one could look like an undo"
+    "both sides raised it from 8, so you have to decide"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
   lab:      "See what both sides started from"
@@ -2116,22 +2137,25 @@ const CARDS = [
   answer: [
     "$ git checkout --ours src/runner.py",
     "$ git checkout --theirs src/runner.py",
-    "Then `git add` the file. Picking a side only writes the text; git treats the",
-    "conflict as settled once you stage the file."
+    "Each command writes one side's version of the whole file into your working",
+    "tree, and stages nothing. The conflict counts as resolved when you stage the",
+    "file with `git add`."
   ],
   detail: [
-    "*Ours* is the branch you were on and *theirs* is the branch you named. (A",
-    "rebase swaps them; see stage 07.) Either form takes the *entire file* from",
-    "one side, including parts that had no conflict. That suits a generated file",
-    "or a dependency lockfile, and it is wrong when each side has useful changes",
-    "elsewhere in the file. Check with `git diff` before staging. A wrong pick is",
-    "not final: `git checkout --merge <file>` writes the conflict back."
+    "In a merge, *ours* is the branch you are on, and *theirs* is the branch you",
+    "named in `git merge`. (In a rebase, the two names are swapped. You do not",
+    "need that yet. It comes in stage 07.) Both commands take the *whole file*",
+    "from one side, including the parts that had no conflict. That is right for a",
+    "file that a tool generates. It is wrong when the side that you did not take",
+    "also changed other parts of the file, because you lose those changes. So",
+    "look at the file before you stage it. To get the conflict back, run `git",
+    "checkout --merge <file>`."
   ],
   figure: [
-    "--ours    keep this side's whole file",
-    "--theirs  keep the other side's whole file",
+    "git checkout --ours <file>     your side's version of the whole file",
+    "git checkout --theirs <file>   the other side's version of it",
     "",
-    "then: git add <file>  and  --continue"
+    "then: git add <file>, and git merge --continue"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
   lab:      "Take one whole side, and see what it costs"
@@ -2143,25 +2167,26 @@ const CARDS = [
   question: "You hand-edited a conflicted file into a mess. Get the conflict back exactly as git wrote it?",
   answer: [
     "$ git checkout --merge src/runner.py",
-    "Or `git restore --merge src/runner.py`. Git redoes the merge for that one",
-    "file and writes fresh markers over your edits."
+    "Or `git restore --merge src/runner.py`. Git merges this one file again and",
+    "writes the markers back into it. Your edits to the file are lost."
   ],
   detail: [
-    "During a conflict the index holds each side of the file under a number: 1",
-    "for the common ancestor, 2 for ours, 3 for theirs. So the copy in your",
-    "working tree is disposable and the markers can always be rebuilt. If one",
-    "side deleted the file, its number is missing. Add `--conflict=zdiff3` to",
-    "include the ancestor in the new markers. This affects one file; `git merge",
-    "--abort` undoes the whole merge."
+    "During a conflict, the index holds three versions of the file, each with a",
+    "number: 1 is the common ancestor's, 2 is ours, and 3 is theirs. From these",
+    "three, git can build the file with its markers as often as you want. If one",
+    "side deleted the file, the number of that side is missing. With",
+    "`--conflict=zdiff3` in place of `--merge`, the markers also show the",
+    "ancestor's version. `git checkout --merge` and `git restore --merge` change",
+    "only the file that you name. `git merge --abort` undoes the whole merge."
   ],
   figure: [
     "$ git ls-files -u src/runner.py",
-    "100644 bc94f0e 1  src/runner.py    ← base",
+    "100644 bc94f0e 1  src/runner.py    ← the common ancestor's",
     "100644 54916db 2  src/runner.py    ← ours",
     "100644 73ba2c8 3  src/runner.py    ← theirs",
     "",
-    "git checkout --merge src/runner.py                ← markers, as before",
-    "git checkout --conflict=zdiff3 src/runner.py      ← with the base too"
+    "git checkout --merge src/runner.py             ← the markers again",
+    "git checkout --conflict=zdiff3 src/runner.py   ← and the ancestor"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
   lab:      "Take one whole side, and see what it costs"
@@ -2170,28 +2195,30 @@ const CARDS = [
 {
   stage:    "06 conflicts",
   level:    "intermediate",
-  question: "While resolving a conflict, which lines in the file match neither side?",
+  question: "You are resolving a conflict. Which command shows the lines of the file that match neither side?",
   answer: [
     "$ git diff",
-    "During a conflict `git diff` shows a *combined diff*: only the lines that",
-    "match neither side, which is the text you wrote yourself."
+    "During a conflict, `git diff` prints a *combined diff*: it compares your",
+    "file with both sides at once, and shows only the places that match neither",
+    "of them. You see the text that you wrote yourself, and any marker that you",
+    "forgot."
   ],
   detail: [
-    "If you took one side whole, only the diff's header appears, which confirms",
-    "you made a straight choice. Anything else that appears is your own text,",
-    "including a leftover `<<<<<<<`. `git diff --ours` and `--theirs` compare",
-    "against one side at a time. `git log --merge -p <file>` prints the commits",
-    "from either branch that touched the file, which often explains why they",
-    "disagree."
+    "If you took one side's text at each conflict, you see only the header of the",
+    "diff. There is one exception: if two conflicts are only a few lines apart",
+    "and you took different sides, git shows both places, because together they",
+    "match neither side. `git diff --ours` and `git diff --theirs` compare the",
+    "file with one side only. `git log --merge -p <file>` shows the commits on",
+    "both branches that changed the file, which often explains why they conflict."
   ],
   figure: [
     "$ git diff",
     "diff --cc src/runner.py",
     "@@@ -1,2 -1,2 +1,2 @@@",
-    "- QUEUE_DEPTH = 32     ← ours, dropped",
-    " -QUEUE_DEPTH = 16     ← theirs, dropped",
-    "++QUEUE_DEPTH = 24     ← neither: yours",
-    "  RETRIES = 1          ← agreed, so unmarked"
+    "- QUEUE_DEPTH = 32     ← ours, and not in your file",
+    " -QUEUE_DEPTH = 16     ← theirs, and not in your file",
+    "++QUEUE_DEPTH = 24     ← in your file, and on neither side",
+    "  RETRIES = 1          ← the same in all three versions"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
   lab:      "Mix the two sides, then abandon the merge"
@@ -2200,29 +2227,30 @@ const CARDS = [
 {
   stage:    "06 conflicts",
   level:    "intermediate",
-  question: "One branch should win wherever the two collide, across every file, without you opening any of them?",
+  question: "Merge `feature/retry`, and take its version wherever the two sides conflict, without opening a file?",
   answer: [
     "$ git merge -X theirs feature/retry",
-    "Only the parts that conflict are decided that way. Everything else merges as",
-    "usual."
+    "Where both sides changed the same lines, git takes the version of",
+    "`feature/retry` and does not stop. It merges everything else as usual. `-X",
+    "ours` takes your side instead."
   ],
   detail: [
-    "`-X theirs` settles each conflicting hunk in favour of the other side and",
-    "keeps the rest of both. `git checkout --theirs <file>` takes one whole file",
-    "after the merge has already stopped. `-s ours` is a different tool: it",
-    "records a merge commit whose content is entirely your side, so the other",
-    "branch counts as merged while none of its changes are kept. `-X` still",
-    "throws away the losing hunks without showing them, so it suits lockfiles and",
-    "generated output, and it is a poor choice for code you would want to read."
+    "`git checkout --theirs <file>` does something else: it takes one whole file,",
+    "after the merge has stopped. `-s ours` does something else too: git makes a",
+    "merge commit that contains only your side. The other branch then counts as",
+    "merged, but you have none of its changes. With `-X`, git leaves out one side",
+    "of each conflict and does not show it to you. Use it for files that a tool",
+    "generates, and resolve the conflicts yourself in code that people write. Git",
+    "still stops if one side deleted a file that the other side changed."
   ],
   figure: [
-    "-X theirs        per hunk, only where they conflict",
-    "checkout --theirs <file>   the whole file, after the stop",
-    "-s ours          the whole merge: their branch marked merged, nothing kept",
+    "-X theirs                  the hunks that conflict",
+    "checkout --theirs <file>   one whole file, after the merge stops",
+    "-s ours                    everything: you get none of their changes",
     "",
-    "one conflicting hunk, one clean hunk from each side:",
-    "  -X theirs  →  their hunk, plus both clean changes",
-    "  -s ours    →  your file exactly as it was"
+    "one hunk conflicts, and each side also has one hunk of its own:",
+    "  -X theirs  →  their version of the conflict, and both other hunks",
+    "  -s ours    →  your files, as they were before the merge"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
   lab:      "Decide the winner before the merge starts"
@@ -2234,47 +2262,53 @@ const CARDS = [
   question: "Resolve a conflicted file in a three-pane editor instead of by hand?",
   answer: [
     "$ git mergetool",
-    "It opens each unmerged file in the tool you configured, showing your side,",
-    "their side and the merged result you are writing."
+    "Git opens each unmerged file in the tool that you configured. The tool shows",
+    "your side, their side, and the merged file that you are writing, each in its",
+    "own part of the window, called a *pane*."
   ],
   detail: [
-    "`git mergetool --tool-help` prints two lists: the tools it can run here, and",
-    "the ones it knows of but cannot find. Which tool falls in which list depends",
-    "on your platform: `vimdiff` needs Vim, `winmerge` is Windows, `opendiff` is",
-    "Xcode on macOS. So read your own output. `merge.tool` then saves your",
-    "choice. When you save and exit, git stages that file for you. Since staging",
-    "settles a conflict, a half-finished pass through the tool still counts as",
-    "done. Set `mergetool.keepBackup false` unless you want a `.orig` copy of",
-    "every file left behind."
+    "`git mergetool --tool-help` prints two lists: the tools that git can use on",
+    "your computer now, and the ones it could use if you installed them. Choose",
+    "one from the first list, and save its name in the setting `merge.tool`. When",
+    "you save the file and close the tool, git stages the file for you. The file",
+    "then counts as resolved, even if you left a conflict in it, so check it",
+    "before you continue. Git also keeps a copy of each file with its markers,",
+    "under a name that ends in `.orig`. If you do not want these copies, set",
+    "`mergetool.keepBackup` to `false`."
   ],
   figure: [
-    "git mergetool --tool-help          what this machine can run",
+    "git mergetool --tool-help          the tools you can use",
     "git config --global merge.tool <a name from that list>",
     "git config --global mergetool.keepBackup false",
     "",
-    "  LOCAL ── ours      BASE ── ancestor      REMOTE ── theirs",
-    "                  MERGED ── what you save"
+    "what the tool calls the versions of the file:",
+    "  LOCAL    ours",
+    "  REMOTE   theirs",
+    "  BASE     the common ancestor's",
+    "  MERGED   the file you are writing"
   ],
-  proGit:   "Git-Tools-Advanced-Merging"
+  proGit:   "Git-Branching-Basic-Branching-and-Merging",
+  manual:   "git-mergetool#Documentation/git-mergetool.txt---tool-help"
 },
 
 {
   stage:    "06 conflicts",
   question: "Ask what a merge *would* do, conflicts included, without touching your working tree?",
   answer: [
-    "`merge-tree` runs the same three-way comparison without touching your files",
-    "or the index, and reports the result. Exit code 0 means it would merge",
-    "cleanly, and 1 means it would conflict.",
+    "`git merge-tree` calculates the merge without changing your files or the",
+    "index, and prints the result. Every command also returns a number when it",
+    "ends, its *exit code*. Here 0 means that the merge would succeed, and 1",
+    "means that it would stop with a conflict.",
     "$ git merge-tree --write-tree HEAD feature"
   ],
   detail: [
-    "This is a true dry run, in git since 2.38. It prints the ID of the *tree*",
-    "the merge would produce (a tree is git's record of a directory's contents),",
-    "then any conflicted paths, and changes nothing. It was built for servers",
-    "that check whether a branch can merge, and that have no working tree. `git",
-    "merge --no-commit` looks similar, but it is a real merge paused before the",
-    "commit: your index and files have already changed, and only `git merge",
-    "--abort` gets you out."
+    "`--write-tree` needs git 2.38 or newer. First the command prints the ID of",
+    "the *tree* that the merge would produce. A tree is git's record of what a",
+    "directory contains. Then it lists the files with conflicts. It also works in",
+    "a repository without a working tree, such as the ones on a server. `git",
+    "merge --no-commit` looks similar, but it is a real merge. It changes your",
+    "files and the index, and stops before the merge commit, so the merge is",
+    "still in progress. To go back, run `git merge --abort`."
   ],
   figure: [
     "$ git merge-tree --write-tree HEAD feature/retry",
@@ -2285,10 +2319,11 @@ const CARDS = [
     "Auto-merging src/runner.py",
     "CONFLICT (content): Merge conflict in src/runner.py",
     "",
-    "$ echo $?          # 1: the real merge would stop and ask",
-    "$ git status -sb   # clean: nothing on disk changed"
+    "$ echo $?          # 1: the real merge would stop with a conflict",
+    "$ git status -sb   # no changes: your files are as they were"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
+  manual:   "git-merge-tree#OUTPUT",
   lab:      "Ask git what the merge would do, before running it"
 },
 
