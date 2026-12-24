@@ -3223,16 +3223,20 @@ const CARDS = [
   level:    "intermediate",
   question: "Fix the message of the last commit?",
   answer: [
-    "$ git commit --amend -m \"Add configurable queue depth\""
+    "$ git commit --amend -m \"Add configurable queue depth\"",
+    "Git replaces the last commit with a new one that has this message. If you",
+    "have staged changes, they become part of the new commit too."
   ],
   detail: [
-    "Without `-m`, git opens your editor with the old message loaded, which is",
-    "easier for anything longer than one line. Either way git replaces the",
-    "commit, so a branch already pushed needs a force-push afterwards."
+    "Without `-m`, git opens your editor with the old message, so you do not have",
+    "to type the whole message again. With or without `-m`, the new commit has a",
+    "new hash. So if you have already pushed the old commit, you need `git push",
+    "--force-with-lease` afterwards."
   ],
   figure: [
-    "git commit --amend -m \"New subject\"    inline",
-    "git commit --amend                     opens editor, old text loaded"
+    "git commit --amend -m \"New subject\"    replaces the message",
+    "git commit --amend                     opens the old message in",
+    "                                       your editor"
   ],
   proGit:   "Git-Tools-Rewriting-History",
   bottomUp: "doing-a-soft-reset",
@@ -3242,15 +3246,17 @@ const CARDS = [
 {
   stage:    "08 history edits",
   level:    "intermediate",
-  question: "You forgot to stage one file for the last commit. Fold it in, keeping the message?",
+  question: "You forgot to stage one file for the last commit. Add it to that commit, and keep the message?",
   answer: [
     "$ git add src/queue.py",
-    "$ git commit --amend --no-edit"
+    "$ git commit --amend --no-edit",
+    "`--no-edit` keeps the old message."
   ],
   detail: [
-    "This is the most common use of amend, and the deck's alias for it is `git",
-    "fixit`. It saves the “fix typo” and “forgot a file” commits that otherwise",
-    "pile up in a long session."
+    "Without `--amend`, you would need a second commit with a message such as",
+    "“forgot a file”, and many such commits make a history hard to read. This is",
+    "the most common use of `--amend`, so the example config of this deck has an",
+    "alias for it, `git fixit`."
   ],
   figure: [
     "[alias]",
@@ -3267,30 +3273,31 @@ const CARDS = [
 {
   stage:    "08 history edits",
   level:    "intermediate",
-  question: "The last commit has one broken line. Its fix sits in your working tree, tangled with unfinished work. Repair the commit without losing the rest?",
+  question: "The last commit has a broken line. The fix is in your working tree, together with unfinished work. Put only the fix into that commit?",
   answer: [
-    "Stage the fix alone, then fold it in:",
+    "Stage only the fix, and then amend:",
     "$ git add -p src/runner.py",
     "$ git commit --amend --no-edit",
-    "Amend builds the new commit from the last commit's parent plus the index, so",
-    "unstaged work stays out. You do not need a stash."
+    "Git makes the new commit from the old commit and from what is staged. It",
+    "does not use your unstaged changes, so you do not need a stash."
   ],
   detail: [
-    "Uncommitted changes do not block an amend. Only what is staged goes in, and",
-    "the rest stays where it was, ready to become its own commit. When the fix",
-    "and the new work share a hunk, `s` and `e` separate them. If you already",
-    "staged everything by habit, `git restore --staged -p` takes the unrelated",
-    "parts back out; its `y` means *unstage*, the reverse of `add -p`. If the",
-    "commit is unpushed, that removes the broken line from history. A pushed",
-    "branch needs `--force-with-lease` afterwards."
+    "The unfinished work stays in your working tree, and you can commit it later.",
+    "If the fix and the unfinished work are in the same hunk, use `s` or `e` to",
+    "separate them. If you have already staged everything, `git restore --staged",
+    "-p` lets you take the unfinished work out of the index again, one hunk at a",
+    "time. Be careful: here, `y` means *unstage*, the opposite of what it means",
+    "in `git add -p`. If you have already pushed the commit, you need `git push",
+    "--force-with-lease` afterwards."
   ],
   figure: [
-    "working tree    the fix  +  unfinished start()",
+    "working tree           the fix, and an unfinished start()",
     "",
-    "git add -p               index: the fix alone",
-    "git commit --amend       commit': same message, line repaired",
+    "git add -p             stages only the fix",
+    "git commit --amend     makes a new commit: the same message,",
+    "                       and the line is correct",
     "",
-    "working tree after   start(), unchanged: commit it separately"
+    "working tree           still has start(), not committed"
   ],
   proGit:   "Git-Tools-Rewriting-History",
   bottomUp: "doing-a-soft-reset",
@@ -3302,20 +3309,23 @@ const CARDS = [
   level:    "intermediate",
   question: "What does `--amend` do to the old commit?",
   answer: [
-    "It replaces it. The “edited” commit is a new commit with a new hash. No",
-    "branch leads to the old one, which stays in your reflog for about 30 days."
+    "It replaces the old commit. Git makes a new commit, with a new hash, and",
+    "moves your branch to it. The old commit is not on a branch any more, but the",
+    "reflog still has it for about 30 days."
   ],
   detail: [
-    "Git never edits a commit in place. Amend builds a new commit with the same",
-    "parent and moves the branch to it. So an amend is a one-commit rebase, with",
-    "the same consequences."
+    "Git never changes an existing commit. The new commit has the same parent as",
+    "the old commit, so the branch now goes from that parent to the new commit.",
+    "The consequences are the same as after a rebase. If the old commit is",
+    "already on the server, you need a force-push. And if a colleague has the old",
+    "commit, they keep it until they repair their own copy of the branch."
   ],
   figure: [
-    "before:  … ── B ── C     (main)",
+    "before:  C1 ── C2 ── C3       ← main (HEAD)",
     "",
-    "after :  … ── B ── C'    (main)",
-    "              \\",
-    "               C          no branch leads here; only the reflog reaches it"
+    "after:   C1 ── C2 ── C3'      ← main (HEAD)",
+    "                 \\",
+    "                  C3          only the reflog still has it"
   ],
   proGit:   "Git-Tools-Rewriting-History",
   bottomUp: "doing-a-soft-reset",
@@ -3328,22 +3338,26 @@ const CARDS = [
   question: "The last commit has the wrong author or a wrong date. Fix it without touching the content?",
   answer: [
     "$ git commit --amend --author=\"Your Name <you@example.com>\" --no-edit",
-    "$ git commit --amend --date=now --no-edit"
+    "$ git commit --amend --date=now --no-edit",
+    "The first command changes the author. The second one sets the author date to",
+    "now."
   ],
   detail: [
-    "This helps after committing on a machine with no git identity set, or with",
-    "the wrong address. Each commit holds two timestamps: the *author date*, when",
-    "the change was first written, and the *committer date*, when this copy of",
-    "the commit was made. A rebase keeps the first and resets the second."
+    "You need `--author`, for example, when you committed on a new computer",
+    "before you had set your name and email there. Each commit has two dates. The",
+    "*author date* says when the change was written, and the *committer date*",
+    "says when this commit was made. A rebase keeps the author date and sets a",
+    "new committer date."
   ],
   figure: [
-    "author date     when the change was written    (survives a rebase)",
-    "committer date  when this commit was made      (reset by a rebase)",
+    "author date       when the change was written    a rebase keeps it",
+    "committer date    when this commit was made      new after a rebase",
     "",
-    "git log --pretty=format:'%h %ad %cd %s' --date=iso"
+    "git log --format=fuller     shows both dates"
   ],
   proGit:   "Git-Tools-Rewriting-History",
-  bottomUp: "doing-a-soft-reset"
+  bottomUp: "doing-a-soft-reset",
+  manual:   "git-commit#Documentation/git-commit.txt---datedate"
 },
 
 {
@@ -3353,19 +3367,24 @@ const CARDS = [
   answer: [
     "$ git rebase -i main",
     "$ git rebase -i HEAD~5",
-    "An *interactive rebase* lets you edit the replay before it runs. An editor",
-    "opens with one `pick` line per commit: your *todo list*."
+    "In an *interactive rebase*, git first opens your editor with a list of the",
+    "commits that it will replay, so you can change what happens to them. This",
+    "list is called the *todo list*. It has one line for each commit, and each",
+    "line starts with `pick`."
   ],
   detail: [
-    "The list starts with the oldest commit, the reverse of `git log`, because",
-    "that is the replay order. Reordering lines reorders commits, and deleting a",
-    "line drops that commit, as `drop` does. Saving an empty list cancels the",
-    "whole rebase."
+    "Git replays the list from top to bottom, so the oldest commit is in the",
+    "first line. (`git log` shows the newest one first.) `pick` keeps a commit as",
+    "it is, and the next questions explain the other words that you can write",
+    "in place of `pick`. If you move a line, you change the order of the commits.",
+    "If you delete a line, git leaves that commit out. The word `drop` does the",
+    "same. If you delete all lines, git does nothing and your branch stays as it",
+    "was."
   ],
   figure: [
-    "pick 1a2b3c4 # Add task queue skeleton    ← oldest first",
+    "pick 1a2b3c4 # Add task queue skeleton    ← the oldest",
     "pick 4d5e6f7 # wip",
-    "pick 9c8b7a6 # Add overlfow counter",
+    "pick 9c8b7a6 # Add overlfow counter       ← the newest",
     "",
     "# p pick · r reword · s squash · f fixup · d drop · e edit"
   ],
@@ -3377,24 +3396,27 @@ const CARDS = [
 {
   stage:    "08 history edits",
   level:    "intermediate",
-  question: "Fold a commit into the one above it, combining both messages?",
+  question: "Put a commit into the one above it, and combine both messages?",
   answer: [
-    "Mark it `squash`. Git pauses and opens an editor holding both messages, so",
-    "you can write the combined one."
+    "In the todo list, write `squash` instead of `pick` in the line of that",
+    "commit. Git puts the changes of this commit into the commit on the line",
+    "above. Then git opens your editor with both messages, so that you can write",
+    "one message for the new commit."
   ],
   detail: [
-    "Use it when both commits describe real work and the combined commit deserves",
-    "its own message. `squash` always folds *upward* in the list, so the commit",
-    "you want to keep has to sit above the ones being absorbed. After the squash,",
-    "F1 and F2 are one commit, and F3 is rebuilt on top of it with a new hash:",
+    "Use `squash` when both messages say something useful and you want to write",
+    "one message from them. `squash` always uses the commit on the line *above*.",
+    "So if the two commits are not next to each other, move one of the lines",
+    "first. In this example, F2 has the word `squash`. F1 and F2 become one",
+    "commit. F3 now has a different parent, so it gets a new hash:",
     "| before:  C1 ── F1 ── F2 ── F3   ← feature (HEAD)",
     "| after:   C1 ── F1+2 ── F3'      ← feature (HEAD)"
   ],
   figure: [
     "pick   F1  Add queue skeleton",
-    "squash F2  Add overflow guard         ← folds up into F1",
+    "squash F2  Add overflow guard         ← becomes part of F1",
     "",
-    "editor opens with BOTH messages, you write the final one"
+    "then your editor opens with both messages, and you write one"
   ],
   proGit:   "Git-Tools-Rewriting-History",
   bottomUp: "interactive-rebasing"
@@ -3403,25 +3425,26 @@ const CARDS = [
 {
   stage:    "08 history edits",
   level:    "intermediate",
-  question: "Fold a commit into the one above it and throw its message away?",
+  question: "Put a commit into the one above it, and drop its message?",
   answer: [
-    "Mark it `fixup`. It folds like squash, with no editor, and discards the",
-    "message. Use it to clear out commits named `wip` (work in progress) and",
-    "`oops`."
+    "In the todo list, write `fixup` instead of `pick` in the line of that",
+    "commit. Git puts the changes of this commit into the commit on the line",
+    "above, as `squash` does. But git keeps only the message of the upper commit,",
+    "and does not open your editor. Use `fixup` for commits with a message such",
+    "as `wip` (work in progress) or `fix typo`."
   ],
   detail: [
-    "It collapses a long session of small commits into the two or three a",
-    "reviewer wants. If a branch is mostly checkpoint commits, made only to keep",
-    "a day's work safe, marking them all `fixup` is usually all the clean-up it",
-    "needs."
+    "Perhaps you make many small commits in a day, only to save your work. With",
+    "`fixup`, you can turn them into the two or three commits that your",
+    "colleagues want to read."
   ],
   figure: [
     "pick  F1  Add queue skeleton",
-    "fixup F2  wip                    ← changes kept, message gone",
-    "fixup F3  fix typo               ← same",
+    "fixup F2  wip                    ← keeps the changes, drops the message",
+    "fixup F3  fix typo               ← the same",
     "pick  F4  Add overflow counter",
     "",
-    "result:  (F1+F2+F3) ── F4"
+    "result:  F1+2+3 ── F4'"
   ],
   proGit:   "Git-Tools-Rewriting-History",
   bottomUp: "interactive-rebasing",
@@ -3433,13 +3456,14 @@ const CARDS = [
   level:    "intermediate",
   question: "The interactive-rebase verb for changing only a commit’s *message*?",
   answer: [
-    "`reword`. The changes stay the same, and git stops just long enough to open",
-    "the message in your editor."
+    "`reword`. Git keeps the changes of the commit, and opens your editor with",
+    "its message."
   ],
   detail: [
-    "Use it for a commit whose content is right but whose subject says “wip” or",
-    "misspells a name. Git still replaces the commit, so it and everything after",
-    "it get new hashes."
+    "Use it when the changes are right but the message is not, for example",
+    "because the message only says `wip` or has a spelling mistake. Git makes a",
+    "new commit here too, so this commit and all the commits after it get new",
+    "hashes."
   ],
   figure: [
     "reword 9c8b7a6 # Add overlfow counter",
@@ -3456,21 +3480,24 @@ const CARDS = [
   level:    "intermediate",
   question: "Pause a rebase at one particular commit so you can change its content?",
   answer: [
-    "Mark it `edit`. The replay stops at that commit. Amend it, split it or",
-    "inspect it, then run `git rebase --continue`."
+    "In the todo list, write `edit` instead of `pick` in the line of that commit.",
+    "Git stops after it has replayed this commit. Change the commit, and then run",
+    "`git rebase --continue`."
   ],
   detail: [
-    "This is how you split one oversized commit in two. Stop at it, run `git",
-    "reset HEAD^` to undo the commit and keep its changes unstaged on disk (stage",
-    "10 covers reset), then stage and commit them in two passes before",
-    "continuing."
+    "To correct something in the commit, change the file, stage it, and run `git",
+    "commit --amend`. You can also split one large commit into two. For this, run",
+    "`git reset HEAD^`. This removes the commit from the branch and leaves its",
+    "changes in your files, unstaged. (That is all you need to know about `reset`",
+    "for now. The rest is in stage 10.) Then stage and commit the first part, and",
+    "after it the second part."
   ],
   figure: [
     "edit 1a2b3c4 # Add queue and rewrite the runner",
     "",
-    "  git reset HEAD^          unstage, keep the changes",
-    "  git add -p ; git commit  first half",
-    "  git add . ; git commit   second half",
+    "  git reset HEAD^             removes the commit, keeps the changes",
+    "  git add -p ; git commit     the first part",
+    "  git add .  ; git commit     the second part",
     "  git rebase --continue"
   ],
   proGit:   "Git-Tools-Rewriting-History",
@@ -3482,20 +3509,22 @@ const CARDS = [
   level:    "intermediate",
   question: "What does `drop` do, and what can go wrong?",
   answer: [
-    "It removes the commit *and its changes*. A later commit that built on those",
-    "lines will conflict during the replay, because the lines it edits are gone.",
-    "`fixup` keeps the changes and `drop` removes them."
+    "`drop` in place of `pick` removes the commit *and its changes* from the",
+    "branch. If a later commit changes lines that the dropped commit wrote, the",
+    "later commit now has a conflict, because those lines are not there any more."
   ],
   detail: [
-    "Use it when the commit should never have existed, such as a committed secret",
-    "or scratch code. When you want the change without the separate commit, use",
-    "`fixup`. Choosing the wrong one turns a clean-up into a series of conflicts."
+    "Use `drop` if you do not want the changes at all, for example for an",
+    "experiment that did not work. If you want to keep the changes, but not as a",
+    "separate commit, use `fixup`. If the commit has a password in it and you",
+    "have already pushed it, `drop` is not enough: other people may have a copy,",
+    "so change the password as well."
   ],
   figure: [
     "pick F1  add overflow_count",
-    "drop F2  wire overflow_count to the log",
-    "pick F3  assert overflow_count in tests",
-    "                    ↑ conflicts: the code F3 edits no longer exists"
+    "drop F2  write overflow_count to the log",
+    "pick F3  change the format of that log line",
+    "         ↑ conflict: the line that F3 changes is not there"
   ],
   proGit:   "Git-Tools-Rewriting-History",
   bottomUp: "interactive-rebasing",
@@ -3505,28 +3534,34 @@ const CARDS = [
 {
   stage:    "08 history edits",
   level:    "intermediate",
-  question: "Mark a fix for an *older* commit now, and fold it in later without editing any todo list?",
+  question: "Commit a fix for an *older* commit now, and put it into that commit later, without editing a todo list?",
   answer: [
     "$ git commit --fixup=1a2b3c4",
-    "$ …later…",
-    "$ git rebase -i --autosquash main"
+    "$ git rebase --autosquash main",
+    "The first command commits what you have staged, and marks the new commit as",
+    "a fix for commit 1a2b3c4. You can run the second command much later. It",
+    "replays your branch, and puts the fix into commit 1a2b3c4."
   ],
   detail: [
-    "The first command writes a commit whose subject is literally `fixup!",
-    "<original subject>`. In the rebase, `--autosquash` recognises the prefix,",
-    "moves each such commit next to its target and marks it `fixup`. You check",
-    "the list and save. Set `rebase.autoSquash=true` to make it the default."
+    "The new commit gets the message `fixup!`, followed by the first line of the",
+    "old commit's message. `--autosquash` finds this word. In the todo list, it",
+    "moves the new commit below the commit that it fixes, and writes `fixup` in",
+    "place of `pick`. If you want to check the list first, add `-i`. With a git",
+    "older than 2.44, `--autosquash` works only together with `-i`. The setting",
+    "`rebase.autoSquash` turns `--autosquash` on for every `git rebase -i`, but",
+    "not for a rebase without `-i`."
   ],
   figure: [
     "git commit --fixup=1a2b3c4     → \"fixup! Add queue skeleton\"",
     "",
     "git rebase -i --autosquash main",
     "  pick  1a2b3c4 # Add queue skeleton",
-    "  fixup 7f8e9d0 # fixup! Add queue skeleton   ← moved here",
+    "  fixup 7f8e9d0 # fixup! Add queue skeleton   ← git moved it here",
     "  pick  9c8b7a6 # Add overflow counter"
   ],
   proGit:   "Git-Tools-Rewriting-History",
-  bottomUp: "interactive-rebasing"
+  bottomUp: "interactive-rebasing",
+  manual:   "git-rebase#Documentation/git-rebase.txt---autosquash"
 },
 
 {
@@ -3534,34 +3569,38 @@ const CARDS = [
   level:    "intermediate",
   question: "You wrote two commits on `task-queue`, and `git log --oneline main..HEAD` lists three. Where did the third come from?",
   answer: [
-    "You created the branch while on `refactor`, so `refactor`'s commit sits",
-    "beneath yours and the range counts it too.",
-    "$ git log --oneline refactor..HEAD    # your own two, and nothing else",
-    "| main ── refactor ── skeleton ── tests    ← task-queue",
-    "|            └── not yours, and main..HEAD counts it"
+    "You created `task-queue` while you were on another branch, `refactor`. So",
+    "`task-queue` contains `refactor`'s commit as well as your two commits, and",
+    "`main..HEAD` lists all three.",
+    "$ git log --oneline refactor..HEAD    # only your two commits",
+    "| C1 ── C2                  ← main",
+    "|         \\",
+    "|          R1               ← refactor",
+    "|            \\",
+    "|             T1 ── T2      ← task-queue (HEAD)"
   ],
   detail: [
-    "Git gives no warning at the time, and the two obvious checks do not show the",
-    "problem. `git merge-base main HEAD` prints `main`'s own tip here, just as it",
-    "does for a correctly started branch, because `main` is an ancestor either",
-    "way. The branch's own reflog records the slip as `branch: Created from HEAD`,",
-    "and it names a start point only when you passed one explicitly, in which case",
-    "you would not have made this mistake. HEAD's reflog does name the branch,",
-    "because it logged the switch. That entry expires after about 90 days. `git branch",
-    "--contains` on the third commit also answers: it lists every branch holding",
-    "that commit, and the branch you started from is among them."
+    "Git does not warn you when this happens. Two obvious checks do not show that",
+    "`task-queue` started from `refactor`. `git merge-base main HEAD` prints the",
+    "tip of `main`, and it would print the same for a branch that started from",
+    "`main`. The oldest line in the reflog of `task-queue` says only `Created",
+    "from HEAD`. But HEAD has a reflog too, with a line for every switch. One of",
+    "these lines says that you moved from `refactor` to `task-queue`. (Git",
+    "deletes such lines after one to three months.) You can also run `git branch",
+    "--contains` with the hash of the third commit. The command lists every",
+    "branch that has this commit, and `refactor` is one of them."
   ],
   figure: [
     "$ git log --oneline main..HEAD",
     "9c8b7a6 Report queue depth        ← yours",
     "7f8e9d0 Drain the queue           ← yours",
-    "1a2b3c4 Extract the retry loop    ← refactor's",
+    "1a2b3c4 Extract the retry loop    ← from refactor",
     "",
-    "$ git reflog show task-queue | tail -1",
+    "$ git reflog show task-queue | tail -1     (the oldest line)",
     "1a2b3c4 task-queue@{2}: branch: Created from HEAD",
     "",
     "$ git reflog | grep 'to task-queue' | tail -1",
-    "1a2b3c4 HEAD@{5}: checkout: moving from refactor to task-queue"
+    "1a2b3c4 HEAD@{2}: checkout: moving from refactor to task-queue"
   ],
   proGit:   "Git-Tools-Revision-Selection",
   bottomUp: "branching-and-the-power-of-rebase",
@@ -3573,40 +3612,40 @@ const CARDS = [
   level:    "intermediate",
   question: "Your branch sits on the wrong base, so you run `git rebase main`. It answers `Current branch task-queue is up to date.` What happened?",
   answer: [
-    "Nothing happened, and git behaved correctly. `main` is already an ancestor",
-    "of the branch, so rebase has nothing to replay and stops. `refactor`'s",
-    "commit is still underneath you.",
-    "$ git log --oneline main..HEAD    # unchanged, still three"
+    "Nothing happened. The tip of `main` is already an ancestor of `task-queue`,",
+    "so git has nothing to replay. `task-queue` still contains `refactor`'s",
+    "commit.",
+    "$ git log --oneline main..HEAD    # still three commits"
   ],
   detail: [
-    "The reflog confirms it: there is no rebase entry, and the tip is still the",
-    "commit you made last. Once `main` moves, the same command moves too many",
-    "commits. Here `main` has gained C3:",
+    "If `main` gets a new commit, the same command does something, but it still",
+    "does not remove `refactor`'s commit. In this example, `main` has a new",
+    "commit C3:",
     "| C1 ── C2 ── C3              ← main",
     "|         \\",
-    "|          R1 ── S ── T       ← task-queue (HEAD)",
+    "|          R1 ── T1 ── T2     ← task-queue (HEAD)",
     "|          ↑",
     "|          refactor",
-    "Now there is something to replay, so it replays `refactor`'s commit too. It",
-    "arrives on your branch as a copy with a new hash, while `refactor` keeps the",
-    "original:",
-    "| C1 ── C2 ── C3 ── R1'── S'── T'  ← task-queue (HEAD)",
+    "Now git replays three commits, because `main` does not have `refactor`'s",
+    "commit R1 either. `task-queue` gets a copy of R1 with a new hash, and",
+    "`refactor` keeps the original:",
+    "| C1 ── C2 ── C3 ── R1'── T1'── T2'  ← task-queue (HEAD)",
     "|         \\",
-    "|          R1                      ← refactor",
-    "So the same command gives two different wrong results, depending on whether",
-    "`main` happened to move. `--onto`, on the next card, lets you name where the",
-    "commits go and where the count stops, as two separate arguments."
+    "|          R1                        ← refactor",
+    "So `git rebase main` alone cannot remove R1 from `task-queue`. You have to",
+    "tell git which commits are not yours. The next question shows how, with",
+    "`--onto`."
   ],
   figure: [
-    "main has not moved:",
+    "if main has no new commit:",
     "  $ git rebase main",
     "  Current branch task-queue is up to date.",
-    "  → exit 0, no reflog entry, nothing fixed",
+    "  → your branch has not changed",
     "",
-    "main has moved:",
+    "if main has a new commit:",
     "  $ git rebase main",
     "  Successfully rebased and updated refs/heads/task-queue.",
-    "  → refactor's commit replayed too, now a copy on your branch"
+    "  → your branch now has a copy of refactor's commit"
   ],
   proGit:   "Git-Branching-Rebasing",
   bottomUp: "branching-and-the-power-of-rebase",
@@ -3619,55 +3658,61 @@ const CARDS = [
   question: "You branched off the wrong branch. Move your two commits onto `main`, leaving behind the branch you started from?",
   answer: [
     "$ git rebase --onto main refactor task-queue",
-    "If you are on the branch and know how many commits are yours, you can give",
-    "the number:",
+    "Git takes the commits that `task-queue` has and `refactor` does not, and",
+    "replays them on top of `main`. If you are on `task-queue` and know that the",
+    "last two commits are yours, you can also count them instead of naming",
+    "`refactor`:",
     "$ git rebase --onto main HEAD~2",
-    "| before  base ─ refactor ─ skeleton ─ tests   ← task-queue",
+    "| before:  C1 ── C2 ── R1 ── T1 ── T2   ← task-queue (HEAD)",
+    "|                ↑     ↑",
+    "|                main  refactor",
     "|",
-    "| after   base ─ refactor",
-    "|            └── skeleton ─ tests              ← task-queue"
+    "| after:   C1 ── C2 ── T1'── T2'        ← task-queue (HEAD)",
+    "|                  \\",
+    "|                   R1                  ← refactor"
   ],
   detail: [
-    "The three arguments say: put the commits *on* `main`, stop counting at",
-    "`refactor`, move `task-queue`. Git replays every commit that is in the",
-    "branch and not in `refactor`, so the refactor work stays behind. Plain `git",
-    "rebase main task-queue` counts from the common ancestor, and moves the",
-    "refactor commit too. UPSTREAM is only git's name for this argument, where",
-    "counting stops, and has nothing to do with a branch's upstream. Do not name",
-    "the same branch as both UPSTREAM and BRANCH. No commit is in a branch and",
-    "not in itself, so git replays nothing, reports `Successfully rebased`, and",
-    "the branch has lost your commits. The reflog holds the old tip."
+    "The command needs three names: the new base, the branch whose commits git",
+    "should not replay, and the branch to move. Do not write `task-queue` as the",
+    "second name. Git would then look for commits that `task-queue` has and",
+    "`task-queue` does not have. There are none, so it replays nothing. Git still",
+    "prints `Successfully rebased`, but your commits are not on `task-queue` any",
+    "more. (The reflog still has them.) Git's manual calls the second name",
+    "*upstream*. That has nothing to do with the upstream of a branch."
   ],
   figure: [
-    "git rebase --onto NEWBASE UPSTREAM BRANCH",
-    "                     │        │       │",
-    "                     │        │       └─ which commits to move",
-    "                     │        └───────── where to stop counting, excluded",
-    "                     └────────────────── where they go"
+    "git rebase --onto main refactor task-queue",
+    "                  │    │        │",
+    "                  │    │        └─ the branch to move",
+    "                  │    └────────── git does not replay these commits",
+    "                  └─────────────── the new base"
   ],
   proGit:   "Git-Branching-Rebasing",
   bottomUp: "branching-and-the-power-of-rebase",
+  manual:   "git-rebase#Documentation/git-rebase.txt---ontonewbase",
   lab:      "Move the independent branch onto the trunk"
 },
 
 {
   stage:    "08 history edits",
   level:    "intermediate",
-  question: "The `--onto` replay finished without a single conflict, because your commits and the wrong base touched different files. What changed under you anyway?",
+  question: "The rebase with `--onto` had no conflict, because your commits and `refactor` changed different files. What is different in your files now?",
   answer: [
-    "The base branch's work is gone from your files. It was never in your",
-    "commits: your branch sat on top of it, and the replay moved you off it.",
+    "Your files do not have `refactor`'s changes any more. These changes were",
+    "never in your own commits. You only had them because `task-queue` started",
+    "from `refactor`.",
     "$ git diff ORIG_HEAD --stat"
   ],
   detail: [
-    "A clean replay tells you the changes applied. It does not tell you the",
-    "result still works. Your code that called into the base branch's work is",
-    "still valid text, but what it calls is gone, so check this by hand: read the",
-    "files the base branch changed, or run the tests. Sharing a file with the",
-    "base does not change this: two commits that edit distant parts of one file",
-    "also replay with no conflict. Only a commit that edited the base's own lines",
-    "stops the replay. If your work depends on the base branch, keep your branch",
-    "on top of it until the base branch is merged."
+    "`ORIG_HEAD` is the commit where `task-queue` was before the rebase, so this",
+    "command shows what the rebase changed in your files. When a rebase has no",
+    "conflict, you only know that git could apply every change. You do not know",
+    "whether the program still works. For example, your code may call a function",
+    "that only `refactor` has. So read the files that `refactor` changed, or run",
+    "the tests. The program can also break when you and `refactor` changed the",
+    "same file: if the changes are far apart, there is no conflict. If your work",
+    "needs `refactor`, do not rebase `task-queue` onto `main` until `refactor` is",
+    "merged into `main`."
   ],
   figure: [
     "$ git rebase --onto main refactor task-queue",
@@ -3689,28 +3734,26 @@ const CARDS = [
   level:    "intermediate",
   question: "The same `--onto` stops on a conflict, and the `HEAD` side of the marker is empty. What is it telling you?",
   answer: [
-    "The commit being replayed was written against lines only `refactor` added.",
-    "`HEAD` during a rebase is the new base, so the empty side is `main`'s: it",
-    "has nothing there to set against your version.",
+    "Git is replaying a commit of yours that changes lines that only `refactor`",
+    "has. During a rebase, HEAD is at the new base, so the empty side is",
+    "`main`'s: `main` never had these lines.",
     "| <<<<<<< HEAD",
     "| ||||||| parent of 30ee10f (Keep a week of retries)",
-    "| RETRY_AT = 3          ← the context the commit was written against",
+    "| RETRY_AT = 3          ← as it was before your commit",
     "| =======",
     "| RETRY_AT = 3",
-    "| RETRY_KEEP = 7        ← what the commit made of it",
+    "| RETRY_KEEP = 7        ← the line that your commit added",
     "| >>>>>>> 30ee10f (Keep a week of retries)"
   ],
   detail: [
-    "An empty side means a missing base: those lines never existed on `main`, so",
-    "nobody edited them there. During a rebase `ours` is the branch you are",
-    "replaying onto and `theirs` is your own commit (stage 07). The middle",
-    "section shows the lines the commit was written against and appears only with",
-    "`merge.conflictStyle` set to `diff3` or `zdiff3`. `git show main:<file>`",
-    "confirms `main` never had those lines. Resolving by hand would mean pasting",
-    "the base branch's work into your own commit, so someone else's change goes",
-    "in under your name. You have two clean options: run `--abort` and leave the",
-    "branch based where it belongs, or merge the base branch first and then run a",
-    "plain rebase, which drops the shared commit by itself."
+    "Git shows the middle part only if `merge.conflictStyle` is set to `diff3` or",
+    "`zdiff3`. To check that `main` does not have these lines, run `git show",
+    "main:<file>`. Do not resolve this conflict by hand, because you would copy",
+    "`refactor`'s work into your own commit. You have two better choices, and",
+    "both start with `git rebase --abort`. You can then leave `task-queue` on top",
+    "of `refactor`. Or you can merge `refactor` into `main`, and then rebase",
+    "`task-queue`. This time, `git rebase main` is enough, because `main` has",
+    "`refactor`'s commit."
   ],
   figure: [
     "$ git rebase --onto main refactor task-queue",
@@ -3730,20 +3773,21 @@ const CARDS = [
   stage:    "08 history edits",
   question: "Your rebase came out in a straight line and the merge commits are gone. Keep the shape?",
   answer: [
-    "A rebase replays *non-merge* commits one at a time, so a two-parent commit",
-    "has no place in the replay, and the branch comes out as a straight line.",
-    "$ git rebase --rebase-merges --onto <new-base> <old-base> main"
+    "A rebase replays your commits one after the other and leaves out the merge",
+    "commits, so the result is a straight line. With `--rebase-merges`, git makes",
+    "the merges again too:",
+    "$ git rebase --rebase-merges main"
   ],
   detail: [
-    "Usually only the shape is lost: the flattened history ends with the same",
-    "files, unless a merge commit held changes of its own. Seven commits with two",
-    "merges come out as five with none. `--rebase-merges` rebuilds the merges as",
-    "it goes, and `rebase.rebaseMerges = true` makes it the default. Rebuilding",
-    "means running each merge again: a merge you resolved by hand stops on the",
-    "same conflict, and `rerere` (stage 07) can replay your fix."
+    "Git does not copy a merge commit. It runs the merge again. So if you",
+    "resolved a conflict in that merge, the rebase stops at the same conflict. If",
+    "`rerere` (stage 07) was on when you resolved it, git can use your old",
+    "resolution. If you made other changes by hand in the merge commit, those",
+    "changes are lost, with `--rebase-merges` and without it. The setting",
+    "`rebase.rebaseMerges` turns `--rebase-merges` on for every rebase."
   ],
   figure: [
-    "plain rebase                --rebase-merges",
+    "git rebase                  git rebase --rebase-merges",
     "",
     "  * second work               *   Merge second",
     "  * feature work              |\\",
@@ -3751,10 +3795,17 @@ const CARDS = [
     "  * Second                    |/",
     "  * First commit              *   Merge feature",
     "                              |\\",
-    "  5 commits, 0 merges         7 commits, 2 merges"
+    "                              | * feature work",
+    "                              * | main moves",
+    "                              |/",
+    "                              * Second",
+    "                              * First commit",
+    "",
+    "  5 commits, no merge         7 commits, 2 of them merges"
   ],
   proGit:   "Git-Tools-Rewriting-History",
   bottomUp: "branching-and-the-power-of-rebase",
+  manual:   "git-rebase#Documentation/git-rebase.txt---rebase-mergesrebase-cousinsno-rebase-cousins",
   lab:      "Put a licence into the very first commit"
 },
 
@@ -3765,22 +3816,28 @@ const CARDS = [
     "$ ROOT=$(git rev-list --max-parents=0 HEAD)",
     "$ git checkout --detach $ROOT",
     "$ git add LICENSE && git commit --amend --no-edit",
-    "$ git rebase --rebase-merges --onto HEAD $ROOT main"
+    "$ git rebase --rebase-merges --onto HEAD $ROOT main",
+    "Write the file `LICENSE` first. The first line of the commands finds the",
+    "first commit. The next two lines move HEAD to that commit, and add the",
+    "licence to it. The last line replays all the other commits on top of the new",
+    "first commit."
   ],
   detail: [
-    "`--max-parents=0` picks the commit with no parent, the *root commit*, and",
-    "`--detach` puts HEAD directly on it. Amending builds a new commit, and since",
-    "a commit's hash depends on its parent's, everything after it is rebuilt too.",
-    "Expect every hash in the repository to change. If the branch is already",
-    "pushed, follow up with `git push --force-with-lease`. Anyone with a clone",
-    "then has to reset onto the new history, because a pull would join the old",
-    "history to the new one."
+    "`--max-parents=0` finds the commit that has no parent, the *root commit*.",
+    "`--detach` puts HEAD directly on it. The amend makes a new root commit, and",
+    "a commit's hash depends on its parent, so every commit on `main` gets a new",
+    "hash. If you have already pushed the branch, you need a force-push. Everyone",
+    "who has a clone then has to move their own `main` to the new history, for",
+    "example with `git fetch` and `git reset --hard origin/main`. That also",
+    "removes commits that they have not pushed, so they have to save those first.",
+    "A `git pull` that merges stops with `refusing to merge unrelated histories`,",
+    "because the two histories have no commit in common."
   ],
   figure: [
-    "before   7c1a4e0 ─ 2f9b83d ─ 4ad0c11     no licence in the root",
+    "before:  C1 ── C2 ── C3         no licence in C1",
     "",
-    "after    e5b62af ─ 9d3c740 ─ 0bf1e28     a licence from commit one",
-    "         └─ same changes, same messages, new hashes"
+    "after:   C1'── C2'── C3'        C1' has the licence, so C2'",
+    "                                and C3' have it too"
   ],
   proGit:   "Git-Tools-Rewriting-History",
   bottomUp: "a-commit-by-any-other-name",
