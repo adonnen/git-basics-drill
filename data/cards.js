@@ -111,18 +111,20 @@ const CARDS = [
 {
   stage:    "01 foundations",
   level:    "basics",
-  question: "Start a brand-new repository in the current folder, with the default branch named `main` from the start.",
+  question: "Create a repository in the current folder, and name its first branch `main`.",
   answer: [
-    "A *repository* is the store of a project's history, kept in a `.git/`",
-    "directory. `git init` creates one in the current folder. The files around it",
-    "are your *working tree*: the version you edit.",
+    "A *repository* holds the history of a project. Git keeps the repository in a",
+    "directory named `.git/`, and `git init` creates that directory in the",
+    "current folder. All the other files in the folder are your *working tree*:",
+    "the files you edit.",
     "$ git init -b main"
   ],
   detail: [
-    "`-b main` names the first *branch*. A branch is a named line of work, and",
-    "every repository starts with one. Delete `.git/` and your files stay, but",
-    "the history is gone. The `-b` flag arrived in git 2.28. On older versions,",
-    "run `git init` and then `git branch -m main`."
+    "`-b main` names the first *branch*. A branch is a named series of saved",
+    "versions, and every repository starts with one. If you delete `.git/`, your",
+    "files stay but the history is gone. `-b` is a *flag*, also called an option.",
+    "A flag changes what a command does. This flag needs git 2.28 or newer. On an",
+    "older version, run `git init` and then `git checkout -b main`."
   ],
   figure: [
     "taskrunner/",
@@ -130,7 +132,8 @@ const CARDS = [
     "└── src/     ← your files: the working tree"
   ],
   proGit:   "Git-Basics-Getting-a-Git-Repository",
-  bottomUp: "directory-content-tracking",
+  bottomUp: "introduction",
+  manual:   "git-init#Documentation/git-init.txt--bbranch-name",
   lab:      "Create the repository"
 },
 
@@ -139,26 +142,27 @@ const CARDS = [
   level:    "basics",
   question: "Which two identity settings must git know before your first commit?",
   answer: [
-    "Your name and email. A *commit* is a saved version of the project, and git",
-    "writes both into every commit you make. Add `--global` to set them for every",
-    "repository on this machine.",
+    "Your name and email. A *commit* is a saved version of the project. Git",
+    "writes your name and email into every commit you make. Add `--global` to set",
+    "them for all your repositories on this machine.",
     "$ git config user.name \"Your Name\"",
     "$ git config user.email \"you@example.com\""
   ],
   detail: [
-    "Changing them later does not change old commits, which keep the values they",
-    "were made with. Without `--global`, the settings go into `.git/config` and",
-    "apply to this repository only, so you can use a work address on work",
-    "projects and a personal one elsewhere."
+    "If you change your name or email later, old commits keep the old ones.",
+    "Without `--global`, the settings go into `.git/config` and apply to this",
+    "repository only. So you can use a work address in work projects and a",
+    "personal one in the others."
   ],
   figure: [
-    "scope     file                        precedence",
-    "──────────────────────────────────────────────",
-    "system    /etc/gitconfig                 lowest",
-    "global    ~/.gitconfig                      ↓",
-    "local     .git/config                    highest",
+    "scope     file              when two files set the same value",
+    "─────────────────────────────────────────────────────────────",
+    "system    /etc/gitconfig    used if no other file sets it",
+    "global    ~/.gitconfig      used instead of system",
+    "local     .git/config       used instead of both",
     "",
-    "git config --list --show-origin   ← who set what"
+    "git config --list --show-origin",
+    "     ← prints every setting and the file it comes from"
   ],
   proGit:   "Getting-Started-First-Time-Git-Setup",
   lab:      "Set an identity for this repository only"
@@ -169,17 +173,18 @@ const CARDS = [
   level:    "basics",
   question: "`git status` sorts your files into groups. What do the groups mean?",
   answer: [
-    "**Untracked**: git has never recorded this file. **Modified**: a recorded",
-    "(*tracked*) file has changed, and the change is only on disk. **Staged**:",
-    "the change is in the *index*, also called the staging area, which holds what",
-    "the next commit will contain. A file with no changes is not listed."
+    "**Untracked**: git does not keep a history of this file. **Modified**: git",
+    "keeps a history of the file (it is *tracked*), and you changed it in the",
+    "working tree only. **Staged**: the change is in the *index*, also called the",
+    "staging area, which holds what the next commit will contain. A file with no",
+    "changes is not listed."
   ],
   detail: [
-    "`git status -sb` prints the same information as one line per file, with the",
-    "branch on top. The first column shows what is staged and the second what is",
-    "modified but not staged, so `M ` and ` M` mean different things. `??` means",
-    "untracked. Once you commit, a staged change is part of the history and",
-    "leaves the list."
+    "`git status -sb` prints the same information with one line per file and the",
+    "branch on top. The first column shows what is staged. The second column",
+    "shows what is modified but not staged, so `M ` and ` M` mean different",
+    "things. `??` means untracked. After a commit, the staged change is part of",
+    "the history, and `git status` no longer lists it."
   ],
   figure: [
     "$ git status -sb",
@@ -198,19 +203,21 @@ const CARDS = [
   level:    "basics",
   question: "What is the staging area (the index) for?",
   answer: [
-    "It is a draft of your next commit. You choose what goes in, so one messy",
-    "working tree can become several small commits that each do one thing."
+    "It is a draft of your next commit. You choose which changes to put into it,",
+    "so you can turn many mixed changes into several small commits that each do",
+    "one thing."
   ],
   detail: [
-    "A commit that does one thing is easier to review and easier to undo. You can",
-    "even stage part of a file with `git add -p`, so one afternoon's edits to a",
-    "single file can become separate commits."
+    "A commit that does one thing is easier to review and easier to undo. The",
+    "next card shows `git add`, the command that puts changes into the index. It",
+    "can also take only a part of a file, so you can split one afternoon's edits",
+    "to a single file into separate commits."
   ],
   figure: [
-    "one edited file, two unrelated changes:",
+    "src/runner.py, edited in two places:",
     "",
-    "  src/runner.py ┬─ overflow fix   ──▶ add -p ──▶ commit \"Fix overflow\"",
-    "                └─ debug prints   ──▶ left unstaged, committed later"
+    "  overflow fix  ──▶ index ──▶ commit \"Fix overflow\"",
+    "  new log line  ──▶ stays in the file for a later commit"
   ],
   proGit:   "Git-Tools-Interactive-Staging",
   bottomUp: "meet-the-middle-man",
@@ -223,20 +230,21 @@ const CARDS = [
   question: "Put a file's current changes into the next commit, without committing yet?",
   answer: [
     "$ git add src/runner.py",
-    "$ git add .",
-    "This is called *staging*, and you can take it back: `git restore --staged",
-    "<file>` removes the file from the index and leaves your edits alone. The",
-    "deck's stage 10, *undo*, has more on that command."
+    "$ git add .          (every change in this directory and below)",
+    "Putting a change into the index is called *staging*. To take a change out of",
+    "the index again, use `git restore --staged <file>`: your edits stay in the",
+    "file. That is all you need to know about `restore` for now. The rest is in",
+    "stage 10."
   ],
   detail: [
-    "`git add` copies the file as it is at that moment. If you edit it again, you",
-    "have two versions: the staged one and the newer one on disk. `git status`",
-    "then lists the file in both columns."
+    "`git add` copies the file into the index as it is at that moment. If you",
+    "edit the file again, you have two versions: the staged one and the newer one",
+    "on disk. `git status` then shows the file as both staged and modified."
   ],
   figure: [
     "git add <file>     one file",
-    "git add <dir>/     that directory, everything under it",
-    "git add .          the directory you are in",
+    "git add <dir>/     that directory and everything below it",
+    "git add .          the directory you are in, and below",
     "git add -A         the whole repository, from any directory"
   ],
   proGit:   "Git-Basics-Recording-Changes-to-the-Repository",
@@ -250,29 +258,28 @@ const CARDS = [
   question: "Stage every change under `src/` and leave everything else alone?",
   answer: [
     "$ git add src/",
-    "A path can name a directory as well as a file. A directory means every file",
-    "beneath it, at any depth."
+    "You can name a directory as well as a file. Git then stages every change",
+    "below that directory, at any depth."
   ],
   detail: [
-    "`git add .` is the same rule applied to the directory you are in. Paths are",
-    "relative to that directory too, so `src/` means the `src/` below you. Naming",
-    "a directory keeps a commit to one area of the code. Adding a path stages new",
-    "files and deletions as well as edits, so the only difference with `-A` is",
-    "that `-A` covers the whole repository."
+    "`git add .` follows the same rule, because `.` means the directory you are",
+    "in. Any path you type starts from that directory too, so `src/` means the",
+    "`src/` inside it. If you stage only one directory, your commit changes only",
+    "that part of the code. With a path, `git add` stages new files and deletions",
+    "as well as edits. `git add -A` does the same for the whole repository."
   ],
   figure: [
     "$ git add src/api/",
     "",
     "  src/api/routes.py      staged   ← edited",
-    "  src/api/models/db.py   staged   ← nested deeper",
-    "  src/api/queue.py       staged   ← untracked until now",
-    "  src/api/legacy.py      staged   ← deleted, removal recorded",
+    "  src/api/models/db.py   staged   ← edited, one level deeper",
+    "  src/api/queue.py       staged   ← a new file",
+    "  src/api/legacy.py      staged   ← deleted",
     "",
-    "  src/cli.py             left alone: outside the path",
-    "  tests/test_api.py      left alone"
+    "  src/cli.py             not staged: outside src/api/",
+    "  tests/test_api.py      not staged: outside src/api/"
   ],
   proGit:   "Git-Basics-Recording-Changes-to-the-Repository",
-  bottomUp: "meet-the-middle-man",
   lab:      "Stage a directory, then take one file back out"
 },
 
@@ -281,23 +288,23 @@ const CARDS = [
   level:    "basics",
   question: "Keep build output out of the repository, for everyone who works on the project?",
   answer: [
-    "List it in a file called `.gitignore` at the top of the repository, and",
-    "commit that file. Its patterns apply to that directory and everything",
-    "beneath it. Git then leaves matching files out of `git status` and `git add",
-    ".`."
+    "Create a file called `.gitignore` in the top directory of the repository,",
+    "and commit it. Each line is a *pattern*, such as `*.log`, that matches names",
+    "of files or directories. Git then leaves every match out of `git status` and",
+    "`git add .`, in that directory and everywhere below it."
   ],
   detail: [
     "Because the file is committed, everyone on the project gets the same rules.",
-    "A leading slash ties a pattern to the top of the repository, and a leading",
-    "`!` brings back something an earlier line excluded. The rules affect only",
-    "untracked files."
+    "A pattern that starts with `/` matches only at the top of the repository. A",
+    "pattern that starts with `!` is an exception to an earlier line. The rules",
+    "work only on untracked files: a file git already tracks stays tracked."
   ],
   figure: [
-    "build/          any directory named build, at any depth",
-    "/build/         only the one at the top of the repository",
-    "*.o             by extension",
-    "!keep.o         bring one file back",
-    "doc/**/*.pdf    any PDF under doc/, at any depth"
+    "__pycache__/        every directory with this name, at any depth",
+    "/dist/              only the dist/ at the top of the repository",
+    "*.log               every file whose name ends in .log",
+    "!audit.log          ...but not audit.log",
+    "reports/**/*.csv    every CSV file below reports/, at any depth"
   ],
   proGit:   "Git-Basics-Recording-Changes-to-the-Repository",
   lab:      "Keep junk out of the repository"
@@ -306,26 +313,28 @@ const CARDS = [
 {
   stage:    "01 foundations",
   level:    "basics",
-  question: "You edited three tracked files and deleted a fourth, and there is scratch output lying about that you have not ignored yet. Stage the real work only?",
+  question: "You edited three tracked files and deleted a fourth. There is also a new temporary file that no ignore rule matches. Stage only the edits and the deletion?",
   answer: [
     "$ git add -u",
-    "`-u` means update: it stages edits and deletions in every tracked file and",
-    "leaves new files alone."
+    "`-u` stands for *update*. It stages the edits and the deletions in all",
+    "tracked files and skips new files."
   ],
   detail: [
-    "It skips new files, so it cannot stage a stray log or a credentials file you",
-    "forgot to ignore. With no path it covers the whole repository wherever you",
-    "run it, as `-A` does, while `.` means only the directory you are in. So `-A`",
-    "is `-u` plus untracked files, and adding a path narrows either one."
+    "Because `-u` skips new files, it cannot stage a log file or a password file",
+    "that you forgot to ignore. `-A` stages the same changes and the new files",
+    "too. Without a path, `git add -u` and `git add -A` work on the whole",
+    "repository, from any directory. `git add .` works only on the directory you",
+    "are in and everything below it. If you add a path after `-u` or `-A`, git",
+    "works only on that path."
   ],
   figure: [
-    "                edits   deletions   new files   from a subdirectory",
-    "git add -u        ✓         ✓           ·       still the whole repo",
-    "git add -A        ✓         ✓           ✓       still the whole repo",
-    "git add .         ✓         ✓           ✓       only below you"
+    "                edits   deletions   new files   run inside src/",
+    "git add -u        ✓         ✓           ·       whole repository",
+    "git add -A        ✓         ✓           ✓       whole repository",
+    "git add .         ✓         ✓           ✓       src/ only"
   ],
   proGit:   "Git-Basics-Recording-Changes-to-the-Repository",
-  bottomUp: "meet-the-middle-man",
+  manual:   "git-add#Documentation/git-add.txt---update",
   lab:      "Stage the tracked changes only"
 },
 
@@ -336,26 +345,28 @@ const CARDS = [
   answer: [
     "$ echo \".DS_Store\" >> ~/.gitignore_global",
     "$ git config --global core.excludesFile ~/.gitignore_global",
-    "One global rule, so no project needs its own entry."
+    "The first command writes the rule into a file. The second tells git to read",
+    "that file in every repository."
   ],
   detail: [
-    "A global ignore file suits what comes from your machine: OS metadata, editor",
-    "swap files and IDE directories. Project output such as `build/` belongs in",
-    "the project's own `.gitignore`, where everyone on the project gets it."
+    "Use this file for what your own machine creates: operating system files,",
+    "editor backup files and editor settings. Put files that the project creates,",
+    "such as `build/`, into the project's own `.gitignore`, so that everyone on",
+    "the project ignores them."
   ],
   figure: [
-    "~/.gitignore_global        your machine's noise",
+    "~/.gitignore_global        files your machine makes",
     "    .DS_Store              macOS",
     "    ._*                    macOS",
     "    Thumbs.db              Windows",
     "    desktop.ini            Windows",
-    "    *.swp                  editors",
+    "    .idea/                 an editor's settings",
     "",
-    "<repo>/.gitignore          the project's artifacts",
+    "<repo>/.gitignore          files the project makes",
     "    build/",
     "    *.o"
   ],
-  proGit:   "Git-Basics-Recording-Changes-to-the-Repository"
+  proGit:   "Customizing-Git-Git-Configuration"
 },
 
 {
@@ -364,26 +375,27 @@ const CARDS = [
   question: "Record whatever is staged as a permanent commit?",
   answer: [
     "$ git commit -m \"Add task state enum\"",
-    "Only staged content goes in. Edits you did not stage stay in your working",
-    "tree, still uncommitted."
+    "The commit contains only what you staged. Edits you did not stage stay in",
+    "your working tree, still uncommitted."
   ],
   detail: [
-    "Git prints a short *hash* for the new commit: a unique ID, 40 characters in",
-    "full, calculated from the commit's contents. You will also see it called a",
-    "*SHA*. Each commit also records the commit made before it, its *parent*, and",
-    "that chain of parents is the project's history. `-m` gives the commit its",
-    "*message*, a note saying what changed. Without `-m`, git opens your editor,",
-    "which suits a message that needs a body. `git commit -a` stages every",
-    "changed tracked file before committing. That is convenient, but you can no",
-    "longer choose what goes in."
+    "Git prints a short *hash* for the new commit. A hash is a unique ID,",
+    "calculated from the commit's contents. In most repositories the full hash",
+    "has 40 characters, and you will also see it called a *SHA*. Each commit also",
+    "records its *parent*, the commit you were on when you made it. These links",
+    "from commit to parent are the project's history. `-m` gives the commit its",
+    "*message*, a note that says what changed. Without `-m`, git opens your",
+    "editor, which is better for a longer message. `git commit -a` first stages",
+    "every changed tracked file. That is quick, but you no longer choose what",
+    "the commit contains."
   ],
   figure: [
     "$ git commit -m \"Add task state enum\"",
     "[main c7d8e9f] Add task state enum     ← c7d8e9f: the short hash",
     "",
-    "git commit -m \"subject\"     inline message",
-    "git commit                  editor: subject, blank line, body",
-    "git commit -a -m \"…\"        stage changed tracked files first"
+    "git commit -m \"Fix typo\"    a one-line message",
+    "git commit                  opens your editor for a longer one",
+    "git commit -a -m \"…\"        stages changed tracked files first"
   ],
   proGit:   "Git-Basics-Recording-Changes-to-the-Repository",
   lab:      "Your first commit"
@@ -400,13 +412,14 @@ const CARDS = [
   ],
   detail: [
     "`.git/HEAD` is a one-line file that names the current branch. When you",
-    "commit on `main`, the new commit gets `main`'s current commit as its parent",
-    "and `main` moves to it. HEAD moves too, because it follows `main`:",
+    "commit on `main`, the commit that `main` points at becomes the new commit's",
+    "parent. Then `main` moves to the new commit. HEAD moves too, because HEAD",
+    "names `main`:",
     "| before:  C1 ── C2          ← main (HEAD)",
     "| after:   C1 ── C2 ── C3    ← main (HEAD)",
     "In these drawings `C1` is a commit, `←` shows which commit a name points at,",
-    "and `(HEAD)` marks the branch you are on. HEAD can also point straight at a",
-    "commit, which stage 14 covers."
+    "and `(HEAD)` marks the branch you are on. HEAD can also point directly at a",
+    "commit. You do not need that yet. It comes in stage 14."
   ],
   figure: [
     "HEAD ──▶ main ──▶ c7d8e9f ──▶ b4e5f6a ──▶ a1b2c3d",
@@ -420,18 +433,18 @@ const CARDS = [
 {
   stage:    "01 foundations",
   level:    "basics",
-  question: "`git status` names the files. See the exact lines you changed, both outside the index and inside it?",
+  question: "`git status` only names the files. How do you see the exact lines you changed, first the unstaged ones and then the staged ones?",
   answer: [
     "$ git diff",
     "$ git diff --staged",
-    "A *diff* lists the lines that differ between two versions. Plain `git diff`",
-    "compares your working tree with the index. `--staged` compares the index",
-    "with HEAD, your last commit."
+    "A *diff* lists the lines that differ between two versions. Without a flag,",
+    "`git diff` compares your working tree with the index. With `--staged`, it",
+    "compares the index with HEAD, your last commit."
   ],
   detail: [
-    "Each change appears in only one of the two, so staging a file makes it",
-    "vanish from plain `git diff`. Reading `git diff --staged` before each commit",
-    "is a quick way to keep a commit to what you meant."
+    "After you stage a change, `git diff` no longer shows it, and `git diff",
+    "--staged` does. Read `git diff --staged` before each commit, to check that",
+    "the commit will contain only what you want."
   ],
   figure: [
     "working tree ──diff──▶ index ──diff --staged──▶ HEAD",
@@ -451,10 +464,11 @@ const CARDS = [
     "$ git log --oneline"
   ],
   detail: [
-    "Each line starts with the commit's short hash, newest first. `git log` takes",
-    "options that change what it shows: `-5` limits the count, `--stat` adds a",
-    "summary per file, `-p` shows each commit's diff, and `--graph` draws the",
-    "branches. You can combine them."
+    "Each line starts with a commit's short hash, and the newest commit comes",
+    "first. Other flags change what `git log` shows. `-5` shows only five",
+    "commits, and `--stat` adds the files that each commit changed. `-p` adds",
+    "each commit's diff, and `--graph` draws the history as a graph. You can",
+    "combine them."
   ],
   figure: [
     "$ git log --oneline",
@@ -473,21 +487,22 @@ const CARDS = [
   question: "Inspect one commit: its message, author and full diff?",
   answer: [
     "$ git show a1b2c3d",
-    "$ git show          (defaults to HEAD)"
+    "$ git show          (without a name: HEAD)"
   ],
   detail: [
-    "You can name commits in other ways too. `git show HEAD~2` is the commit two",
-    "back from HEAD; stage 04 explains the counting. `git show",
-    "main:src/runner.py` prints a file as another branch has it, without",
-    "switching to that branch."
+    "There are other ways to name a commit. `git show HEAD~2` shows the commit",
+    "two before HEAD. `~2` means: go to the parent, and then to that commit's",
+    "parent. `git show main:src/runner.py` prints a file as it is on the branch",
+    "`main`, and changes nothing on disk."
   ],
   figure: [
     "git show HEAD              the last commit, with its diff",
-    "git show HEAD~2            two commits back",
-    "git show main:src/runner.py  that file, as main has it",
+    "git show HEAD~2            the commit two before HEAD",
+    "git show main:src/runner.py  that file, as it is on main",
     "git log -p -3              the last three commits, with diffs"
   ],
   proGit:   "Git-Basics-Viewing-the-Commit-History",
+  bottomUp: "a-commit-by-any-other-name",
   lab:      "Read the history two ways"
 },
 
@@ -497,21 +512,21 @@ const CARDS = [
   question: "Remove a file from the project, deleting it from disk and staging the deletion, in one command?",
   answer: [
     "$ git rm src/legacy.py",
-    "The file goes, and the removal is staged. You still have to commit. Plain",
-    "`rm` plus `git add -u` does the same in two steps."
+    "You still have to commit. `rm src/legacy.py` and then `git add",
+    "src/legacy.py` do the same in two steps."
   ],
   detail: [
-    "`git rm` refuses while the file holds uncommitted changes, and `-f`",
-    "overrides that. `--cached` takes the file out of git's tracking and leaves",
-    "it on disk. A directory needs `-r`. Nothing is lost until you commit: `git",
-    "restore --staged --worktree <file>` brings back a staged deletion, content",
-    "included."
+    "If the file has uncommitted changes, `git rm` refuses to delete it. With",
+    "`-f`, git deletes it anyway, and you lose those changes. `--cached` stops",
+    "tracking the file but leaves it on disk. To remove a directory, add `-r`. To",
+    "undo a `git rm` before you commit, run `git restore --staged --worktree",
+    "<file>`, which puts the file back in the index and on disk."
   ],
   figure: [
-    "git rm src/legacy.py           remove, and stage the removal",
+    "git rm src/legacy.py           delete, and stage the deletion",
     "git rm -r src/experiments/     a whole directory",
-    "git rm -f src/legacy.py        override the refusal on uncommitted edits",
-    "git rm --cached secrets.env    untrack it, leave the file on disk",
+    "git rm -f src/legacy.py        even if it has uncommitted changes",
+    "git rm --cached secrets.env    stop tracking it, keep it on disk",
     "",
     "git restore --staged --worktree src/legacy.py   ← undo, before the commit"
   ],
@@ -523,21 +538,22 @@ const CARDS = [
   level:    "intermediate",
   question: "You added a file to `.gitignore` but git keeps tracking it. Why, and how do you fix it?",
   answer: [
-    "Ignore rules affect only untracked files, and this one was already",
-    "committed. Untrack it and keep it on disk:",
+    "Ignore rules work only on untracked files, and git already tracks this file.",
+    "Tell git to stop tracking the file but keep it on disk:",
     "$ git rm --cached .DS_Store",
-    "Then commit. The rule applies from there on."
+    "Git no longer tracks the file, so the ignore rule works now. Commit the",
+    "change."
   ],
   detail: [
-    "`--cached` is what keeps the file on disk; without it, `git rm` deletes the",
-    "file too. To check whether git tracks the file at all, run `git ls-files",
-    ".DS_Store`. No output means it is untracked and the ignore rule is already",
-    "working."
+    "`--cached` keeps the file on disk. Without it, `git rm` deletes the file",
+    "too. To see whether git tracks a file, run `git ls-files .DS_Store`. If the",
+    "command prints nothing, git does not track the file, and the ignore rule",
+    "already works."
   ],
   figure: [
-    "git ls-files .DS_Store          ← is it tracked?",
-    "git rm --cached .DS_Store       ← untrack, keep on disk",
-    "git rm .DS_Store                ← untrack AND delete"
+    "git ls-files .DS_Store          ← does git track it?",
+    "git rm --cached .DS_Store       ← stop tracking, keep on disk",
+    "git rm .DS_Store                ← stop tracking AND delete"
   ],
   proGit:   "Git-Basics-Recording-Changes-to-the-Repository",
   lab:      "Untrack a file without deleting it"
@@ -549,33 +565,30 @@ const CARDS = [
   question: "Rename a tracked file so that `git status` shows one rename?",
   answer: [
     "$ git mv src/util.py src/utils.py",
-    "The file moves, and both the deletion and the addition are staged. `git",
-    "status` reports one line, `renamed:`."
+    "Git renames the file on disk and stages the change. `git status` shows the",
+    "rename as one line that starts with `renamed:`."
   ],
   detail: [
-    "Git stores no record of a rename. `mv` followed by `git add -A` gives an",
-    "identical result, and the `R` you see is worked out when the diff is",
-    "displayed, by comparing file contents. So a rename with heavy edits shows up",
-    "as a delete plus an add. On a case-insensitive filesystem, the default on",
-    "macOS and Windows but not on Linux, `Readme.md` and `README.md` are one",
-    "name. A plain `mv` leaves git nothing to see, so `git mv` is the only way to",
-    "record a rename that changes only the case. On a case-sensitive filesystem a",
-    "plain `mv` shows up by itself. The figure's log command has two new parts:",
-    "`--` says everything after it is a path, because a branch and a file can",
-    "share a name, and `--follow` tracks the file's history through the rename by",
-    "the same content comparison. Stage 13 returns to both."
+    "Git keeps no record of a rename, so `mv` followed by `git add -A` gives the",
+    "same result. When git shows you a diff, it compares the deleted file with",
+    "the new one. If their contents are similar, git reports a rename. If you",
+    "also change most of the file, git shows a deletion and a new file instead.",
+    "On macOS and Windows, `Readme.md` and `README.md` usually count as the same",
+    "file name, so git does not notice when `mv` changes only the capitals. Use",
+    "`git mv` for that. In the figure, `--follow` makes `git log` show the",
+    "commits from before the rename too. `--` tells git that everything after it",
+    "is a path, because a branch and a file can have the same name."
   ],
   figure: [
     "$ git mv src/util.py src/utils.py",
     "$ git status -sb",
     "R  src/util.py -> src/utils.py",
     "",
-    "git log --follow -- src/utils.py    ← history across the rename",
-    "git mv Readme.md README.md          ← case-only rename; the one a",
-    "                                      case-insensitive filesystem hides"
+    "git log --follow -- src/utils.py   ← commits before the rename too",
+    "git mv Readme.md README.md         ← only the capitals change"
   ],
   proGit:   "Git-Basics-Recording-Changes-to-the-Repository",
-  lab:      "Rename a file in a way git records"
+  lab:      "Rename a file and stage the rename"
 },
 
 {
@@ -584,20 +597,21 @@ const CARDS = [
   question: "One file holds two unrelated changes. Stage only the first?",
   answer: [
     "$ git add -p src/runner.py",
-    "Git goes through the file one *hunk* at a time, where a hunk is a block of",
-    "changed lines, and asks whether to stage each one."
+    "Git shows you the changes one *hunk* at a time and asks whether to stage",
+    "each one. A hunk is a block of changed lines."
   ],
   detail: [
     "Answer `y` to stage a hunk, `n` to skip it, `s` to split one that is too",
-    "big, and `q` to stop. An afternoon of mixed edits can then become two or",
-    "three clean commits."
+    "big, and `q` to stop. This way, you can split an afternoon of mixed edits",
+    "into two or three commits that each do one thing."
   ],
   figure: [
-    "Stage this hunk [y,n,q,a,d,s,e,?]?",
+    "(1/2) Stage this hunk [y,n,q,a,d,s,e,…,?]?",
     "",
     "  y  stage it        n  skip it",
-    "  s  split further   q  quit",
-    "  e  edit the hunk by hand"
+    "  s  split it        q  quit",
+    "  e  edit the hunk by hand",
+    "  ?  explain every letter"
   ],
   proGit:   "Git-Tools-Interactive-Staging",
   bottomUp: "meet-the-middle-man",
@@ -609,21 +623,22 @@ const CARDS = [
   level:    "intermediate",
   question: "`git add -p` offers you five hunks in one file. What is a hunk?",
   answer: [
-    "A continuous run of changed lines *plus* the unchanged lines around it,",
-    "three on each side by default. One file can hold several."
+    "A group of changed lines, *plus* the unchanged lines around it: three before",
+    "and three after, by default. One file can have several hunks."
   ],
   detail: [
-    "Those unchanged lines, the *context*, decide where one hunk ends and the",
-    "next begins. Change line 10 and line 14 and their context overlaps, so git",
-    "prints one hunk. Change line 10 and line 40 and you get two. The header",
-    "gives the exact span on each side."
+    "The unchanged lines are called the *context*. When the context of two",
+    "changes overlaps or touches, git puts both changes in one hunk. If you",
+    "change lines 10 and 14, you get one hunk. If you change lines 10 and 40, you",
+    "get two. The first line of a hunk shows which lines of the file it contains,",
+    "before and after the change."
   ],
   figure: [
     "@@ -18,7 +18,9 @@ class TaskQueue:",
     "     old file: from line 18, 7 lines",
     "     new file: from line 18, 9 lines",
     "",
-    " context line      unchanged, shown for orientation",
+    " context line      unchanged, shown so you can find the place",
     "-removed line",
     "+added line"
   ],
@@ -635,26 +650,26 @@ const CARDS = [
 {
   stage:    "01 foundations",
   level:    "intermediate",
-  question: "One hunk bundles two changes you want staged separately. Two ways to cut it finer?",
+  question: "One hunk holds two changes, and you want to stage only one of them. What are the two ways to split it?",
   answer: [
-    "`s` splits it, but only at an unchanged line inside the hunk. When two",
-    "changed lines sit next to each other there is nowhere to split, and `e`",
-    "opens the hunk as a *patch*, a text description of the change, for you to",
-    "edit line by line."
+    "Press `s`, and git splits the hunk wherever there is an unchanged line",
+    "between two changes. If there is no such line, press `e`. Git then opens the",
+    "hunk in your editor as a *patch*, a text that describes the change, and you",
+    "edit that text line by line."
   ],
   detail: [
-    "In the editor, delete a `+` line to leave that addition unstaged. Turn a `-`",
-    "into a space to keep that line and leave its removal unstaged. Never delete",
-    "a `-` line or a context line: the patch then no longer matches the file, and",
-    "git rejects it."
+    "In the editor, delete a `+` line if you do not want to stage that new line.",
+    "If the next commit should keep a line that you removed, change its `-` into",
+    "a space. Never delete a `-` line or a context line: the patch would no",
+    "longer match the file, and git would reject it."
   ],
   figure: [
     "s  split at an unchanged line; fails if there is none",
     "e  edit the patch by hand, line by line",
     "",
-    "     self.depth = depth          ← context: leave alone",
-    "+    self.overflow = 0           ← delete to skip staging it",
-    "-    self.legacy_mode = False    ← '-' to ' ' keeps the line"
+    "     self.depth = depth          ← context: do not touch",
+    "+    self.overflow = 0           ← delete: it is not staged",
+    "-    self.legacy_mode = False    ← '-' to ' ': it is not removed"
   ],
   proGit:   "Git-Tools-Interactive-Staging",
   bottomUp: "meet-the-middle-man"
@@ -662,30 +677,26 @@ const CARDS = [
 
 {
   stage:    "01 foundations",
-  question: "`s` will not split a hunk. Which setting makes git produce finer hunks in the first place?",
+  question: "`s` will not split a hunk. Which setting makes git offer smaller hunks?",
   answer: [
-    "Shrink the context. With fewer surrounding lines, fewer changes join into",
-    "one hunk.",
+    "`diff.context`, the number of unchanged lines around each change. With fewer",
+    "unchanged lines, git joins fewer changes into one hunk.",
     "$ git -c diff.context=1 add -p src/runner.py"
   ],
   detail: [
-    "`-c key=value` sets a config value for that one command and saves nothing.",
-    "Here it narrows the context git uses to build hunks. Try this before the",
-    "editor, since it often turns one block into two you can accept and reject",
-    "separately. `-p` also works on the other commands in the figure, which later",
-    "stages cover."
+    "`-c key=value` changes a setting for this one command and saves nothing. The",
+    "default is three lines of context, and the command above uses one. Try this",
+    "before you press `e`: it often turns one hunk into two, and you can answer",
+    "each of them separately."
   ],
   figure: [
-    "git add -p          stage selected hunks",
-    "git restore -p      discard selected hunks",
-    "git stash push -p   stash only part of your work",
-    "git checkout -p     take selected hunks from another commit",
-    "git reset -p        unstage selected hunks",
+    "you changed lines 10 and 14",
     "",
-    "(stash, restore and reset come in later stages)"
+    "context 3   lines 7-13 and 11-17 overlap   → one hunk",
+    "context 1   lines 9-11 and 13-15 do not    → two hunks"
   ],
   proGit:   "Git-Tools-Interactive-Staging",
-  bottomUp: "meet-the-middle-man"
+  manual:   "git-config#Documentation/git-config.txt-diffcontext"
 },
 
 {
@@ -693,16 +704,14 @@ const CARDS = [
   question: "Eight files changed and five belong in this commit. Pick them from a numbered list instead of typing paths?",
   answer: [
     "$ git add -i",
-    "`u` for update, then the numbers: `1-3` for a range, `1,4` for a selection,",
-    "and a blank line to finish."
+    "Type `u` (update), and then the numbers of the files: `1-3` for a range,",
+    "`1,4` for two of them. An empty line ends the list."
   ],
   detail: [
-    "`-p` is item 5 of this menu. The list is faster when you choose whole files:",
-    "`r` unstages the same way, `d` shows the diff of what you have picked so",
-    "far, and `a` is the only item that offers untracked files, since `u` lists",
-    "only what git already tracks. All of this can be done with paths on the",
-    "command line; the menu saves typing, and you do not have to remember file",
-    "names."
+    "In the same menu, `r` unstages files, `d` shows the diff of what you have",
+    "staged, and `p` is `git add -p`. Only `a` offers untracked files, because",
+    "`u` lists only files that git already tracks. You can do all of this with",
+    "paths on the command line too. The menu saves you typing them."
   ],
   figure: [
     "           staged     unstaged path",
@@ -716,37 +725,35 @@ const CARDS = [
     "Update>> 1-2       ← then a blank line: “updated 2 paths”"
   ],
   proGit:   "Git-Tools-Interactive-Staging",
-  bottomUp: "meet-the-middle-man",
   lab:      "Stage whole files from a menu"
 },
 
 {
   stage:    "01 foundations",
   level:    "intermediate",
-  question: "Define a shortcut that draws a graph of all branches. Where does it live, and what does it expand to?",
+  question: "Define a shortcut that draws a graph of all branches. In which file do you put it, and which command does git run for it?",
   answer: [
-    "An *alias* in your gitconfig turns the four flags into two characters:",
+    "An *alias* gives a long command a short name. Put it into `~/.gitconfig`,",
+    "your personal settings file:",
     "| [alias]",
     "|     lg = log --all --oneline --graph --decorate",
-    "Now `git lg` draws the history as a graph."
+    "Now `git lg` runs `git log` with those four flags."
   ],
   detail: [
-    "Aliases live under `[alias]` in your gitconfig. Each one expands to what",
-    "follows it, so any flag you would type works there too, and flags you add",
-    "when you run it go on the end. An alias that starts with `!` runs a shell",
-    "command, which is how `git nuke`, an alias in this project's example config",
-    "that discards all uncommitted work, gets its confirmation prompt.",
-    "`--decorate` writes branch names beside their commits. `--all` starts from",
-    "every branch and every tag (a fixed name on a commit, in stage 15), and also",
-    "from names other programs keep in the repository, so their commits appear",
-    "too. Stage 14 shows how to leave them out."
+    "Git replaces `lg` with the text after the `=`, and puts any flags you add at",
+    "the end. `--decorate` writes branch names beside their commits. `--all`",
+    "shows every branch. Without it, `git log` shows only the branch you are on.",
+    "`--all` can also show commits that are on no branch. You do not need those",
+    "yet. They come in stage 14. An alias that starts with `!` runs a shell",
+    "command. This project's example config uses `!` for `git nuke`, which asks",
+    "you before it deletes all uncommitted work."
   ],
   figure: [
     "[alias]",
     "    lg = log --all --oneline --graph --decorate",
     "    s  = status -sb",
     "",
-    "$ git lg --author=you     ← extra flags append to the expansion"
+    "$ git lg --author=you     ← git adds your flags at the end"
   ],
   proGit:   "Git-Basics-Git-Aliases"
 },
@@ -758,28 +765,28 @@ const CARDS = [
   answer: [
     "$ git log -h        the one-screen summary",
     "$ git help log      the full manual page",
-    "The short form leaves things out on purpose: it lists the options `log`",
-    "defines and omits the ones it shares with other commands."
+    "The summary leaves options out on purpose. It lists only the flags that",
+    "belong to `log` itself, without the flags that `log` shares with other",
+    "commands."
   ],
   detail: [
-    "`git log -h` never mentions `--stat`, because `--stat` is a diff option that",
-    "`log`, `show` (which prints one commit) and `diff` all share; `git help log`",
-    "documents it. So use `-h` to recall a spelling you already know, and `help`",
-    "to find one you do not. `git help -g` lists guides on concepts, such as the",
-    "glossary. The guide that defines all the ways of naming a commit, such as",
-    "`HEAD~2` for two commits before HEAD, is `git help revisions`, and it is on a",
-    "second list, `git help --user-interfaces`."
+    "For example, `git log -h` never mentions `--stat`, because `log` and `diff`",
+    "share that flag. `git help log` explains it. So use `-h` to check the",
+    "spelling of a flag you know, and `help` to find one you do not know. Git",
+    "also has guides about ideas, such as the glossary, and `git help -g` lists",
+    "them. The guide on how to name commits, `git help revisions`, is in a second",
+    "list: `git help --user-interfaces`."
   ],
   figure: [
-    "git log -h         options log defines",
-    "git help log       those, plus every shared diff option",
+    "git log -h         the flags that belong to log",
+    "git help log       those, plus the ones log shares with diff",
     "",
     "git help -a        every command there is",
-    "git help -g        the concept guides",
-    "git help glossary  the vocabulary",
+    "git help -g        guides about ideas",
+    "git help glossary  what git's words mean",
     "",
-    "git help --user-interfaces   guides on how you talk to git",
-    "git help revisions           how commits are named"
+    "git help --user-interfaces   guides about using git",
+    "git help revisions           how to name a commit"
   ],
   proGit:   "Getting-Started-Getting-Help"
 },

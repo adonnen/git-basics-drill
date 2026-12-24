@@ -80,6 +80,9 @@ const REFERENCES = {
   manual: {
     base: "https://git-scm.com/docs/",
     sections: {
+      "git-add#Documentation/git-add.txt---update": "git add -u",
+      "git-config#Documentation/git-config.txt-diffcontext": "git config diff.context",
+      "git-init#Documentation/git-init.txt--bbranch-name": "git init -b",
       "git-pull#Documentation/git-pull.txt---rebasetruemergesfalseinteractive": "git pull --rebase=merges",
       "git-push#Documentation/git-push.txt---force-if-includes": "git push --force-if-includes",
       "git-push#Documentation/git-push.txt---force-with-lease": "git push --force-with-lease",

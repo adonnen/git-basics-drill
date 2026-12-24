@@ -80,9 +80,10 @@ const LAB = [
   title: "Create the repository",
   level: "basics",
   task: [
-    "Make a directory called `taskrunner`, move into it, and initialise a",
-    "*repository* (the store of a project's history) whose first *branch* (a",
-    "named line of work) is named `main`. Then confirm the repository exists."
+    "Make a directory called `taskrunner` and move into it. Create a *repository*",
+    "there (the place where git keeps a project's history), and name its first",
+    "*branch* (a named series of saved versions) `main`. Then check that the",
+    "repository exists."
   ],
   solution: [
     "mkdir taskrunner && cd taskrunner",
@@ -91,7 +92,8 @@ const LAB = [
     "ls -a          # -a shows hidden files too: a .git directory should now be there",
     "git status     # \"On branch main / No commits yet\". A commit is a saved version",
     "",
-    "# .git holds the repository. The files you edit around it are the working tree"
+    "# .git holds the repository. All the other files in taskrunner, the ones you",
+    "# edit, are the working tree"
   ]
 },
 
@@ -100,9 +102,9 @@ const LAB = [
   level: "basics",
   task: [
     "A *commit* is a saved version of your project, and every commit records a",
-    "name and an email. Set both for this repository only, leaving your",
-    "machine-wide settings alone. Then prove the setting went into this",
-    "repository's own config."
+    "name and an email. Set both for this repository only, and do not change the",
+    "settings for the rest of your machine. Then prove that both are in this",
+    "repository's own config file, where git keeps its settings."
   ],
   solution: [
     "git config user.name \"Your Name\"",
@@ -110,9 +112,10 @@ const LAB = [
     "",
     "git config --list --show-origin | grep user.",
     "# --list prints your settings and --show-origin says which file each came from.",
-    "# | passes that to grep, which keeps only the lines containing \"user.\"",
-    "# The last pair reads file:.git/config, this repository's own file. A",
-    "# machine-wide pair above it would name .gitconfig in your home"
+    "# | passes the output to grep, which keeps only the lines containing \"user.\"",
+    "# The last two lines come from file:.git/config, this repository's own file. If",
+    "# two lines above them come from .gitconfig in your home directory, those are the",
+    "# settings for all your repositories"
   ]
 },
 
@@ -120,9 +123,10 @@ const LAB = [
   title: "Your first commit",
   level: "basics",
   task: [
-    "Create a `README.md` containing the single line `# taskrunner`. Look at the",
-    "status before you *stage* the file (mark it for the next commit) and again",
-    "after, so you see it change state. Then commit it."
+    "Create a `README.md` that contains the single line `# taskrunner`. Look at",
+    "the status, *stage* the file (put it into the *index*, which holds what the",
+    "next commit will contain), and look at the status again to see what changed.",
+    "Then commit the file."
   ],
   solution: [
     "echo \"# taskrunner\" > README.md    # > writes the text into the file",
@@ -143,10 +147,11 @@ const LAB = [
   title: "Add the first real source file",
   level: "basics",
   task: [
-    "Create `src/runner.py` with the content below, then stage it and commit it.",
-    "Keep this file, because most later steps edit it. A file of your own works",
-    "too, if it has the two things those steps rely on: a constant near the top,",
-    "and an error raised a good way further down.",
+    "Create `src/runner.py` with the content below, stage it and commit it. Keep",
+    "this file, because most later steps edit it. You can use a file of your own",
+    "instead, if it has a constant near the top, and a line that raises an error",
+    "at least ten lines below the constant. The later steps name lines of this",
+    "file, so you will then have to pick matching lines in yours.",
     "| QUEUE_DEPTH = 8",
     "|",
     "|",
@@ -196,9 +201,9 @@ const LAB = [
     "git add src/runner.py",
     "git commit -m \"Add TaskRunner skeleton\"",
     "",
-    "# cat with <<'EOF' writes every line up to EOF into the file, which saves you",
-    "# opening an editor. Later steps change QUEUE_DEPTH and the \"queue full\" error,",
-    "# and they rely on the distance between those two lines"
+    "# cat with <<'EOF' writes every line up to EOF into the file, so you do not need",
+    "# an editor. Later steps change QUEUE_DEPTH and the \"queue full\" error, and they",
+    "# need those two lines to be far apart"
   ]
 },
 
@@ -206,10 +211,10 @@ const LAB = [
   title: "Keep junk out of the repository",
   level: "basics",
   task: [
-    "Create a `build/` directory and a `__pycache__/` directory, each with a",
-    "throwaway file inside. Now make git ignore both with an ignore file",
-    "(`.gitignore`, at the top of the repository), so that `git status` reports",
-    "nothing but that file. Commit it."
+    "Create two directories, `build/` and `__pycache__/`, each with any file",
+    "inside. Then make git ignore both, with an ignore file (`.gitignore`, at the",
+    "top of the repository). After that, `git status` should list only the ignore",
+    "file. Commit it."
   ],
   solution: [
     "mkdir build __pycache__",
@@ -230,8 +235,8 @@ const LAB = [
   level: "basics",
   task: [
     "Print the history as one line per commit. Then print everything about the",
-    "most recent commit: its message, author and full diff, meaning the lines it",
-    "changed."
+    "newest commit: its message, its author and its diff, which is the list of",
+    "lines it changed."
   ],
   solution: [
     "git log --oneline",
@@ -239,8 +244,8 @@ const LAB = [
     "# each line starts with the commit's short hash, its ID",
     "",
     "git show HEAD",
-    "# or: git show          (the default. HEAD names the branch you are on, and",
-    "#                       through it that branch's newest commit)"
+    "# or: git show          (without a name, git shows HEAD. HEAD names the branch",
+    "#                       you are on, so it also means that branch's newest commit)"
   ]
 },
 
@@ -248,31 +253,31 @@ const LAB = [
   title: "Ask git about a flag you do not know",
   level: "intermediate",
   task: [
-    "You want that same history, but with a count of how many lines each commit",
-    "changed, and you do not know the flag (a setting you add to a command, such",
-    "as `--oneline`). Ask git for the *short* option list first, with `git log -h`,",
-    "and look for it. It will not be there. Then ask for the full manual page with",
-    "`git help log`, find it, and run the log again with it. That page opens in a",
-    "terminal pager (a scrolling viewer) on macOS and Linux, where `/` searches",
-    "and `q` quits, and in your browser on Windows.",
-    "Then find where the syntax for naming commits is written down, such as",
-    "`HEAD~2` for two commits back. It is in one of git's guides, and `git help -h`",
-    "shows the ways to list the guides. Finding the right list takes two tries."
+    "Print the same history again, this time with the number of lines each commit",
+    "changed. There is a *flag* for that, and your task is to find it. (A flag is",
+    "a word you add to a command to change what it does, such as `--oneline`.)",
+    "First ask git for the short list of flags, with `git log -h`. The flag you",
+    "need is not in that list. Then open the full manual page with `git help",
+    "log`, find the flag, and run the log again with it. On macOS and Linux the",
+    "page opens in the terminal, where `/` searches and `q` quits. On Windows it",
+    "opens in your browser. Then find the page that explains the ways to name a",
+    "commit, such as `HEAD~2` for the commit two before the newest one. That page",
+    "is one of git's guides, and `git help -h` shows the ways to list the guides.",
+    "It is not in the list you will probably try first."
   ],
   solution: [
     "git log -h",
-    "# the one-screen summary. No --stat anywhere in it: -h lists the options",
-    "# log defines, and leaves out the diff options it shares with show and diff",
+    "# a short summary without --stat. -h lists only the flags that belong to log",
+    "# itself, and leaves out the ones log shares with git diff",
     "",
-    "git help log            # the full page: a pager, or a browser on Windows",
-    "# --stat is documented here",
+    "git help log            # the full page. --stat is explained here",
     "",
     "git log --stat",
     "# the same three commits, each with its files and a +/- count",
     "",
-    "git help -h             # the ways to list things: -a, -g, --user-interfaces",
-    "git help -g             # the concept guides, and this one is not among them",
-    "git help --user-interfaces   # the guides on how you talk to git: revisions",
+    "git help -h             # the ways to list pages: -a, -g, --user-interfaces",
+    "git help -g             # guides about ideas. The page you need is not here",
+    "git help --user-interfaces   # guides about using git: revisions is here",
     "git help revisions      # where HEAD~2 and the other forms are defined"
   ]
 },
@@ -283,14 +288,14 @@ const LAB = [
   title: "Two edits, one file",
   level: "intermediate",
   task: [
-    "Open `src/runner.py` and make two *unrelated* changes: add a line",
-    "`self.retries = 3` just below `self.pending = []`, and append this method at",
+    "Open `src/runner.py` and make two *unrelated* changes. Add a line",
+    "`self.retries = 3` just below `self.pending = []`, and add this method at",
     "the end of the class, exactly as written:",
     "|     def stop(self):",
     "|         self.pending.clear",
-    "In any file, keep at least a handful of unchanged lines between the",
-    "two edits. Do not stage anything yet. Just confirm git sees one modified",
-    "file."
+    "If you use a file of your own, keep at least seven unchanged lines between",
+    "the two edits. Do not stage anything yet. Just check that `git status` shows",
+    "one modified file."
   ],
   solution: [
     "# edit src/runner.py so that __init__ ends with:",
@@ -304,11 +309,12 @@ const LAB = [
     "",
     "git status -sb          # \" M src/runner.py\": one file, two changes",
     "",
-    "# keep them apart: a hunk is a block of changed lines plus three lines of",
-    "# context on each side, and two edits whose context overlaps become one",
-    "# hunk. The next step needs git to offer them separately. Staging copies a",
-    "# change into the index (the staging area), which is what the next commit",
-    "# will contain"
+    "# git shows a change as a hunk: a block of changed lines with three unchanged",
+    "# lines (the context) on each side. When two edits are too close together, they",
+    "# become one hunk, and the next step needs two.",
+    "#",
+    "# The next step also stages a change: it copies the change into the index (the",
+    "# staging area), which holds what the next commit will contain"
   ]
 },
 
@@ -316,19 +322,20 @@ const LAB = [
   title: "Stage only the first change",
   level: "intermediate",
   task: [
-    "Stage the `retries` line and leave the `stop()` method unstaged, without",
-    "editing the file or using a second file. Git should offer you the two",
-    "changes separately."
+    "Stage the `retries` line and leave the `stop()` method unstaged. Do not edit",
+    "the file and do not use a second file: git can offer you the two changes",
+    "separately."
   ],
   solution: [
     "git add -p src/runner.py",
     "",
-    "# -p (for patch) offers each change in turn and asks whether to stage it.",
+    "# -p (for patch, the text form of a change) shows you the changes one at a time",
+    "# and asks whether to stage each one.",
     "# git shows the retries hunk first  → answer  y",
     "# then the stop() hunk             → answer  n",
     "#",
-    "# if the two arrive as ONE hunk, press s to split,",
-    "# or re-run with tighter context:",
+    "# if git shows both changes as ONE hunk, press s to split it,",
+    "# or press q and start again with less context:",
     "#   git -c diff.context=1 add -p src/runner.py"
   ]
 },
@@ -337,8 +344,9 @@ const LAB = [
   title: "Prove the two diffs are different",
   level: "intermediate",
   task: [
-    "Show what you are about to commit, then show what would still be left",
-    "behind. They should contain different changes. Commit only the staged one."
+    "Show what the next commit will contain. Then show the change that the next",
+    "commit will not contain. The two outputs should show different changes.",
+    "Commit only the staged change."
   ],
   solution: [
     "git diff --staged      # the retries line",
@@ -353,19 +361,19 @@ const LAB = [
   level: "intermediate",
   task: [
     "Stage and commit the `stop()` method with any message you like. Then change",
-    "that message to `Add stop() method`, without creating a second commit. Note",
-    "the commit hash before and after."
+    "that message to `Add stop() method`, without making a second commit. Write",
+    "down the commit hash before and after."
   ],
   solution: [
     "git add src/runner.py",
     "git commit -m \"add stop\"",
     "",
-    "git log --oneline -1        # -1: the newest commit only. Note the hash",
+    "git log --oneline -1        # -1: the newest commit only. Write down the hash",
     "",
     "git commit --amend -m \"Add stop() method\"",
     "",
     "git log --oneline -1        # the corrected message, and a DIFFERENT hash",
-    "# amend makes a new commit and drops the old one from the branch"
+    "# amend makes a new commit, which replaces the old one on the branch"
   ]
 },
 
@@ -374,42 +382,44 @@ const LAB = [
   level: "intermediate",
   task: [
     "Look again at the `stop()` you committed: `self.pending.clear` has no",
-    "parentheses, so Python looks the method up and throws the result away. The",
-    "flaw was planted back in *Two edits, one file*. If you caught it while",
-    "typing, break the committed line again now, because this step needs a flawed",
-    "last commit. Fix the line in your editor, and while you are in the file add",
-    "an unrelated method below `submit()`:",
+    "parentheses, so Python never calls `clear`. That mistake was there on",
+    "purpose, in the step *Two edits, one file*. If you corrected it while",
+    "typing, take the parentheses out again and amend the last commit, because",
+    "this step needs that commit to contain the mistake. Now correct the line in",
+    "your editor, and in the same file add an unrelated method below `submit()`:",
     "|     def start(self):",
     "|         self.started = True",
-    "Now repair the last commit so the broken line is gone from the history,",
-    "keeping its message, without committing `start()` and without losing it.",
-    "Then give `start()` its own commit, and prove both ended up where they",
-    "belong."
+    "Put the correction into the last commit and keep that commit's message, so",
+    "that the mistake is gone from the history. Do not put `start()` into the",
+    "same commit, and do not lose it. Then commit `start()` separately, and prove",
+    "that each change is in the right commit."
   ],
   solution: [
     "# edit src/runner.py: parentheses onto self.pending.clear(), and the",
     "# start() method inserted below submit()",
     "",
     "git add -p src/runner.py",
-    "# the start() hunk comes first in file order  → answer n",
-    "# the parenthesis fix comes second            → answer y",
+    "# the start() hunk is higher in the file, so it comes first  → answer n",
+    "# the parenthesis fix comes second                           → answer y",
     "",
     "git commit --amend --no-edit",
-    "# amend builds the new commit from the last commit's parent (the commit",
-    "# before it) plus the index, so only what you staged goes in. Unstaged edits",
-    "# do not block an amend",
+    "# amend makes the last commit again, with your staged changes added. Unstaged",
+    "# edits stay out of it, and they do not stop an amend",
     "",
     "git show HEAD | grep clear      # shows: +        self.pending.clear()",
-    "git status -sb                  #  M src/runner.py: start() survived",
+    "git status -sb                  #  M src/runner.py: start() is still there, unstaged",
     "",
     "git add src/runner.py",
     "git commit -m \"Add start() method\"",
     "git show --stat HEAD            # start(), as its own commit",
     "",
-    "# if the fix and the new work had shared a hunk, s splits it. When no unchanged",
-    "# line separates them, e opens the hunk in your editor to cut by hand. The broken",
-    "# line leaves history only because no other copy of this repository exists yet.",
-    "# Act X covers what changes once one does"
+    "# If git shows both changes as one hunk, press s to split it. If there is no",
+    "# unchanged line between them, press e: git opens the hunk in your editor, and",
+    "# you can edit it by hand.",
+    "#",
+    "# You can amend without risk here, because nobody else has a copy of this",
+    "# repository. When somebody has one, there is more to check. You do not need",
+    "# that yet. It comes in act X"
   ]
 },
 
@@ -417,11 +427,13 @@ const LAB = [
   title: "Stage a directory, then take one file back out",
   level: "basics",
   task: [
-    "Write a second file, `src/timer.py`, with the content below, and append a",
-    "`MAX_WAIT = 60` line to `src/runner.py`. Stage both with a single command",
-    "that names neither file. Then change your mind about the runner edit and",
-    "take it back out of the index (the staging area) without losing it, so that",
-    "the commit you make contains the new file alone.",
+    "Write a second file, `src/timer.py`, with the content below, and add the",
+    "line `MAX_WAIT = 60` at the end of `src/runner.py`. Stage both with one",
+    "command that names neither file. Then you decide that the change to",
+    "`src/runner.py` should wait for a later commit. Take it out of the index",
+    "again (the staging area, which holds what the next commit will contain),",
+    "without losing the edit. Commit, so that the commit contains only the new",
+    "file.",
     "| class Timer:",
     "|     \"\"\"Wall-clock timing for one run of the queue.\"\"\"",
     "|",
@@ -458,13 +470,12 @@ const LAB = [
   title: "Stage the tracked changes only",
   level: "basics",
   task: [
-    "Timing turns out to belong in the runner, so delete `src/timer.py` from your",
-    "files. Then create an untracked `src/scratch.py`, meaning a file git has not",
-    "recorded yet, standing in for the temporary files you collect during real",
-    "work. With the `MAX_WAIT` edit still unstaged you now have three kinds of",
-    "change at once. Stage the edit and the deletion with one command that",
-    "cannot touch the scratch file, commit, and clear the scratch file away",
-    "yourself."
+    "You decide that the project does not need the timer, so delete",
+    "`src/timer.py`. Then create `src/scratch.py`, a temporary file. It is",
+    "*untracked*: git keeps no history of it. The `MAX_WAIT` edit is still",
+    "unstaged, so you now have three kinds of change at once: an edit, a deletion",
+    "and a new file. Stage the edit and the deletion with one command that cannot",
+    "stage the new file, and commit. Then delete the temporary file yourself."
   ],
   solution: [
     "rm src/timer.py",
@@ -478,26 +489,27 @@ const LAB = [
     "git add -u              # tracked files only: the edit and the deletion",
     "git status -sb",
     "# M  src/runner.py",
-    "# D  src/timer.py      ← the removal is staged as well as done on disk",
-    "# ?? src/scratch.py    ← untracked, so -u leaves it out",
+    "# D  src/timer.py      ← the deletion is staged too",
+    "# ?? src/scratch.py    ← untracked, so -u skips it",
     "",
     "git commit -m \"Add MAX_WAIT and drop the Timer skeleton\"",
     "",
     "rm src/scratch.py",
-    "# rm + git add -u is what git rm does in one step",
-    "# git add -A would have staged the scratch file too, and so would git add .",
-    "# from this directory, since it covers the current directory and below"
+    "# For a tracked file such as src/timer.py, git rm deletes the file and stages the",
+    "# deletion in one step.",
+    "# git add -A would have staged the scratch file too. Here git add . would do the",
+    "# same, because it stages everything in this directory and below it"
   ]
 },
 
 {
-  title: "Rename a file in a way git records",
+  title: "Rename a file and stage the rename",
   level: "intermediate",
   task: [
-    "Add `src/util.py` with the helper below and commit it. Then decide the name",
-    "should have been plural: rename the file with the command that stages the",
-    "rename, and commit that. Confirm afterwards that the file's history reaches",
-    "back past the rename.",
+    "Add `src/util.py` with the function below and commit it. Then you decide",
+    "that the name should be `src/utils.py`. Rename the file with the git command",
+    "that also stages the rename, and commit. Then show that the file's history",
+    "still includes the commit from before the rename.",
     "| def clamp(value, lowest, highest):",
     "|     return max(lowest, min(value, highest))"
   ],
@@ -510,15 +522,16 @@ const LAB = [
     "",
     "git mv src/util.py src/utils.py",
     "git status -sb",
-    "# R  src/util.py -> src/utils.py     ← one line, both halves staged",
+    "# R  src/util.py -> src/utils.py     ← one line, already staged",
     "",
     "git commit -m \"Rename util to utils\"",
     "",
-    "git log --follow --oneline -- src/utils.py      # -- says what follows is a path",
-    "# both commits: --follow tracks a file's history across a rename",
+    "git log --follow --oneline -- src/utils.py      # -- means: a path comes next",
+    "# both commits: --follow also shows the commits from before a rename",
     "#",
-    "# mv src/util.py src/utils.py && git add -A does exactly the same thing:",
-    "# git stores no rename, it infers one when the diff is displayed"
+    "# mv src/util.py src/utils.py && git add -A does exactly the same thing.",
+    "# Git keeps no record of a rename. It finds one by comparing the files when it",
+    "# shows a diff"
   ]
 },
 
@@ -526,23 +539,24 @@ const LAB = [
   title: "Untrack a file without deleting it",
   level: "intermediate",
   task: [
-    "Create a `debug.log` and commit it by mistake. Now stop git tracking it",
-    "while leaving it on disk, add a rule so that nothing like it comes back, and",
-    "commit that. Note which of the two `git rm` forms leaves the file alone."
+    "Create a file `debug.log` and commit it. Pretend that this was a mistake.",
+    "Now make git stop tracking it, but keep it on disk. Add an ignore rule for",
+    "all log files, and commit both changes together. Without a flag, `git rm`",
+    "would delete the file, so you need the flag that keeps it."
   ],
   solution: [
     "echo \"started at 09:12\" > debug.log",
     "git add debug.log && git commit -m \"Add debug log\"    # the mistake",
     "",
-    "git rm --cached debug.log    # --cached: from the index only",
+    "git rm --cached debug.log    # --cached: stop tracking it, keep the file",
     "git status -sb",
-    "# D  debug.log      ← the removal from the repository, staged",
-    "# ?? debug.log      ← the file itself, untouched and now untracked",
+    "# D  debug.log      ← the next commit will no longer contain it",
+    "# ?? debug.log      ← the file itself, still on disk and now untracked",
     "",
     "printf '*.log\\n' >> .gitignore",
     "git status -sb",
     "#  M .gitignore",
-    "# D  debug.log      ← the ?? line is gone: the new rule covers it",
+    "# D  debug.log      ← the ?? line is gone: the new rule matches the file",
     "",
     "git commit -am \"Stop tracking debug.log and ignore log files\"",
     "# -a stages every tracked file that changed",
@@ -556,14 +570,14 @@ const LAB = [
   title: "Stage whole files from a menu",
   level: "intermediate",
   task: [
-    "Append a `RETRY_DELAY = 2` line to `src/runner.py`, this helper to",
-    "`src/utils.py`:",
+    "Add the line `RETRY_DELAY = 2` at the end of `src/runner.py`, and this",
+    "function at the end of `src/utils.py`:",
     "| def noop():",
     "|     return None",
-    "and create an untracked `src/tmp.py`. Now stage the two tracked files by",
-    "number rather than by path, all from inside git's menu, `git add -i`. Notice",
-    "which of the three its update command does not offer you, and why. Then commit,",
-    "and delete `src/tmp.py`."
+    "Also create a new file, `src/tmp.py`. Now open git's menu with `git add -i`,",
+    "and stage the two tracked files there by their numbers, without typing their",
+    "paths. The menu's update command does not list one of the three files. Which",
+    "one, and why? Then commit, and delete `src/tmp.py`."
   ],
   solution: [
     "echo \"RETRY_DELAY = 2\" >> src/runner.py",
@@ -589,8 +603,8 @@ const LAB = [
     "# Update>>           ← blank line ends it: \"updated 2 paths\"",
     "# What now> q",
     "#",
-    "# src/tmp.py was never in that list: update offers tracked files only,",
-    "# and [a]dd untracked is the item that would have offered it",
+    "# src/tmp.py was never in that list: update offers tracked files only.",
+    "# [a]dd untracked is the item for new files",
     "",
     "git status -sb",
     "# M  src/runner.py",
