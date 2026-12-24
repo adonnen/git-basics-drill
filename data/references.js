@@ -21,6 +21,7 @@ const REFERENCES = {
     sections: {
       "Appendix-A:-Git-in-Other-Environments-Graphical-Interfaces": "A1.1 — Graphical Interfaces",
       "Customizing-Git-Git-Configuration": "8.1 — Git Configuration",
+      "Distributed-Git-Contributing-to-a-Project": "5.2 — Contributing to a Project",
       "Distributed-Git-Maintaining-a-Project": "5.3 — Maintaining a Project",
       "Getting-Started-First-Time-Git-Setup": "1.6 — First-Time Git Setup",
       "Getting-Started-Getting-Help": "1.7 — Getting Help",
@@ -85,13 +86,20 @@ const REFERENCES = {
       "git-branch#Documentation/git-branch.txt---unset-upstream": "git branch --unset-upstream",
       "git-checkout#Documentation/git-checkout.txt---ours": "git checkout --ours",
       "git-cherry#_description": "git cherry",
+      "git-cherry-pick#Documentation/git-cherry-pick.txt---no-commit": "git cherry-pick --no-commit",
+      "git-cherry-pick#Documentation/git-cherry-pick.txt--x": "git cherry-pick -x",
+      "git-cherry-pick#Documentation/git-cherry-pick.txt-commit": "git cherry-pick: commits and ranges",
+      "git-cherry-pick#_sequencer_subcommands": "git cherry-pick --continue",
       "git-commit#Documentation/git-commit.txt---datedate": "git commit --date",
       "git-config#Documentation/git-config.txt-diffcontext": "git config diff.context",
       "git-config#Documentation/git-config.txt-pushautoSetupRemote": "git config push.autoSetupRemote",
+      "git-fetch#Documentation/git-fetch.txt-refspec": "git fetch: refspec",
       "git-fetch#_output": "git fetch: output",
       "git-init#Documentation/git-init.txt--bbranch-name": "git init -b",
       "git-merge#Documentation/git-merge.txt---ff-only": "git merge --ff-only",
       "git-merge#Documentation/git-merge.txt---no-ff": "git merge --no-ff",
+      "git-merge#Documentation/git-merge.txt---squash": "git merge --squash",
+      "git-merge-base#_description": "git merge-base",
       "git-merge-tree#OUTPUT": "git merge-tree",
       "git-mergetool#Documentation/git-mergetool.txt---tool-help": "git mergetool",
       "git-pull#Documentation/git-pull.txt---ff-only": "git pull --ff-only",
@@ -120,7 +128,8 @@ const REFERENCES = {
       "git-switch#Documentation/git-switch.txt---no-track": "git switch --no-track",
       "git-worktree#Documentation/git-worktree.txt-addpathcommit-ish": "git worktree add",
       "gitrevisions#Documentation/gitrevisions.txt-ORIGHEAD": "gitrevisions: ORIG_HEAD",
-      "gitrevisions#Documentation/gitrevisions.txt-branchnamepushegmasterpushp": "gitrevisions: @{push}"
+      "gitrevisions#Documentation/gitrevisions.txt-branchnamepushegmasterpushp": "gitrevisions: @{push}",
+      "gitworkflows#_merging_upwards": "gitworkflows: merging upwards"
     }
   }
 

@@ -3850,24 +3850,30 @@ const CARDS = [
   question: "Copy one specific commit from anywhere in the repo onto your current branch?",
   answer: [
     "$ git cherry-pick a1b2c3d",
-    "This makes a new commit with the same changes and a new hash, because the",
-    "parent differs.",
-    "| main     A ── B ── C ── D",
-    "|                \\",
-    "| release          C'          ← a copy: same change, new hash",
-    "|                              C itself stays on main"
+    "Git makes a new commit on your branch, with the same changes and the same",
+    "message. The new commit has a different parent, so it has a new hash.",
+    "| C1 ── C2 ── C3 ── C4   ← main",
+    "|   \\",
+    "|    C3'                 ← release (HEAD)",
+    "Here, a1b2c3d is C3. The copy is C3', and C3 stays on `main`."
   ],
   detail: [
-    "A cherry-pick copies and leaves the original in place. The same change then",
-    "exists twice in the repository under two hashes. That is fine when you meant",
-    "it, and a common cause of “why did this conflict, I already fixed it” when",
-    "you forgot."
+    "Commit or stash your staged changes first. Git refuses to cherry-pick while",
+    "you have staged changes. After the pick, the same change is in your",
+    "repository twice, in two commits. Later, you may merge the two branches. If",
+    "nobody has changed the lines of this change again, the merge takes the",
+    "change once, and there is no conflict. If one of the two branches has",
+    "changed these lines again, the merge can stop with a conflict, although both",
+    "branches already have the change."
   ],
   figure: [
     "$ git switch release",
     "$ git cherry-pick a1b2c3d",
     "[release d4103d8] Fix the overflow check",
-    " 1 file changed, 1 insertion(+), 1 deletion(-)"
+    " Date: Thu Jan 1 10:00:00 2026 +0100",
+    " 1 file changed, 1 insertion(+), 1 deletion(-)",
+    "",
+    "the date is from the original commit: the copy keeps it"
   ],
   proGit:   "Distributed-Git-Maintaining-a-Project",
   lab:      "Copy one fix to the release, alone"
@@ -3878,18 +3884,19 @@ const CARDS = [
   level:    "intermediate",
   question: "Two classic cherry-pick use cases?",
   answer: [
-    "Copying a single fix from `main` to a release branch, which holds a shipped",
-    "version and takes only fixes (a *backport*), and saving one good commit from",
-    "an experiment you are abandoning."
+    "The first: copy one fix from `main` to a *release branch*, a branch for a",
+    "version that people already use and that gets only fixes. Such a copy is",
+    "called a *backport*. The second: save one good commit from an experiment",
+    "before you delete its branch."
   ],
   detail: [
-    "In both you want one commit's change without the rest of its branch. If you",
-    "find yourself picking more than a handful in a row, merge or rebase the",
-    "branches."
+    "In both cases, you want one commit without the rest of its branch. If you",
+    "want most of the commits of a branch, merge or rebase the whole branch",
+    "instead."
   ],
   figure: [
-    "fix on main    ──▶ pick onto release/1.2     (backport)",
-    "dead branch    ──▶ pick the one good commit  (salvage)"
+    "a fix on main         ──▶  copy it to release/1.2",
+    "a failed experiment   ──▶  copy its one good commit to main"
   ],
   proGit:   "Distributed-Git-Maintaining-a-Project",
   lab:      "Copy one fix to the release, alone"
@@ -3901,23 +3908,26 @@ const CARDS = [
   question: "Cherry-pick a whole range of commits. Which end is excluded?",
   answer: [
     "$ git cherry-pick a1b2c3d..b7c8d9e",
-    "The first is excluded and the last included, as in any two-dot range.",
-    "| A ── B ── C ── D ── E",
-    "|      └───────────┘",
-    "|      B..E  picks C, D, E     (B excluded)",
-    "|      B^..E picks B, C, D, E  (B included)"
+    "Git leaves out the first commit, a1b2c3d, and copies the commits after it,",
+    "up to and including b7c8d9e. All ranges with two dots work in this way.",
+    "| C1 ── C2 ── C3 ── C4 ── C5   ← main",
+    "|",
+    "| C2..C5    copies C3, C4 and C5",
+    "| C2^..C5   copies C2, C3, C4 and C5"
   ],
   detail: [
-    "To include the first commit too, start the range one commit earlier with",
-    "`^`, which means “the parent of”: `a1b2c3d^..b7c8d9e`. The commits replay in",
-    "order and can conflict partway, and `--continue`, `--skip` and `--abort`",
-    "work as they do in a rebase."
+    "To copy the first commit too, write `^` after its hash. `a1b2c3d^` means the",
+    "parent of a1b2c3d, so the range starts one commit earlier. Git copies the",
+    "commits one by one, the oldest first. It stops at a merge commit, because a",
+    "merge commit has two parents, and git does not know which of them to compare",
+    "it with. So use a range only where the history is one straight line."
   ],
   figure: [
-    "A..B   everything reachable from B but not A   (A excluded)",
-    "A^..B  same, plus A itself                     (A included)"
+    "A..B    the commits that B has and A does not",
+    "A^..B   the same commits, and also A"
   ],
-  proGit:   "Distributed-Git-Maintaining-a-Project"
+  proGit:   "Git-Tools-Revision-Selection",
+  manual:   "git-cherry-pick#Documentation/git-cherry-pick.txt-commit"
 },
 
 {
@@ -3926,20 +3936,29 @@ const CARDS = [
   question: "Apply a commit’s changes to your working tree *without* committing yet?",
   answer: [
     "$ git cherry-pick -n a1b2c3d",
-    "`-n` (no-commit) stages the changes and stops, so you decide how to commit."
+    "Git puts the changes into your files and stages them, but it does not",
+    "commit. `-n` is short for `--no-commit`."
   ],
   detail: [
-    "This helps when you want part of a commit, or want to combine several picks",
-    "into one commit. Pick with `-n`, unstage what you do not want with `git",
-    "restore --staged`, then commit the rest with a message that fits your",
-    "branch."
+    "Use `-n` when you want only a part of a commit: undo the changes that you do",
+    "not want, and then commit. You can also make one commit from several",
+    "commits, because `-n` works with a range too. When you copy one commit with",
+    "`-n` and then run `git commit`, git proposes the message of that commit. But",
+    "the new commit has your name and the date of today. A normal cherry-pick",
+    "keeps the author and the date of the original."
   ],
   figure: [
-    "git cherry-pick -n a1b2c3d      changes staged, no commit",
-    "git restore --staged unwanted.py  drop part of it",
-    "git commit -m \"Backport overflow guard\""
+    "git cherry-pick -n a1b2c3d",
+    "   all changes of the commit are staged",
+    "",
+    "git restore --staged --worktree src/metrics.py",
+    "   the changes to this file are undone",
+    "",
+    "git commit",
+    "   the new commit has all the other changes"
   ],
-  proGit:   "Distributed-Git-Maintaining-a-Project"
+  proGit:   "Distributed-Git-Maintaining-a-Project",
+  manual:   "git-cherry-pick#Documentation/git-cherry-pick.txt---no-commit"
 },
 
 {
@@ -3947,58 +3966,63 @@ const CARDS = [
   level:    "intermediate",
   question: "A cherry-pick stops on a conflict. The three ways out?",
   answer: [
-    "The same three as rebase: fix and run `git cherry-pick --continue`, drop",
-    "this one with `--skip`, or undo everything with `--abort`."
+    "The same three as for a rebase. You can resolve the conflict, stage the",
+    "file, and run `git cherry-pick --continue`. You can leave this commit out",
+    "with `git cherry-pick --skip`. Or you can undo the whole command with `git",
+    "cherry-pick --abort`."
   ],
   detail: [
-    "Conflicts are common here because the commit was written on top of different",
-    "code than you are applying it to. If a pick conflicts heavily, the branches",
-    "should probably be merged or rebased."
+    "A conflict does not mean that something is broken. The commit was written",
+    "for the code on another branch, and the code on your branch is different. If",
+    "you copy a range, the commits that git copied before the stop are already on",
+    "your branch, and `--abort` removes them again. A cherry-pick also stops when",
+    "your branch already has the same change. Git then says that the cherry-pick",
+    "is `now empty`, and you can leave the commit out with `--skip`."
   ],
   figure: [
-    "git cherry-pick --continue   resolved, go on",
-    "git cherry-pick --skip       drop this one, continue the range",
-    "git cherry-pick --abort      undo the whole operation"
+    "git cherry-pick --continue   the conflict is resolved: go on",
+    "git cherry-pick --skip       leave this commit out, and go on",
+    "git cherry-pick --abort      back to the state before the command"
   ],
-  proGit:   "Distributed-Git-Maintaining-a-Project"
+  proGit:   "Distributed-Git-Maintaining-a-Project",
+  manual:   "git-cherry-pick#_sequencer_subcommands"
 },
 
 {
   stage:    "09 cherry-picking",
   level:    "intermediate",
-  question: "Three commits that belong on `main` landed on your branch `topic`. Do you move `main`'s label, or copy the commits?",
+  question: "Three commits that belong on `main` are on your branch `topic`. Do you move `main`, or do you copy the commits?",
   answer: [
-    "Ask what `main` lacks:",
+    "First list the commits that `topic` has and `main` does not:",
     "$ git log --oneline main..topic",
-    "If the list is the three and nothing else, move the label. If commits of",
-    "your own show under them, the label would take those along, so copy the",
-    "three.",
-    "| the three alone, so move the label:",
+    "If the list has only these three commits, move `main` up to them. If some of",
+    "your own commits come before the three, copy the three. A branch contains",
+    "all commits before the one that it points to, so if you moved `main`, your",
+    "own commits would be on `main` too.",
+    "| only the three, so move main:",
     "|   C1 ── C2 ── T1 ── T2 ── T3              ← topic",
     "|         ↑ main",
-    "| yours under them, so copy:",
+    "| your own commits before them, so copy the three:",
     "|   C1 ── C2 ── F1 ── F2 ── T1 ── T2 ── T3  ← topic",
     "|         ↑ main"
   ],
   detail: [
-    "Git commits on whatever branch is checked out, so a commit lands on the",
-    "wrong one when you forget to switch, or when a script, an editor agent or a",
-    "second terminal commits while your branch is the one checked out. `T` marks",
-    "those commits here, whoever made them. Moving the label is a fast-forward",
-    "(stage 04): `main` is an ancestor of the three, so it only gains them, and",
-    "they keep their hashes. That makes it the cheaper repair. One commit of",
-    "your own between `main` and the three rules it out, because a branch name",
-    "brings along everything behind the commit it points at. So does a new",
-    "commit on `main` itself: no fast-forward exists then, and the three are",
-    "copied as well. The next two cards make each repair."
+    "Git puts a new commit on the branch that is checked out. So a commit gets on",
+    "the wrong branch when you forget to switch, or when a script, a coding agent",
+    "or a second terminal commits while you are on your branch. In the drawings,",
+    "T1, T2 and T3 are the commits for `main`, and F1 and F2 are your own work,",
+    "which is not ready for `main`. If you can move `main`, do that. This move is",
+    "a fast-forward (stage 04), so git copies nothing, and the commits keep their",
+    "hashes. If `main` has a new commit of its own, a fast-forward is not",
+    "possible, and you have to copy the three in this case too."
   ],
   figure: [
     "$ git log --oneline main..topic",
     "ae346ae Add the retry note         ┐",
-    "7cd3c5f Document the timeout       │ belong on main",
+    "7cd3c5f Document the timeout       │ these belong on main",
     "e098019 Fix the default port       ┘",
-    "897de96 Draft the report layout    ┐ yours: the label cannot",
-    "9f343cb Start the report           ┘ move past them alone"
+    "897de96 Draft the report layout    ┐ these are your own,",
+    "9f343cb Start the report           ┘ so copy the top three"
   ],
   proGit:   "Git-Tools-Revision-Selection"
 },
@@ -4006,28 +4030,29 @@ const CARDS = [
 {
   stage:    "09 cherry-picking",
   level:    "intermediate",
-  question: "Three commits that belong on `main` sit right on its tip, on your branch `topic`. Move `main` up to them without leaving `topic`.",
+  question: "Your branch `topic` has exactly three commits that `main` does not have, and all three belong on `main`. Move `main` up to them without leaving `topic`.",
   answer: [
     "$ git fetch . topic:main",
-    "The dot names this repository as the place to fetch from, and `topic:main`",
-    "says: read `topic` there, write `main` here. Nothing is copied.",
-    "| before  C1 ── C2 ── T1 ── T2 ── T3   ← topic (HEAD)",
-    "|               ↑ main",
-    "| after   C1 ── C2 ── T1 ── T2 ── T3   ← topic (HEAD), main"
+    "The dot, in place of the name of a server, means the repository that you are",
+    "in. `topic:main` means: read the branch `topic`, and move `main` to the same",
+    "commit. Git copies nothing.",
+    "| before   C1 ── C2 ── T1 ── T2 ── T3   ← topic (HEAD)",
+    "|                ↑ main",
+    "| after    C1 ── C2 ── T1 ── T2 ── T3   ← topic (HEAD), main"
   ],
   detail: [
-    "A fetch moves a branch only as a fast-forward, so `main` can gain commits",
-    "this way and cannot lose one. Asked for any other move, git prints",
-    "`! [rejected] ... (non-fast-forward)` and leaves `main` where it was. Your",
-    "index and your files are not touched, so staged and unfinished work stays",
-    "as it is. Two limits apply. The branch you are on cannot be the target:",
-    "`fatal: refusing to fetch into branch 'refs/heads/topic' checked out at",
-    "...`. And the source must be a branch name, a tag name or a full",
-    "40-character hash. A short hash fails with `couldn't find remote ref`, and",
-    "`topic~1` with `invalid refspec`, git's word for the `source:target` pair.",
-    "With a remote's name in place of the dot, the same form brings your local",
-    "`main` up to the server's while you stay on your branch: `git fetch origin",
-    "main:main`."
+    "Without `--force`, a fetch moves a branch only as a fast-forward, so `main`",
+    "can get new commits, but it cannot lose a commit. If the move is not a",
+    "fast-forward, git prints `! [rejected] ... (non-fast-forward)`, and `main`",
+    "stays where it is. Your index and your files do not change, so you can do",
+    "this while you have uncommitted changes. In `topic:main`, `topic` is the",
+    "*source* and `main` is the *target*. The target cannot be the branch that",
+    "you are on. The source has to be a name, such as the name of a branch, or a",
+    "full hash. Git stops with an error at a short hash or at `topic~1`. In these",
+    "two cases, use `git push` in place of `git fetch`, as in `git push .",
+    "topic~1:main`. The same `source:target` pair also works with your server:",
+    "`git fetch origin main:main` moves your `main` to the newest commit of the",
+    "server's `main` while you stay on your branch."
   ],
   figure: [
     "three ways to move main up to topic",
@@ -4035,66 +4060,63 @@ const CARDS = [
     "                              you stay    only a",
     "                              on topic    fast-forward",
     "git fetch . topic:main        yes         yes",
-    "git switch main, then",
+    "git switch main, and then",
     "  git merge --ff-only topic   no          yes",
-    "git branch -f main topic      yes         no: it moves main",
-    "                                          anywhere, backward too",
+    "git branch -f main topic      yes         no: it can also move",
+    "                                          main backward",
     "",
     "$ git fetch . topic:main",
     "From .",
     "   39aa5fc..3d5e699  topic      -> main"
   ],
   proGit:   "Git-Internals-The-Refspec",
+  manual:   "git-fetch#Documentation/git-fetch.txt-refspec",
   lab:      "Move main up without leaving your branch"
 },
 
 {
   stage:    "09 cherry-picking",
   level:    "intermediate",
-  question: "The three commits that belong on `main` sit on top of two commits of your own, on `topic`. Move only the three.",
+  question: "On `topic`, three commits that belong on `main` come after two commits of your own. Move only the three to `main`.",
   answer: [
-    "Copy them onto `main`, then take the originals off your branch:",
+    "Copy the three commits onto `main`, and then remove the original commits",
+    "from your branch:",
     "$ git switch main",
     "$ git cherry-pick topic~3..topic",
     "$ git switch topic",
-    "$ git reset --hard HEAD~3",
-    "| before  C1 ── C2 ── F1 ── F2 ── T1 ── T2 ── T3  ← topic",
-    "|               ↑ main",
-    "| after   C1 ── C2 ── T1'── T2'── T3'             ← main",
-    "|                 \\",
-    "|                  F1 ── F2                       ← topic"
+    "$ git reset --hard topic~3",
+    "| before   C1 ── C2 ── F1 ── F2 ── T1 ── T2 ── T3   ← topic (HEAD)",
+    "|                ↑ main",
+    "| after    C1 ── C2 ── T1' ── T2' ── T3'   ← main",
+    "|                  \\",
+    "|                   F1 ── F2               ← topic (HEAD)"
   ],
   detail: [
-    "Count from the tip. `HEAD` is the newest of the three, so `HEAD~3` is the",
-    "commit under them, the last one of your own: the range starts after it, and",
-    "the reset puts the branch back on it. `git log --oneline -1 HEAD~3` names",
-    "it before you reset. The copies are new commits. Each has a new hash, the",
-    "old author date and a committer date of now (stage 08), so a message or a",
-    "note that quoted an old hash now points at a commit no branch holds. The",
-    "reset takes the originals off the branch, and only the reflog still lists",
-    "them. Two things can stop you on the way. `git switch main` refuses while a",
-    "staged or unstaged change touches a file that differs between the two",
-    "branches, so commit or stash first. And a pick stops on a conflict when",
-    "one of the three changed lines your own commits had changed, because",
-    "`main` holds those lines without your change. A rebase makes the same",
-    "copies without checking `main` out: start a temporary branch at `topic`,",
-    "run `git rebase --onto main topic~3` on it, then fast-forward `main` to it",
-    "as on the previous card."
+    "Before you start, commit or stash your uncommitted changes, because `git",
+    "reset --hard` deletes them. Then count from the end of the branch: `topic~3`",
+    "is the commit three before the newest one. Here it is F2, the newer of your",
+    "own two commits. A range leaves out its first commit, so `topic~3..topic` is",
+    "T1, T2 and T3. The reset then moves `topic` back to F2. The copies on `main`",
+    "have new hashes. The original commits are now on no branch, and only the",
+    "reflog still has them. So if a message or a note names an old hash, it is",
+    "out of date now. The cherry-pick can stop with a conflict, because `main`",
+    "does not have your own commits. This happens when one of the three commits",
+    "changes a line that your own commits have changed too."
   ],
   figure: [
-    "                original, on no    its copy",
-    "                branch any more    on main",
-    "hash            ae346ae            8ff823d",
-    "author date     20:12:07           20:12:07    kept",
-    "committer date  20:12:07           20:13:22    new",
+    "                 the original,     its copy,",
+    "                 on no branch      on main",
+    "hash             ae346ae           8ff823d",
+    "author date      20:12:07          20:12:07    the same",
+    "committer date   20:12:07          20:13:22    new",
     "",
     "$ git reflog -2 topic",
-    "897de96 topic@{0}: reset: moving to HEAD~3",
+    "897de96 topic@{0}: reset: moving to topic~3",
     "ae346ae topic@{1}: commit: Add the retry note"
   ],
   proGit:   "Distributed-Git-Maintaining-a-Project",
   bottomUp: "doing-a-hard-reset",
-  lab:      "Move only the commits that are not yours"
+  lab:      "Move only the commits that belong on main"
 },
 
 {
@@ -5970,31 +5992,33 @@ const CARDS = [
 {
   stage:    "16 release branches",
   level:    "intermediate",
-  question: "A fix sits on `main` above two commits that must not ship yet. Why can't merging `main` into `release` take the fix alone?",
+  question: "On `main`, a fix comes after two commits that are not ready for the release. Why can't a merge of `main` into `release` bring only the fix?",
   answer: [
-    "A merge takes a commit together with everything behind it, and the fix's",
-    "parent is one of the unready commits, so all three come along. To move",
-    "the change alone, copy it onto `release`:",
-    "$ git cherry-pick -x <fix>",
-    "| main      … ── D1 ── D2 ── F",
-    "| release   … ── M ── F'          ← F's change, without D1 and D2"
+    "A merge brings a commit together with all commits before it. The parent of",
+    "the fix is one of the two unfinished commits, so all three get into",
+    "`release`. To bring only the fix, copy it onto `release`:",
+    "$ git switch release",
+    "$ git cherry-pick <fix>",
+    "| C1 ── C2 ── D1 ── D2 ── F   ← main",
+    "|         \\",
+    "|          R1 ── F'           ← release (HEAD)",
+    "F' has the change of F, but `release` does not get D1 and D2."
   ],
   detail: [
-    "Some teams keep a long-lived `release` branch that takes in `main` only by",
-    "merge; each such merge is a *promotion*. A commit's parent is part of the",
-    "commit: its hash depends on the parent's hash, so any branch that contains F",
-    "contains D1 and D2 as well. A pull request is a merge too and has the same",
-    "limit, so a fix meant for a release goes on a branch of its own, started",
-    "from `release`. The copy gets a new hash, and the next cards show what that",
-    "costs. Starting the fix at the newest commit both branches contain avoids",
-    "the copy altogether."
+    "Stage 09 showed a release branch for one version, `release/1.2`, which gets",
+    "only fixes. This stage is about a second kind: a branch that the team never",
+    "deletes, `release`, with the version that users get. When `main` is ready,",
+    "the team merges it into `release`. In this deck, such a merge is called a",
+    "*promotion*. A pull request ends in a merge, so a pull request from `main`",
+    "brings the commits before the fix too. If your team works with pull",
+    "requests, copy the fix onto a new branch that starts at `release`, and open",
+    "the pull request from that branch. The copy is a new commit with a new hash."
   ],
   figure: [
-    "main      A ── B ── D1 ── D2 ── F      F's parent is D2",
-    "release   A ── B ── M                  M: the last promotion",
+    "git merge main           brings D1, D2 and F",
     "",
-    "git merge main          →  D1, D2 and F",
-    "git cherry-pick -x F    →  F' alone: F's change under a new hash"
+    "git cherry-pick <fix>    brings only the change of F,",
+    "                         in a new commit"
   ],
   proGit:   "Distributed-Git-Maintaining-a-Project",
   bottomUp: "the-beauty-of-commits",
@@ -6007,24 +6031,22 @@ const CARDS = [
   question: "Copy a fix onto `release` so that the copy says where it came from?",
   answer: [
     "$ git cherry-pick -x <fix>",
-    "`-x` ends the copy's message with a line naming the original:",
+    "With `-x`, git adds a line at the end of the copy's message. The line has",
+    "the full hash of the original commit:",
     "| (cherry picked from commit 9550b19eba7071db57499681339db7eb6fcef120)"
   ],
   detail: [
-    "The copy is a new commit with a new hash, and that line is the only link",
-    "between the two. In the graph the original and the copy are on different",
-    "branches, and only the original has D1 below it, a commit that must not",
-    "ship:",
+    "Without this line, nothing in git connects the copy with the original. They",
+    "are two separate commits on two branches:",
     "| C1 ── C2 ── D1 ── F      ← main",
     "|         \\",
     "|          R1 ── F'        ← release (HEAD)",
-    "`git log --grep` finds the line, and it explains the fix to anyone who sees",
-    "it on both branches. Use `-x` between branches other people see. If the",
-    "original is on a private branch, its hash points at a commit only you have,",
-    "which is why git's documentation advises against `-x` there. The",
-    "documentation also says the line is added only when the pick applies",
-    "cleanly, but git 2.56 adds it after a conflicted pick and `git cherry-pick",
-    "--continue` as well."
+    "With the line, you can find the copy of a commit: `git log --all",
+    "--grep=9550b19` searches all messages for the hash. Use `-x` when other",
+    "people can see both branches. If the original is only on a branch of your",
+    "own, nobody else can look up its hash, so leave `-x` out. Git's manual says",
+    "that git adds the line only when the pick has no conflict. But git also adds",
+    "it when you resolve a conflict and run `git cherry-pick --continue`."
   ],
   figure: [
     "$ git cherry-pick -x 9550b19",
@@ -6034,30 +6056,36 @@ const CARDS = [
     "(cherry picked from commit 9550b19eba7071db57499681339db7eb6fcef120)"
   ],
   proGit:   "Distributed-Git-Maintaining-a-Project",
+  manual:   "git-cherry-pick#Documentation/git-cherry-pick.txt--x",
   lab:      "Copy one fix to the release, alone"
 },
 
 {
   stage:    "16 release branches",
   level:    "intermediate",
-  question: "The next promotion brings the original fix into a `release` that already holds a copy of it. Does that merge conflict?",
+  question: "The next promotion brings a fix into `release`, which already has a copy of this fix. Does the merge stop with a conflict?",
   answer: [
-    "No, as long as neither branch has changed those lines again. Since the merge",
-    "base, both sides made the same change, and git takes an identical change",
-    "once. `git cherry` shows the overlap beforehand:",
+    "No, if nobody has changed the lines of the fix again. A merge compares both",
+    "branches with their merge base, the newest commit that both have. Since that",
+    "commit, both branches have made the same change, and git takes it once.",
+    "Before the merge, `git cherry` shows which commits of `main` already have a",
+    "copy on `release`:",
     "$ git cherry -v release main"
   ],
   detail: [
     "`git log release..main` still lists the original, because a range compares",
-    "commits and the copy is a different commit. `git cherry` compares the",
-    "changes, and marks the original with a minus. Here is the promotion:",
+    "commits, and the copy is a different commit. `git cherry` compares the",
+    "changes, so it marks the original with a minus. In this drawing, M is the",
+    "promotion:",
     "| C1 ── C2 ── D1 ── F ── D2 ─┐   ← main",
     "|         \\                  │",
     "|          R1 ── F' ──────── M   ← release (HEAD)",
-    "Since the merge base C2, both sides made the same change as F, so M contains",
-    "it once. If either branch edits those lines again before the promotion, the",
-    "two sides no longer agree, and the merge stops with a conflict over a fix",
-    "that is already on both."
+    "If one of the two branches changes a line of the fix again before the",
+    "promotion, or a line next to it, the two branches do not have the same",
+    "change any more. Then the merge can stop with a conflict. And if you had to",
+    "resolve a conflict when you made the copy, the change of the copy is",
+    "different from the change of the original. Then `git cherry` marks the",
+    "original with a plus."
   ],
   figure: [
     "$ git cherry -v release main",
@@ -6065,41 +6093,42 @@ const CARDS = [
     "+ de3cc06… Announce the CSV export",
     "- 9550b19… Guard success_rate against an empty run",
     "",
-    "+  new to release",
-    "-  release already has this change, as a copy"
+    "+   release does not have this change",
+    "-   release already has this change, as a copy"
   ],
   proGit:   "Git-Branching-Basic-Branching-and-Merging",
+  manual:   "git-cherry#_description",
   lab:      "Promote again, and watch the copy meet its original"
 },
 
 {
   stage:    "16 release branches",
-  question: "`main` reverted a fix that `release` holds as a copy. After the next promotion, which branch still has the fix?",
+  question: "You copied a fix to `release`, and then the fix was reverted on `main`. After the next promotion, which branch still has the fix?",
   answer: [
-    "`release`, with no warning. Since the merge base, `main`'s fix and its",
-    "revert cancel out, so `main` changed nothing there, and the merge keeps the",
-    "one side that changed, which is the copy. Revert the copy too:",
+    "`release` still has it, and git does not warn you. Since the merge base,",
+    "`main` has made the fix and undone it again, so for the merge, `main` has",
+    "no change to the lines of the fix. Only `release` has a change, the copy,",
+    "and the merge keeps it. So revert the copy too:",
+    "$ git switch release",
     "$ git revert <copy>"
   ],
   detail: [
-    "The merge reports no conflict and gives no warning. The promotion arrives as",
-    "a merge commit that leaves the copy in place:",
+    "In this drawing, F⁻¹ is the revert on `main`, and M is the promotion:",
     "| C1 ── C2 ── F ── F⁻¹ ──┐   ← main",
     "|         \\              │",
     "|          F' ────────── M   ← release (HEAD)",
-    "Since the merge base C2, F and F⁻¹ on `main` cancel each other out. Only the",
-    "copy changed those lines, so M keeps F'. Every later change to a copied fix",
-    "has to be made on both branches, for as long as the copy exists. To find the",
-    "copies, list what `release` holds that `main` does not, leaving out merges:",
-    "`git log --no-merges main..release`."
+    "To find the copy, list the commits that `release` has and `main` does not,",
+    "without the merge commits: `git log --no-merges main..release`. You have",
+    "this problem only when the fix and its revert are both new in the same",
+    "promotion. If an earlier promotion has already brought F to `release`, the",
+    "next promotion brings the revert too, like any other change."
   ],
   figure: [
-    "since the merge base:",
-    "  main      the fix, then its revert   →  no change",
-    "  release   the copy                   →  the fix",
+    "since the merge base C2:",
+    "  main      the fix and its revert   →  no change",
+    "  release   the copy                 →  the fix",
     "",
-    "a three-way merge keeps the side that changed:",
-    "release keeps the fix, and nothing conflicts"
+    "the merge keeps the change of release, so the fix stays"
   ],
   proGit:   "Git-Tools-Advanced-Merging",
   lab:      "Watch a revert stay behind"
@@ -6107,90 +6136,98 @@ const CARDS = [
 
 {
   stage:    "16 release branches",
-  question: "Make one fix that `main` and `release` both take as the same commit?",
+  question: "Bring one fix to both `main` and `release` as the same commit, without a copy?",
   answer: [
-    "Start it at the newest commit both branches already contain, then merge",
-    "it into each:",
+    "Create a branch for the fix at the newest commit that both branches have,",
+    "their merge base. Commit the fix on this branch, and then merge the branch",
+    "into both. The first command is:",
     "$ git switch -c fix/precision $(git merge-base main release)",
-    "Both merges bring the fix and nothing else, and the merge base moves up",
-    "to the fix."
+    "`$( )` runs the inner command first and puts its output, here a hash, into",
+    "the outer command."
   ],
   detail: [
-    "Everything up to the merge base is already on both branches, so a branch",
-    "started there brings only its own commits, and neither merge pulls in",
-    "unready work. Afterwards the next promotion does not list the fix, a revert",
-    "of it merges like any other change, and there is no copy to keep in step.",
-    "The cost is planning: you must choose this before writing the fix, and you",
-    "write it against the older code at the merge base, which for a release fix",
-    "is the code that ships. Both merges have to be real merge commits, because",
-    "squashing either one makes a copy after all."
+    "Both branches already have everything up to the merge base, so neither merge",
+    "brings unfinished work. After the two merges, the fix itself is the newest",
+    "commit that both branches have. So the next promotion does not bring it",
+    "again, and if you revert it on `main`, a promotion brings the revert to",
+    "`release`. But you have to choose this way before you write the fix, because",
+    "you write the fix for the code at the merge base. That code is older than",
+    "the code on `main`. Do not use `git merge --squash` for these merges. With",
+    "it, you make a new commit from the changes of the branch, so you would have",
+    "a copy again."
   ],
   figure: [
-    "release      ─────────── M ──────────────── P2",
-    "                         ↑                  ↑",
-    "fix/precision            ├── F ─────────────┤",
-    "                         │                  ↓",
-    "main         ── A ── B ──┴── D1 ── D2 ────── P1",
+    "         D1 ── D2 ──── M1     ← main",
+    "        /             /",
+    "C1 ── C2 ─────────── F        ← fix/precision",
+    "        \\             \\",
+    "         R1 ────────── M2     ← release",
     "",
-    "B   the merge base: main's last promotion",
-    "P1  the fix merged into main",
-    "P2  the same F merged into release"
+    "C2       the merge base before the fix",
+    "M1, M2   the two merges: both bring the same commit F"
   ],
   proGit:   "Git-Branching-Branching-Workflows",
+  manual:   "git-merge-base#_description",
   lab:      "Fix once, and merge the fix into both"
 },
 
 {
   stage:    "16 release branches",
-  question: "A shared fix branch was squashed into `main` and merged into `release`. What did the squash undo?",
+  question: "The branch with a fix was squashed into `main` and merged into `release`. Why does `git log release..main` still list the fix?",
   answer: [
-    "It stopped the two branches sharing one commit. `git merge --squash` stages",
-    "the branch's changes for one new commit of your own, so `main` holds a copy,",
-    "and the next promotion lists the fix again, just as after a cherry-pick."
+    "Because `main` has only a copy of it. `git merge --squash` stages the",
+    "changes of the branch, and you make a new commit from them. So the fix on",
+    "`main` and the fix on `release` are two different commits, as after a",
+    "cherry-pick."
   ],
   detail: [
-    "A squash commit has one parent and no link to the branch, so history records",
-    "no merge and the merge base stays where it was. Hosting services offer",
-    "squash and rebase as ways to merge a pull request, and for a shared fix both",
-    "write new commits. When one fix has to reach two branches as the same",
-    "commit, both of its pull requests need a merge commit."
+    "The commit that you make after a squash has one parent and no connection to",
+    "the fix branch. So for git, the fix branch was never merged into `main`, and",
+    "the merge base stays where it was. Hosting sites offer *squash* and *rebase*",
+    "as ways to merge a pull request, and both put new commits on the branch that",
+    "receives the pull request. So if one fix has to reach two branches as the",
+    "same commit, choose a merge commit for both pull requests."
   ],
   figure: [
-    "git merge --no-ff fix    →  F itself, under a merge commit",
-    "git merge --squash fix   →  a new commit holding F's change: a copy",
+    "git merge --no-ff <branch>    main gets the fix commit itself,",
+    "                              and a merge commit",
+    "git merge --squash <branch>   main gets a new commit with the",
+    "                              same change: a copy",
     "",
-    "squashed into main, merged into release:",
-    "git log release..main    →  the squash commit, the fix all over again"
+    "git log release..main         lists the copy, although release",
+    "                              has the fix"
   ],
-  proGit:   "Distributed-Git-Maintaining-a-Project"
+  proGit:   "Distributed-Git-Contributing-to-a-Project",
+  manual:   "git-merge#Documentation/git-merge.txt---squash"
 },
 
 {
   stage:    "16 release branches",
   question: "The fix went into `release` first. Bring it to `main` without making a copy?",
   answer: [
-    "Merge `release` into `main`. The fix arrives as the same commit, along with",
-    "anything else `release` holds that `main` does not:",
+    "Merge `release` into `main`. Then `main` gets the fix commit itself, and",
+    "also every other commit that `release` has and `main` does not:",
     "$ git switch main",
     "$ git merge release"
   ],
   detail: [
-    "The other cards in this stage avoid this direction, but some branching",
-    "models are built on it: git-flow, a well-known model, starts a hotfix from",
-    "its production branch and merges the hotfix into that branch and its",
-    "development branch. The cost here is what comes along: the merge commits",
-    "`release` collected come back into `main`'s history, and anything made only",
-    "for the release, such as a version bump, arrives too unless you revert it on",
-    "`main`. Fixing `main` first avoids that, at the price of a copy or of a fix",
-    "started at the merge base."
+    "Before you merge, list what comes with the fix: `git log --oneline",
+    "main..release`. The list has the merge commits of the earlier promotions,",
+    "and they become part of the history of `main`. The list can also have",
+    "commits that are only for the release, for example a commit with a new",
+    "version number. If you do not want such a change on `main`, revert it there",
+    "after the merge. Some teams always work in this direction, and so do the",
+    "developers of git itself: they put a fix into the oldest branch that needs",
+    "it, and then merge that branch into the newer ones."
   ],
   figure: [
-    "main first     →  cherry-pick: a copy on release",
-    "               →  a branch from the merge base: one commit, two merges",
-    "release first  →  merge release into main: one commit, and release's",
-    "                  own history with it"
+    "the fix is already on main       copy it to release",
+    "the fix is already on release    merge release into main",
+    "you have not written the fix     start it at the merge base,",
+    "                                 and merge it into both"
   ],
-  proGit:   "Git-Branching-Branching-Workflows"
+  proGit:   "Git-Branching-Branching-Workflows",
+  manual:   "gitworkflows#_merging_upwards"
 }
 
 ];
