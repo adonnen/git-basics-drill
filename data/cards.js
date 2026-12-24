@@ -4627,22 +4627,28 @@ const CARDS = [
   level:    "intermediate",
   question: "You ran `init`, added the remote, and `git branch -u origin/main` failed: “no commit on branch 'main' yet.” Why, and what is the right tool?",
   answer: [
-    "`init` does not create the branch until the first commit. Until then it is",
-    "*unborn*, so there is nothing to give an upstream. For a project that",
-    "already exists on a server, use `git clone`. If local files must survive,",
-    "run `git fetch` and then `git switch -c main --track origin/main`."
+    "`git init` makes a repository without commits, and a branch exists only from",
+    "its first commit on. So there is no `main` yet that could get an upstream.",
+    "For a project that is already on a server, run `git clone <url>` in place of",
+    "`git init`. `git clone` creates the repository, gets the commits, and sets",
+    "the upstream."
   ],
   detail: [
-    "A plain `git pull` in the same state fails too: it fetches, then says “There",
-    "is no tracking information for the current branch.” `clone` does in one step",
-    "what `init`, `remote add` and `pull` were trying to do. `init` is for",
-    "starting something new."
+    "If you already have files in this directory and want to keep them there, run",
+    "`git fetch`, and then `git switch -c main --track origin/main`. The second",
+    "command creates your `main` at the newest commit of the server's `main`, and",
+    "sets the upstream. If one of your files has the same name as a file on the",
+    "server, git stops and changes nothing, so move your file to another",
+    "directory first."
   ],
   figure: [
-    "git clone <url>              ← the project already exists",
+    "the project is already on a server",
+    "  git clone <url>",
     "",
-    "git init  +  remote add  +  fetch  +  switch -c main --track origin/main",
-    "     ↑ the same result, and your local files stay"
+    "you ran git init, and want to keep the files in this directory",
+    "  git remote add origin <url>",
+    "  git fetch",
+    "  git switch -c main --track origin/main"
   ],
   proGit:   "Git-Basics-Getting-a-Git-Repository",
   lab:      "Clone it as if you were someone else"
@@ -4653,108 +4659,124 @@ const CARDS = [
   level:    "intermediate",
   question: "“fatal: refusing to merge unrelated histories”: what happened, and what are the two ways out?",
   answer: [
-    "Your branch and the remote's share no common ancestor. They are two",
-    "histories that began separately, the usual result of committing after `init`",
-    "and then pulling. You can force it with `--allow-unrelated-histories`.",
-    "Usually it is better to start again with `clone`."
+    "Your branch and the server's branch have no commit in common. Each branch",
+    "has its own history, with its own first commit. This usually happens when",
+    "you run `git init`, make a commit, and then pull from a server that already",
+    "has a history. The better way is to make a new clone, copy your files into",
+    "it, and commit them there. The second way is to force the merge with",
+    "`--allow-unrelated-histories`."
   ],
   detail: [
-    "Git refuses because this is nearly always a mistake. A merge with no shared",
-    "ancestor has nothing to compare against, so every file that differs between",
-    "the two sides conflicts. Forcing it leaves a repository with two root",
-    "commits (commits with no parent), which stays visible in every graph:",
+    "Git refuses because such a merge is nearly always a mistake. A merge",
+    "compares both sides with their newest common commit, and these two branches",
+    "have no common commit. So each file that both sides have with different text",
+    "ends in a conflict. If you force the merge, the history has two *root",
+    "commits* (commits without a parent), and every graph shows them:",
     "| L1 ── L2 ──────── M    ← main (HEAD)",
     "|                   │",
     "| R1 ── R2 ── R3 ───┘    ← origin/main"
   ],
   figure: [
-    "local :  L1 ── L2            two roots,",
-    "remote:  R1 ── R2 ── R3      no common ancestor",
+    "usually better:",
+    "  git clone <url> <new-directory>",
+    "  then copy your files into it, and commit them",
     "",
-    "git pull --no-rebase --allow-unrelated-histories origin main   forces it",
-    "cd .. && rm -rf <dir> && git clone <url>                       usually better"
+    "to force the merge:",
+    "  git pull --no-rebase --allow-unrelated-histories origin main"
   ],
-  proGit:   "Git-Basics-Getting-a-Git-Repository"
+  proGit:   "Git-Basics-Getting-a-Git-Repository",
+  manual:   "git-merge#Documentation/git-merge.txt---allow-unrelated-histories"
 },
 
 {
   stage:    "11 remotes & server",
-  question: "Create a repository on the server that accepts pushes. Why does it have to be this kind?",
+  question: "You create a repository on a server, and people will push to it. What kind of repository do you need, and why?",
   answer: [
+    "You need a *bare* repository:",
     "$ git init --bare -b main taskrunner.git",
-    "*Bare* means the repository has no working tree. Git refuses a push to a",
-    "branch that is checked out, and a bare repository has nothing checked out."
+    "A bare repository has no working tree, only the things that are normally in",
+    "`.git`. In a normal repository, one branch is checked out, and git refuses a",
+    "push to this branch, because the files in the working tree would not match",
+    "the branch any more. A bare repository has no files checked out, so you can",
+    "push to every branch."
   ],
   detail: [
-    "The command creates the directory itself, so skip `mkdir`, and run it from",
-    "the folder that should hold it: inside another repository it nests a new",
-    "repository there. The `.git` suffix is a convention, and it must match the",
-    "path in your remote URL. `-b main` sets the branch the repository's HEAD",
-    "names, and a later `clone` checks out that branch. If it is left unset, a",
-    "clone can end up on a default branch nobody ever pushed."
+    "The command also creates the directory, so you do not need `mkdir`. Run it",
+    "in the directory where you keep the repositories of the server, and not",
+    "inside another repository. The ending `.git` is a convention for bare",
+    "repositories. `-b main` sets the branch that a clone checks out. If people",
+    "push only branches with other names, a clone has no files, and git prints",
+    "`warning: remote HEAD refers to nonexistent ref, unable to checkout`."
   ],
   figure: [
     "taskrunner.git/",
     "├── HEAD",
     "├── config",
     "├── objects/",
-    "└── refs/          ← no working tree",
+    "└── refs/              no working tree",
     "",
-    "normal repo = working tree + .git/",
-    "bare repo   = the contents of .git/, and nothing else"
+    "normal repository      your files, and .git/",
+    "bare repository        only the content of .git/"
   ],
   proGit:   "Git-on-the-Server-Getting-Git-on-a-Server",
+  manual:   "git-init#Documentation/git-init.txt---bare",
   lab:      "Make a \"server\" on your own machine"
 },
 
 {
   stage:    "11 remotes & server",
   level:    "intermediate",
-  question: "See which refs the remote has, without fetching anything?",
+  question: "List the branches and tags on the server, without fetching anything?",
   answer: [
     "$ git ls-remote origin",
-    "Use it first for any confusion about a remote: is it empty? Is the branch",
-    "named `master`, the older common name for a first branch? Is it the wrong",
-    "repository?"
+    "Git asks the server and prints a list of its branches and tags, each with",
+    "its hash. Nothing changes in your repository. A *tag* is a name for one",
+    "commit, for example for a release. That is all you need to know about tags",
+    "for now. The rest is in stage 15."
   ],
   detail: [
-    "It asks the server for its list of refs and prints it. Nothing is downloaded",
-    "and nothing in your repository changes. Empty output means the remote has no",
-    "commits, a `refs/heads/master` line means your `main` has no counterpart",
-    "there, and an SSH error means the problem is logging in and has nothing to",
-    "do with git."
+    "Run this command first when a push or a pull does something that you do not",
+    "expect. If there is no output, the repository on the server is still empty.",
+    "If you see `refs/heads/master` and no `refs/heads/main`, the server's main",
+    "branch is called `master`, an older default name. If you know none of the",
+    "branches, your URL may be wrong. If you get an SSH error, the problem is the",
+    "login or the address."
   ],
   figure: [
     "$ git ls-remote origin",
-    "a1b2c3d…    HEAD",
-    "a1b2c3d…    refs/heads/main",
+    "a1b2c3d…    HEAD                 the branch that a clone checks out",
     "f4e5d6c…    refs/heads/dev",
+    "a1b2c3d…    refs/heads/main",
     "",
-    "empty output ⇒ remote has no commits yet"
+    "no output: the server has no commits yet"
   ],
   proGit:   "Git-Basics-Working-with-Remotes",
+  manual:   "git-ls-remote#_description",
   lab:      "Connect and make the first push"
 },
 
 {
   stage:    "11 remotes & server",
   level:    "basics",
-  question: "The host you push to has moved, or the login name on it changed. Repoint the remote without re-cloning?",
+  question: "The server has a new address, or your login name on it has changed. How do you tell your repository, without a new clone?",
   answer: [
-    "$ git remote set-url origin git@newhost.example.com:repos/taskrunner.git"
+    "$ git remote set-url origin git@newhost.example.com:repos/taskrunner.git",
+    "`origin` is the name that your repository uses for the server, and the URL",
+    "is the address of the server. This command changes only the address."
   ],
   detail: [
-    "The URL is a config value and your history does not depend on it, so",
-    "switching between HTTPS (an `https://…` address) and SSH (`git@host:path`),",
-    "or between servers, is a one-line change. Check with `git remote -v`: a typo",
-    "shows up only at the next push, as a confusing login or path error."
+    "You can use the same command to change from an HTTPS address (`https://…`)",
+    "to an SSH address (`git@host:path`). Look at the result with `git remote",
+    "-v`. Git does not test the new address, so if you make a typing mistake, you",
+    "see an error only at the next push or fetch."
   ],
   figure: [
-    "git remote set-url origin git@github.com:yourname/taskrunner.git   HTTPS → SSH",
-    "git remote -v                                                    verify",
-    "git remote rename origin backup                                  rename"
+    "git remote -v                       show the address of each server",
+    "git remote set-url origin <url>     change the address",
+    "git remote rename origin backup     change the name"
   ],
-  proGit:   "Git-Basics-Working-with-Remotes"
+  proGit:   "Git-Basics-Working-with-Remotes",
+  manual:   "git-remote#Documentation/git-remote.txt-set-url"
 },
 
 {
@@ -4763,19 +4785,24 @@ const CARDS = [
   question: "The feature is merged. Delete the branch on the remote as well as locally?",
   answer: [
     "$ git branch -d feature/task-queue",
-    "$ git push origin --delete feature/task-queue"
+    "$ git push origin --delete feature/task-queue",
+    "The first command deletes your own branch, and the second command deletes",
+    "the branch on the server."
   ],
   detail: [
-    "Each deletion affects one side only, because they are separate refs.",
-    "Everyone else keeps an old `origin/feature/task-queue` until they fetch with",
-    "pruning, which `fetch.prune=true` makes automatic."
+    "The second command also deletes `origin/feature/task-queue`, your record of",
+    "the server's branch. Your colleagues have this record in their clones too,",
+    "until they run `git fetch --prune`. If they set `fetch.prune` to `true`,",
+    "every fetch deletes such old records. A fetch never deletes their own local",
+    "branches."
   ],
   figure: [
-    "git branch -d feature/task-queue             local branch",
-    "git push origin --delete feature/task-queue  branch on the server",
-    "git fetch --prune                      drop origin/* names for deleted branches",
+    "git branch -d feature/task-queue              your branch",
+    "git push origin --delete feature/task-queue   the server's branch",
     "",
-    "git config --global fetch.prune true   make it automatic"
+    "in every other clone:",
+    "git fetch --prune                             the old record",
+    "git config --global fetch.prune true          prune at every fetch"
   ],
   proGit:   "Git-Branching-Remote-Branches",
   lab:      "Tidy up the server"
@@ -4784,26 +4811,29 @@ const CARDS = [
 {
   stage:    "11 remotes & server",
   level:    "basics",
-  question: "Update your record of every remote in one command, dropping branches their servers have deleted?",
+  question: "Update your records of the branches on all servers with one command, and delete the records of branches that no longer exist?",
   answer: [
     "$ git fetch --all --prune",
-    "This asks every configured remote and deletes remote-tracking branches whose",
-    "server branch is gone."
+    "Git asks every server that your repository knows, and updates your records",
+    "of their branches, such as `origin/main`. `--prune` deletes the records of",
+    "branches that the server does not have any more."
   ],
   detail: [
-    "`--all` covers every remote in your config, while a plain `fetch` asks only",
-    "the current branch's remote. A plain `fetch` does not delete those names, so",
-    "without `--prune` the list only grows. Your local branches are not touched",
-    "and nothing is merged, so this is always safe to run."
+    "Without `--all`, git asks only one server, usually `origin`. Without",
+    "`--prune`, the old records stay, so the list of `origin/...` branches gets",
+    "longer and longer. This command does not change your own branches or your",
+    "files, so you can run it at any time."
   ],
   figure: [
-    "git fetch                  the current branch's remote (usually origin)",
-    "git fetch --all            every remote in .git/config",
-    "git fetch --all --prune    and drop branches deleted on the server",
+    "git fetch                 one server, usually origin",
+    "git fetch --all           every server that your repository knows",
+    "git fetch --all --prune   and delete the old records",
     "",
-    "changes origin/* and backup/*, never your local branches"
+    "changes your records, such as origin/main and backup/main,",
+    "and never your own branches"
   ],
   proGit:   "Git-Basics-Working-with-Remotes",
+  manual:   "git-fetch#Documentation/git-fetch.txt---prune",
   lab:      "Tidy up the server"
 },
 
@@ -4813,22 +4843,25 @@ const CARDS = [
   question: "Generate a new SSH key with a meaningful filename rather than the default?",
   answer: [
     "$ ssh-keygen -t ed25519 -C \"github-personal\" -f ~/.ssh/github_personal",
-    "Two files appear: the private key, which stays on your machine, and the",
-    "public key, with `.pub` added, which you give to the server. SSH logs you in",
-    "using the pair."
+    "The command creates two files. `github_personal` is the private key. It",
+    "stays on your computer, and you never give it to anyone.",
+    "`github_personal.pub` is the public key, and you give it to the server. SSH",
+    "uses the two together to log you in."
   ],
   detail: [
-    "Ed25519 is the modern default: its keys are short and secure. Prefer it over",
-    "RSA unless an old server refuses it. Set a passphrase: without one, anyone",
-    "who can read your disk can use the key file."
+    "`ed25519` keys are short and secure, and new versions of `ssh-keygen` create",
+    "this type by default. Use `rsa` only for an old server that does not accept",
+    "`ed25519`. The command asks you for a *passphrase*, which is a password for",
+    "the private key. Set a passphrase, because without it, anyone who can read",
+    "the file can use your key."
   ],
   figure: [
-    "-t ed25519   algorithm",
-    "-C \"label\"   comment, cosmetic only",
-    "-f <path>    filename",
+    "-t ed25519   the type of the key",
+    "-C \"text\"    a comment, so that you recognize the key later",
+    "-f <path>    where to save the key",
     "",
-    "~/.ssh/github_personal       private: never leaves the machine",
-    "~/.ssh/github_personal.pub   public: safe to share"
+    "~/.ssh/github_personal       private: never give it to anyone",
+    "~/.ssh/github_personal.pub   public: give it to the server"
   ],
   proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key",
   manual:   "ssh-keygen#t"
@@ -4837,24 +4870,30 @@ const CARDS = [
 {
   stage:    "12 ssh & auth",
   level:    "intermediate",
-  question: "Two machines, and you can't tell whether they share a key. What identifies a key?",
+  question: "You have an SSH key on each of two computers. How do you find out if both computers have the same key?",
   answer: [
-    "The **fingerprint**. The comment at the end of the key (`you@old-laptop`) is",
-    "a label set when the key was made, and SSH ignores it when you log in.",
+    "Compare the *fingerprints* of the keys. A fingerprint is a short text that",
+    "is calculated from the key, so the same key always has the same fingerprint.",
+    "Run this command on both computers:",
     "$ ssh-keygen -lf ~/.ssh/github_personal.pub"
   ],
   detail: [
-    "A key copied through several laptop migrations still has the hostname it",
-    "started with, so the comment often names a machine you no longer own.",
-    "Compare fingerprints on both ends, locally and against the server's",
-    "`authorized_keys`, its list of allowed public keys."
+    "Do not compare the comments, such as `you@old-laptop`. A comment is only a",
+    "text that was written when the key was created. If you copy the key to a new",
+    "computer, the comment does not change, and SSH ignores it when you log in.",
+    "You can also compare your key with the keys that a server accepts. On your",
+    "own server, `ssh-keygen -lf ~/.ssh/authorized_keys` prints a fingerprint for",
+    "each key that can log in. GitHub shows the fingerprints of your keys in your",
+    "settings."
   ],
   figure: [
-    "ssh-keygen -lf ~/.ssh/id_ed25519.pub          your fingerprint",
-    "ssh git@example.com 'ssh-keygen -lf ~/.ssh/authorized_keys'",
+    "$ ssh-keygen -lf ~/.ssh/github_personal.pub",
+    "256 SHA256:1eGaGaQ+TZ8ufrj… github-personal (ED25519)",
     "",
-    "ssh -v git@github.com 2>&1 | grep -i 'offering\\|accepted'",
-    "    ↑ which key file the server accepted"
+    "which key does the server accept?",
+    "$ ssh -v git@github.com 2>&1 | grep -i 'offering\\|accepts'",
+    "debug1: Offering public key: ~/.ssh/github_personal ED25519 …",
+    "debug1: Server accepts key: ~/.ssh/github_personal ED25519 …"
   ],
   proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key",
   manual:   "ssh-keygen#l"
@@ -4865,25 +4904,29 @@ const CARDS = [
   level:    "intermediate",
   question: "You made a key with a custom name and the server still refuses you. What’s missing?",
   answer: [
-    "By itself SSH only tries default filenames. A custom name needs a `Host`",
-    "block in `~/.ssh/config` that names it."
+    "SSH does not know that it should use your key file. Without more",
+    "information, SSH only looks for files with a few standard names, such as",
+    "`~/.ssh/id_ed25519`. So write the path of your file into `~/.ssh/config`, in",
+    "a `Host` block. A `Host` block has the settings for one server."
   ],
   detail: [
-    "Once the block exists, plain `ssh github.com` and every git operation",
-    "against that host use the key you named. SSH refuses to read a config that",
-    "other accounts can write, and says so with `Bad owner or permissions`.",
-    "Others reading it is fine. How you remove that write access depends on the",
-    "system: Unix uses permission bits and Windows uses the file's ACL (access",
-    "control list)."
+    "After that, SSH uses this key each time that you connect to the server, and",
+    "so does git when it pushes or fetches over SSH. Other users must not be able",
+    "to change the file `~/.ssh/config`. If they can, SSH stops with `Bad owner",
+    "or permissions`. The rule for your private key is stricter: if other users",
+    "can read the file, SSH ignores the key. On macOS and Linux, `chmod 600",
+    "<file>` sets the right permissions for both files."
   ],
   figure: [
+    "in the file ~/.ssh/config:",
+    "",
     "Host github.com",
-    "    HostName github.com",
     "    User git",
     "    IdentityFile ~/.ssh/github_personal",
     "    IdentitiesOnly yes",
     "",
-    "~/.ssh/config must be yours, and not writable by anyone else"
+    "IdentitiesOnly yes: SSH offers the server only the keys that",
+    "this block names"
   ],
   proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key",
   manual:   "ssh_config#IdentityFile"
@@ -4894,26 +4937,30 @@ const CARDS = [
   level:    "intermediate",
   question: "What does `IdentitiesOnly yes` do on a machine with several keys?",
   answer: [
-    "It limits SSH to the key named in that block. Without it SSH offers every",
-    "key it can find, in its own order, so a work key may reach a personal",
-    "account first."
+    "With this line, SSH offers the server only the keys that the `Host` block",
+    "names. Without this line, SSH also tries the keys of the *SSH agent*, a",
+    "program that keeps your keys in memory. SSH can try these keys first, so the",
+    "server can accept the wrong key."
   ],
   detail: [
-    "A server identifies you by the first key it accepts. On a host with two",
-    "accounts, offering the wrong key first can log you in as the wrong person,",
-    "with no error to explain why."
+    "A server logs you in with the first key that it accepts. If you have two",
+    "accounts on one server, for example a personal account and a work account,",
+    "the wrong key logs you in to the wrong account, and SSH does not warn you.",
+    "So write one `Host` block for each account. You can choose the name after",
+    "`Host`, and `HostName` is the address of the server. Then use the name that",
+    "you have chosen in the URL: `git clone git@github-work:org/repo.git`."
   ],
   figure: [
-    "Host github.com          → personal key only",
+    "# the personal account",
+    "Host github.com",
     "    IdentityFile ~/.ssh/github_personal",
     "    IdentitiesOnly yes",
     "",
-    "Host github-work         → work key only, same real host",
+    "# the account for work, on the same server",
+    "Host github-work",
     "    HostName github.com",
     "    IdentityFile ~/.ssh/github_work",
-    "    IdentitiesOnly yes",
-    "",
-    "clone with: git@github-work:org/repo.git"
+    "    IdentitiesOnly yes"
   ],
   proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key",
   manual:   "ssh_config#IdentitiesOnly"
@@ -4924,36 +4971,38 @@ const CARDS = [
   level:    "intermediate",
   question: "Stop being asked for the key passphrase on every single push?",
   answer: [
-    "Give the decrypted key to an **agent**, a background program that holds it.",
-    "`AddKeysToAgent yes` in `~/.ssh/config` adds it on first use, so you type",
-    "the passphrase once each time the agent starts and not once per push.",
-    "$ ssh-add -l      what the agent is holding right now"
+    "Use the *SSH agent*, a program that runs in the background and keeps your",
+    "keys in memory after you have typed the passphrase. Write `AddKeysToAgent",
+    "yes` into `~/.ssh/config`. Then you type the passphrase only once: SSH gives",
+    "the key to the agent, and the key stays there until the agent stops.",
+    "$ ssh-add -l      lists the keys that the agent has"
   ],
   detail: [
-    "The option is ignored without warning when no agent is running: an unset",
-    "`SSH_AUTH_SOCK` brings back the prompt with nothing on screen to explain it,",
-    "so check `ssh-add -l` first. The systems differ in how long the agent lasts.",
-    "macOS can keep the passphrase in the login Keychain. The flag for that",
-    "exists only in Apple's build: a Homebrew or Nix OpenSSH earlier in `PATH`",
-    "rejects it, and spelling out `/usr/bin/ssh-add` gets around that. Linux",
-    "leaves the agent to the desktop session, where GNOME Keyring or KWallet asks",
-    "once per login. Windows ships the agent as a service that stays disabled",
-    "until you turn it on. After that it holds keys in your account and survives",
-    "a reboot. `AddKeysToAgent 8h` is a middle setting, if you do not want a key",
-    "held indefinitely."
+    "If no agent is running, SSH asks for the passphrase every time, and it does",
+    "not tell you why. Then `ssh-add -l` says `Could not open a connection to",
+    "your authentication agent.` Each system starts the agent in its own way. On",
+    "Linux, the desktop usually starts it when you log in. On macOS, the agent",
+    "always runs. With `UseKeychain yes`, macOS also saves the passphrase in the",
+    "*Keychain*, its store for passwords, so you do not have to type it again",
+    "after a restart. On Windows, the agent is a service that you have to switch",
+    "on once. Git for Windows has its own `ssh` program, which does not find this",
+    "service, so tell git to use the `ssh` of Windows. If you do not want a key",
+    "to stay in memory for long, write a time limit in place of `yes`, for",
+    "example `AddKeysToAgent 8h`."
   ],
   figure: [
-    "~/.ssh/config: same on every system",
-    "Host *",
-    "    AddKeysToAgent yes",
+    "in the file ~/.ssh/config, on every system:",
+    "  Host *",
+    "      AddKeysToAgent yes",
     "",
-    "macOS    ssh-add --apple-use-keychain ~/.ssh/github_personal",
-    "         Apple's build only; otherwise /usr/bin/ssh-add",
-    "Linux    the desktop session supplies the agent; the keyring",
-    "         asks once per login",
-    "Windows  in PowerShell as administrator, once:",
-    "         Get-Service ssh-agent | Set-Service -StartupType Automatic",
-    "         Start-Service ssh-agent"
+    "macOS, one more line in the same block:",
+    "      UseKeychain yes",
+    "",
+    "Windows, once, in PowerShell as administrator:",
+    "  Get-Service ssh-agent | Set-Service -StartupType Automatic",
+    "  Start-Service ssh-agent",
+    "and then, for git:",
+    "  git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe"
   ],
   proGit:   "Git-Tools-Credential-Storage",
   manual:   "ssh_config#AddKeysToAgent"
@@ -4962,25 +5011,34 @@ const CARDS = [
 {
   stage:    "12 ssh & auth",
   level:    "basics",
-  question: "Confirm SSH access to GitHub works, before touching any repository?",
+  question: "How do you test your SSH login to GitHub, without a repository?",
   answer: [
     "$ ssh -T git@github.com",
-    "*SSH* is how git logs in to a server, using a key file on your machine.",
-    "First make a key with `ssh-keygen` and add its public half, the `.pub` file,",
-    "to your GitHub account. A greeting with your account name means success, and",
-    "the “no shell access” line is expected."
+    "*SSH* is a program that logs you in to another computer. With GitHub, it",
+    "uses a *key*, a small file on your computer, in place of a password. If the",
+    "login works, GitHub answers with your account name."
   ],
   detail: [
-    "Testing SSH alone tells you whether a failed push is a login problem or a",
-    "git problem. Add `-v` and the output names each key file offered and which",
-    "one the server accepted."
+    "You need a key first. `ssh-keygen` creates it, in two files, and asks you",
+    "for a *passphrase*, a password for the key. Copy the text from the file that",
+    "ends in `.pub` into the settings of your GitHub account, on the page for SSH",
+    "keys. Never give the other file to anyone. At the first connection, SSH",
+    "prints the *fingerprint* of the server, a short text that belongs only to",
+    "this server, and asks if you want to continue. GitHub shows its fingerprints",
+    "in its documentation. If they are the same, type `yes`. GitHub's answer also",
+    "says that it `does not provide shell access`. That is not an error: you can",
+    "use the login only for git. This test helps when a push fails. If the test",
+    "works, your login is right, and the problem is something else."
   ],
   figure: [
     "$ ssh -T git@github.com",
     "Hi yourname! You've successfully authenticated, but GitHub",
-    "does not provide shell access.        ← this IS success",
+    "does not provide shell access.",
+    "     the login works",
     "",
-    "$ ssh -T git@example.com exit   ← same test, your server"
+    "$ ssh -T git@github.com",
+    "git@github.com: Permission denied (publickey).",
+    "     GitHub does not know your key"
   ],
   proGit:   "Git-on-the-Server-Generating-Your-SSH-Public-Key",
   manual:   "ssh#T"
@@ -4991,22 +5049,24 @@ const CARDS = [
   level:    "basics",
   question: "GitHub answers a pull with “Password authentication is not supported.” What broke, and the two fixes?",
   answer: [
-    "GitHub removed passwords for git operations in 2021. Either switch the",
-    "remote to SSH, or create a Personal Access Token on GitHub and use it in",
-    "place of the password over HTTPS."
+    "GitHub has not accepted the password of your account for git since 2021. You",
+    "can change the URL of `origin` to the SSH address of the repository. Or you",
+    "can keep the HTTPS address and use a *personal access token*, a long",
+    "password that you create in your GitHub settings for programs such as git."
   ],
   detail: [
-    "SSH needs less upkeep for personal repositories, since you set up a key",
-    "once. Tokens make sense when a network policy forces HTTPS, and they expire",
-    "on whatever schedule you chose."
+    "For your own projects, SSH is less work, because you set up a key only once.",
+    "A token is useful when your network does not allow SSH. A token usually has",
+    "an end date, and after this date you have to create a new one. When git asks",
+    "for your password, enter the token."
   ],
   figure: [
-    "SSH  (recommended)",
+    "SSH:",
     "  git remote set-url origin git@github.com:yourname/taskrunner.git",
     "",
-    "HTTPS + token",
+    "HTTPS with a token:",
     "  Username: yourname",
-    "  Password: <the PAT, not your account password>"
+    "  Password: <the token>"
   ],
   proGit:   "Git-Tools-Credential-Storage"
 },
@@ -5830,59 +5890,59 @@ const CARDS = [
 {
   stage:    "15 tags & releases",
   level:    "intermediate",
-  question: "Mark the commit you are on as release `v0.1.0`, in the form that records who cut it and when?",
+  question: "Mark your newest commit as release `v0.1.0`, so that git also saves who made the release and when?",
   answer: [
-    "$ git tag -a v0.1.0 -m \"First usable cut\"",
-    "A *tag* is a name fixed to one commit. `-a` makes it *annotated*: git stores",
-    "a separate object saying who made the tag, when, and a message. Plain `git",
-    "tag v0.1.0` makes a *lightweight* tag, which is only a name on the commit."
+    "$ git tag -a v0.1.0 -m \"First usable version\"",
+    "A *tag* is a name for one commit, and it does not move. With `-a`, git makes",
+    "an *annotated* tag, which also has your name, the date and a message.",
+    "`git tag v0.1.0`, without `-a` and `-m`, makes a *lightweight* tag, which is",
+    "only a name."
   ],
   detail: [
-    "Use annotated tags for releases: `git show v0.1.0` prints who made it, when,",
-    "and the message, above the commit itself. A lightweight tag has only the",
-    "commit to show. Keep lightweight tags for private bookmarks, and note that",
-    "some tools ignore them; `git describe`, later in this stage, is one. `git",
-    "tag` lists the tags, and `-n` adds each tag's message line."
+    "Use annotated tags for releases. For such a tag, `git show v0.1.0` prints",
+    "who made the release, when, and the message, and below them the commit. Use",
+    "lightweight tags for yourself, for example to find a commit again later.",
+    "Some commands, such as `git describe`, ignore lightweight tags. You do not",
+    "need `git describe` yet. It comes later in this stage. `git tag` alone lists",
+    "all tags."
   ],
   figure: [
-    "git tag -a v0.1.0 -m \"msg\"   annotated: who, when, message",
-    "git tag v0.1.0               lightweight: only a name",
+    "git tag -a v0.1.0 -m \"text\"   annotated: name, date, message",
+    "git tag v0.1.0                lightweight: only a name",
     "",
-    "git tag -n                   list tags with their messages",
-    "git show v0.1.0              the tag's details, then the commit"
+    "git tag -n                    list the tags with their messages",
+    "git show v0.1.0               print the tag and its commit"
   ],
   proGit:   "Git-Basics-Tagging",
   bottomUp: "a-commit-by-any-other-name",
-  lab:      "Cut a release the server knows about"
+  lab:      "Tag a release, and send the tag to the server"
 },
 
 {
   stage:    "15 tags & releases",
   level:    "intermediate",
-  question: "A tag and a branch are both refs. What is the difference, mechanically?",
+  question: "A tag and a branch are both names for a commit. What is the difference?",
   answer: [
-    "A branch moves forward with every commit made on it. A tag is placed once",
-    "and stays, so a release name always means the same commit."
+    "Each time that you commit on a branch, the branch moves to the new commit. A",
+    "tag stays on the commit where you created it. So the tag of a release always",
+    "means the same commit."
   ],
   detail: [
-    "Both are refs, `refs/heads/` against `refs/tags/`, and a lightweight tag's",
-    "file looks just like a branch's: forty hex characters naming a commit. An",
-    "annotated tag's file names a *tag object*, which holds the message and",
-    "points on to the commit. Git enforces little of this: it only refuses to",
-    "overwrite a tag without `-f`. The rest is a convention that every release",
-    "process assumes. Make one commit on `main` after tagging, and you can see",
-    "the difference:",
+    "In this example, you tag C2, and then you commit C3 on `main`:",
     "| before:  C1 ── C2         ← main (HEAD), v0.1.0",
     "| after:   C1 ── C2 ── C3   ← main (HEAD)",
     "|                ↑",
-    "|                v0.1.0"
+    "|                v0.1.0",
+    "For git, both are *references*, names that point to a commit. The full name",
+    "of a branch starts with `refs/heads/`, and the full name of a tag starts",
+    "with `refs/tags/`. An annotated tag points to a *tag object*, which has the",
+    "message and points to the commit. You can move a tag with `git tag -f`, but",
+    "nobody expects the tag of a release to move."
   ],
   figure: [
-    "$ cat .git/refs/heads/main .git/refs/tags/v0.1.0",
-    "5e6f7a8…     ← moves with every commit",
-    "9d3c740…     ← stays where it was placed",
-    "",
-    "branch: a name that follows    tag: a name that stays"
+    "$ git show-ref",
+    "5e6f7a8… refs/heads/main     ← changes with every commit",
+    "9d3c740… refs/tags/v0.1.0    ← does not change"
   ],
   proGit:   "Git-Internals-Git-References",
   bottomUp: "a-commit-by-any-other-name"
@@ -5893,76 +5953,84 @@ const CARDS = [
   level:    "intermediate",
   question: "You tagged a release and pushed, yet `git ls-remote` shows no tag on the server. What happened?",
   answer: [
-    "`git push` sends branches only. A tag stays local until you push it by name.",
+    "`git push` sends branches, but no tags. You have to push a tag by its name:",
     "$ git push origin v0.1.0"
   ],
   detail: [
-    "`--tags` sends every tag at once, which may be more than you meant to",
-    "publish. `push.followTags = true` is a better default: annotated tags on the",
-    "commits you are pushing go too, and lightweight ones stay behind. Deleting",
-    "one from the server works as for a branch: `git push origin --delete",
-    "v0.1.0`."
+    "`git push --tags` sends all your tags, also the tags that you made only for",
+    "yourself. If you set `push.followTags` to `true`, a normal push also sends",
+    "the annotated tags on the commits of your branch. It does not send",
+    "lightweight tags. To delete a tag on the server, use the same command as for",
+    "a branch: `git push origin --delete v0.1.0`."
   ],
   figure: [
-    "git push                         commits and branch, no tags",
-    "git push origin v0.1.0           this one tag",
-    "git push --tags                  every tag, lightweight included",
-    "git config --global push.followTags true    annotated tags go too",
+    "git push                    the branch, no tags",
+    "git push origin v0.1.0      this tag",
+    "git push --tags             all tags, no branch",
     "",
-    "git ls-remote origin             a refs/tags/ line ⇒ the server has it"
+    "send annotated tags with every push:",
+    "git config --global push.followTags true",
+    "",
+    "git ls-remote origin        prints refs/tags/v0.1.0 when the",
+    "                            tag is on the server"
   ],
   proGit:   "Git-Basics-Tagging",
-  lab:      "Cut a release the server knows about"
+  manual:   "git-push#Documentation/git-push.txt---follow-tags",
+  lab:      "Tag a release, and send the tag to the server"
 },
 
 {
   stage:    "15 tags & releases",
   level:    "intermediate",
-  question: "Name where you are relative to the last release, as a string a build can use for its version?",
+  question: "Which command makes a version name for your current commit from the last release tag?",
   answer: [
     "$ git describe",
-    "On the tag it prints the tag. Past it, `v0.1.0-3-g4680cd7`: the last tag,",
-    "the commits since, and the current hash."
+    "On the commit with the tag, git prints only the name of the tag. After more",
+    "commits, it prints for example `v0.1.0-3-g4680cd7`: the last tag, the number",
+    "of commits after it, and the short hash of your commit."
   ],
   detail: [
-    "Read it as a sentence: built from v0.1.0, three commits later, at 4680cd7.",
-    "The `g` only marks the hash as git's. Bare `git describe` looks only at",
-    "annotated tags, one more reason releases use `-a`. `--tags` includes",
-    "lightweight ones. A deployed page or binary can report this string, so it",
-    "can say what it was built from without anyone maintaining a version number."
+    "The `g` before the hash stands for git. `git describe` uses only annotated",
+    "tags. With `--tags`, it uses lightweight tags too. You can save this name in",
+    "your program when you build it. Then the program can print the name, and you",
+    "always know which commit the program was built from."
   ],
   figure: [
-    "on the tag      :  v0.1.0",
-    "3 commits later :  v0.1.0-3-g4680cd7",
-    "                   │      │    └─ the commit you are on",
-    "                   │      └─ commits since the tag",
-    "                   └─ the last release reachable from here"
+    "on the tag        v0.1.0",
+    "",
+    "3 commits later   v0.1.0-3-g4680cd7",
+    "                  │      │  │",
+    "                  │      │  └─ the short hash of your commit",
+    "                  │      └─ the number of commits after the tag",
+    "                  └─ the last tag"
   ],
   proGit:   "Distributed-Git-Maintaining-a-Project",
   bottomUp: "a-commit-by-any-other-name",
-  lab:      "Cut a release the server knows about"
+  manual:   "git-describe#_description",
+  lab:      "Tag a release, and send the tag to the server"
 },
 
 {
   stage:    "15 tags & releases",
   level:    "intermediate",
-  question: "Read the code as `v0.1.0` shipped. What state does that put you in?",
+  question: "You want to look at the code of release `v0.1.0`. Which command do you use, and where does `HEAD` point after it?",
   answer: [
     "$ git switch --detach v0.1.0",
-    "A detached HEAD, on purpose: a tag is not a branch, so a new commit would",
-    "belong to no branch. Look around freely, and create a branch before changing",
-    "anything."
+    "Your files are now the same as in the release. HEAD points to a commit and",
+    "not to a branch, which is called a *detached HEAD*. You can read, build and",
+    "test the code. Create a branch before you commit anything, because a new",
+    "commit would be on no branch."
   ],
   detail: [
-    "This is the state from stage 14, entered deliberately: HEAD names the commit",
-    "directly. To fix something in that release, create a branch where the tag",
-    "is: `git switch -c hotfix/0.1.1 v0.1.0`. Plain `git checkout v0.1.0` gets",
-    "you to the same place, with a longer warning."
+    "To correct a bug in this release, create a branch at the tag: `git switch -c",
+    "hotfix/0.1.1 v0.1.0`. In older instructions, you will find `git checkout",
+    "v0.1.0`. This command does the same as `git switch --detach v0.1.0`, and",
+    "prints a long explanation of the detached HEAD."
   ],
   figure: [
-    "git switch --detach v0.1.0          look, build, measure",
-    "git switch -                        back to where you were",
-    "git switch -c hotfix/0.1.1 v0.1.0   fix on a branch from the tag"
+    "git switch --detach v0.1.0          read, build and test",
+    "git switch -                        go back to your branch",
+    "git switch -c hotfix/0.1.1 v0.1.0   start a branch at the tag"
   ],
   proGit:   "Git-Basics-Tagging"
 },
@@ -5970,29 +6038,35 @@ const CARDS = [
 {
   stage:    "15 tags & releases",
   level:    "intermediate",
-  question: "The release tag sits on the wrong commit. What does moving it cost, and when is it still the right thing to do?",
+  question: "The tag of a release is on the wrong commit. How do you move it, and when is it too late?",
   answer: [
-    "$ git tag -fa v0.1.0 <right-commit> && git push -f origin v0.1.0",
-    "It is cheap before anyone has fetched the tag. After that, a plain fetch",
-    "does not update a tag a clone already holds, so those clones keep the old",
-    "commit under the same name."
+    "You can move the tag as long as nobody has fetched it:",
+    "$ git tag -fa v0.1.0 <right-commit>",
+    "$ git push -f origin v0.1.0",
+    "When someone has already fetched the tag, it is too late. A clone that has",
+    "the old tag does not get the new tag. Then the name `v0.1.0` means one",
+    "commit in that clone, and another commit on the server."
   ],
   detail: [
-    "This is the golden rule of rebase applied to tags, and it is harder to",
-    "notice: a rewritten branch at least shows up as a non-fast-forward, while a",
-    "moved tag gives no sign at all. Minutes after making it, moving a tag is",
-    "routine. Once it may have been fetched, use the next version number. `git",
-    "tag -d` deletes locally, and `git push origin --delete` deletes on the",
-    "server."
+    "`-f` forces git to replace a tag that exists. A normal `git fetch` does not",
+    "change a tag that a clone already has, and it does not warn anyone. So a",
+    "moved tag is worse than a branch that was rewritten and pushed with force.",
+    "For such a branch, the next fetch at least shows `forced update`. If someone",
+    "may already have the tag, do not move it. Tag the right commit with the next",
+    "number, `v0.1.1`."
   ],
   figure: [
-    "git tag -d v0.1.0                    delete locally",
-    "git push origin --delete v0.1.0      delete on the server",
+    "nobody has the tag     git tag -fa v0.1.0 <right-commit>",
+    "                       git push -f origin v0.1.0",
     "",
-    "already fetched by someone?  their v0.1.0 ≠ yours, with no warning",
-    "the fix is v0.1.1"
+    "someone may have it    git tag -a v0.1.1 <right-commit>",
+    "                       git push origin v0.1.1",
+    "",
+    "delete a tag           git tag -d v0.1.0",
+    "                       git push origin --delete v0.1.0"
   ],
-  proGit:   "Git-Basics-Tagging"
+  proGit:   "Git-Basics-Tagging",
+  manual:   "git-tag#_on_re_tagging"
 },
 
 {
