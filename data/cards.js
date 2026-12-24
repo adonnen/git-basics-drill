@@ -5076,25 +5076,24 @@ const CARDS = [
   level:    "intermediate",
   question: "Where does the global gitconfig live on Windows, and what command finds it on any OS?",
   answer: [
-    "`%USERPROFILE%\\.gitconfig`, and `~/.gitconfig` on macOS and Linux. You do",
+    "On Windows, it is `%USERPROFILE%\\.gitconfig`, for example",
+    "`C:\\Users\\you\\.gitconfig`. On macOS and Linux, it is `~/.gitconfig`. You do",
     "not have to look for it:",
     "$ git config --global --edit",
-    "This opens the right file wherever you are."
+    "This command opens the file in your editor, on every system."
   ],
   detail: [
-    "Four layers stack, each overriding the one before: system, global, local,",
-    "worktree. The last holds settings for one extra working tree attached to the",
-    "repository, and is rarely used. When a setting misbehaves, `git config",
-    "--list --show-origin` prints every value with the file it came from, which",
-    "usually shows a local override you forgot."
+    "The global file has your settings for all your repositories. Each repository",
+    "also has its own settings file, `.git/config`. Without `--global`, `git",
+    "config --edit` opens the file of the repository that you are in. If a",
+    "setting is in both files, git uses the value from the repository."
   ],
   figure: [
-    "git config --global --edit        open the right file, any OS",
-    "git config --list --show-origin   which file set each value",
-    "",
-    "system → global → local → worktree      (later wins)"
+    "git config --global --edit    your settings for all repositories",
+    "git config --edit             the settings of this repository"
   ],
-  proGit:   "Customizing-Git-Git-Configuration"
+  proGit:   "Getting-Started-First-Time-Git-Setup",
+  manual:   "git-config#Documentation/git-config.txt---edit"
 },
 
 {
@@ -5103,46 +5102,60 @@ const CARDS = [
   question: "A config setting has a value you did not expect. Which command shows where every value came from?",
   answer: [
     "$ git config --list --show-origin",
-    "Four layers stack (system, global, local, worktree), and the later one wins."
+    "Git prints every setting, and in front of each setting the file that it",
+    "comes from. Git reads four kinds of files, in this order: system, global,",
+    "local and worktree. If a setting is in more than one file, git uses the last",
+    "value that it reads."
   ],
   detail: [
-    "The cause is usually a local `.git/config` override set months ago and",
-    "forgotten. Add `--get` with a key name to check a single setting."
+    "The system file is for all users of the computer, the global file is for all",
+    "your repositories, and the local file is for one repository. The worktree",
+    "file is for one working tree of a repository that has several, and you",
+    "rarely need it. An unexpected value is often in the local file: you set it",
+    "there long ago, and forgot it. To check only one setting, add `--get` and",
+    "the name of the setting."
   ],
   figure: [
-    "system    /etc/gitconfig          lowest",
-    "global    ~/.gitconfig               ↓",
-    "local     .git/config                ↓",
-    "worktree  .git/config.worktree    highest",
+    "system     often /etc/gitconfig    git reads this file first",
+    "global     ~/.gitconfig",
+    "local      .git/config",
+    "worktree   .git/config.worktree    git reads this file last",
     "",
-    "git config --get --show-origin pull.rebase"
+    "check one setting:",
+    "git config --show-origin --get pull.rebase"
   ],
-  proGit:   "Customizing-Git-Git-Configuration",
+  proGit:   "Getting-Started-First-Time-Git-Setup",
+  manual:   "git-config#SCOPES",
   lab:      "Set an identity for this repository only"
 },
 
 {
   stage:    "13 daily practice",
   level:    "intermediate",
-  question: "`git log --since=2 weeks ago` → “fatal: ambiguous argument 'weeks'”. What went wrong?",
+  question: "`git log --since=3 days ago` → “fatal: ambiguous argument 'days'”. What went wrong?",
   answer: [
-    "The shell split the unquoted value into three arguments before git saw it.",
-    "Quote it, `--since=\"2 weeks ago\"`, or use the form with dots and no spaces:",
-    "`--since=2.weeks`."
+    "The shell splits a command at each space, so git gets three separate",
+    "arguments: `--since=3`, `days` and `ago`. Write quotes around the date,",
+    "`--since=\"3 days ago\"`. Or write dots in place of the spaces,",
+    "`--since=3.days`."
   ],
   detail: [
-    "Git accepts many date formats, such as relative phrases, named days and ISO",
-    "dates, but each has to arrive as one argument. ISO-8601 (`2026-04-01`) is",
-    "unambiguous. Dates with slashes depend on locale, so avoid them."
+    "Git understands many forms of a date, for example `yesterday`, `\"last",
+    "friday\"` and `2026-04-01`. Write a full date with the year first, because",
+    "this form has only one meaning. Git reads `04/01/2026` as April 1, but",
+    "`04.01.2026` as January 4. If git does not understand a date, it prints no",
+    "error. It uses the current time instead, so with `--since` the list is",
+    "empty."
   ],
   figure: [
-    "--since=\"2 weeks ago\"     quoted",
-    "--since=2.weeks           dot form, no quoting needed",
-    "--since=2026-04-01        ISO, unambiguous",
-    "--since=04/01/2026        ambiguous: avoid"
+    "--since=\"3 days ago\"    with quotes",
+    "--since=3.days          with dots, no quotes needed",
+    "--since=2026-04-01      the year first: only one meaning",
+    "--since=04/01/2026      April 1 for git. Do not use this form"
   ],
   proGit:   "Git-Basics-Viewing-the-Commit-History",
-  bottomUp: "a-commit-by-any-other-name"
+  bottomUp: "a-commit-by-any-other-name",
+  manual:   "git-log#Documentation/git-log.txt---sincedate"
 },
 
 {
@@ -5150,22 +5163,25 @@ const CARDS = [
   level:    "intermediate",
   question: "Show the commits that are on `dev` but not yet on `main`?",
   answer: [
-    "$ git log main..dev --oneline",
-    "Two dots: “reachable from the second, not from the first”."
+    "$ git log --oneline main..dev",
+    "The two dots mean: the commits that `dev` has and `main` does not."
   ],
   detail: [
-    "The same syntax answers everyday questions: `main..HEAD` is what your branch",
-    "adds, and `HEAD..origin/main` is what is waiting to arrive. Three dots give",
-    "the symmetric form: commits on *either* side but not both, which shows how",
-    "far two branches have diverged."
+    "You can use this range for many everyday questions. `main..HEAD` lists the",
+    "commits that your branch would add to `main`. `HEAD..origin/main` lists the",
+    "commits that `origin/main` has and your branch does not. `origin/main` is",
+    "your record of the server's `main`, from your last fetch. With three dots,",
+    "`main...dev` lists the commits that only one of the two branches has, so you",
+    "see the new commits of both branches."
   ],
   figure: [
-    "        ┌── D1 ── D2 ── D3      (dev)",
-    "A ── B ─┤",
-    "        └──                     (main)",
+    "C1 ── C2 ── C3             ← main",
+    "        \\",
+    "         D1 ── D2 ── D3    ← dev",
     "",
-    "git log main..dev   →  D1 D2 D3",
-    "git log main...dev  →  both sides' unique commits"
+    "git log main..dev     D1, D2 and D3",
+    "git log dev..main     C3",
+    "git log main...dev    C3, D1, D2 and D3"
   ],
   proGit:   "Git-Tools-Revision-Selection",
   bottomUp: "a-commit-by-any-other-name",
@@ -5178,30 +5194,32 @@ const CARDS = [
   question: "Find the commit where `feature/task-queue` split off from `main`?",
   answer: [
     "$ git merge-base main feature/task-queue",
-    "It prints the newest commit the two histories share: the merge base, which",
-    "is usually where the branch split off."
+    "Git prints the hash of the merge base, the newest commit that both branches",
+    "have. This is usually the commit where the branch started."
   ],
   detail: [
-    "History does not record where a branch was created, because a branch is a",
-    "name and commits do not record names. So git answers a question it can",
-    "compute: the newest commit reachable from both sides. That matches the",
-    "starting point until a merge or a rebase moves it. The creation itself is",
-    "recorded only locally: the oldest entry of `git reflog show",
-    "feature/task-queue` reads “branch: Created from …”, and it expires with the",
-    "rest of the reflog after about 90 days."
+    "Git does not save where a branch started, because a branch is only a name",
+    "for a commit. So git calculates the merge base from the history. After you",
+    "merge `main` into the branch, or rebase the branch, the merge base is newer",
+    "than the commit where the branch started. The reflog of the branch also",
+    "shows where you created the branch. The oldest line of this reflog says",
+    "`branch: Created from …`. But the reflog is only in your repository, and git",
+    "deletes the lines of a reflog after about 90 days."
   ],
   figure: [
-    "              E ── F   (feature/task-queue)",
-    "             /",
-    "A ── B ── C ── D      (main)",
-    "          ↑",
-    "          git merge-base main feature/task-queue",
+    "C1 ── C2 ── C3 ── C4      ← main",
+    "              \\",
+    "               F1 ── F2   ← feature/task-queue",
     "",
-    "git log main..feature/task-queue --oneline | tail -1   its first own commit",
-    "git reflog show feature/task-queue                     the creation, recorded"
+    "git merge-base main feature/task-queue       prints C3",
+    "git log --oneline main..feature/task-queue   lists F2 and F1",
+    "git reflog show feature/task-queue           the last line shows",
+    "                                             where the branch",
+    "                                             started"
   ],
-  proGit:   "Git-Tools-Revision-Selection",
+  proGit:   "Distributed-Git-Maintaining-a-Project",
   bottomUp: "a-commit-by-any-other-name",
+  manual:   "git-merge-base#_description",
   lab:      "Count what the branch would add"
 },
 
@@ -5210,32 +5228,34 @@ const CARDS = [
   level:    "intermediate",
   question: "`git log main...dev` and `git diff main...dev` both take three dots. Do they ask the same question?",
   answer: [
-    "No. `log` lists the commits unique to either side. `diff` shows what `dev`",
-    "changed since it left `main`, measured from their merge base, and ignores",
-    "whatever `main` did meanwhile.",
-    "| log   main...dev   commits on either side, not on both",
-    "| diff  main...dev   merge base → dev: dev's own work"
+    "No. `git log` lists the commits that only one of the two branches has. `git",
+    "diff` shows what `dev` has changed since the merge base, and leaves out what",
+    "`main` has changed since then.",
+    "| git log main...dev     the new commits of both branches",
+    "| git diff main...dev    the changes of dev only"
   ],
   detail: [
-    "A *pull request*, a hosting site's request to merge a branch after review,",
-    "shows this three-dot diff, so the review covers the branch's own work. It",
-    "has one blind spot: a change both branches already hold, such as a fix",
-    "copied with `cherry-pick`. The merge base predates the copy, so the",
-    "three-dot diff still lists the change. `git diff main dev`, with a space or",
-    "two dots, compares the two tips as they stand: `dev`'s work, plus whatever",
-    "`main` did meanwhile shown as undone. A change both sides hold does not",
-    "appear in this diff, while the three-dot form still lists it."
+    "A *pull request* is a request on a hosting site, such as GitHub, to review a",
+    "branch and merge it. A pull request shows the diff with three dots, so the",
+    "reviewers see only the work of the branch. `git diff main dev`, with a",
+    "space, compares the two branches as they are now. So it also shows the new",
+    "work of `main`, as if `dev` had removed it. The two diffs are also different",
+    "when both branches already have the same change, for example a fix that you",
+    "copied with `git cherry-pick`. The diff with three dots still shows this",
+    "fix. The diff with a space does not show it, because the fix is the same on",
+    "both branches."
   ],
   figure: [
-    "        ┌── D1 ── D2      (dev)",
-    "A ── B ─┤",
-    "        └── M1            (main)",
+    "C1 ── C2 ── C3       ← main",
+    "        \\",
+    "         D1 ── D2    ← dev",
     "",
-    "git log  main...dev    D1 D2 M1    unique to either side",
-    "git diff main...dev    B → D2      what dev changed",
-    "git diff main dev      M1 → D2     dev's work, and M1 undone"
+    "git log main...dev     C3, D1 and D2",
+    "git diff main...dev    from C2 to D2: the changes of dev",
+    "git diff main dev      from C3 to D2: the changes of dev,",
+    "                       and the change of C3 removed"
   ],
-  proGit:   "Git-Tools-Revision-Selection",
+  proGit:   "Distributed-Git-Maintaining-a-Project",
   lab:      "Ask what the next promotion really brings"
 },
 
@@ -5244,51 +5264,59 @@ const CARDS = [
   level:    "intermediate",
   question: "Hide merge commits from a log; show *only* the merges?",
   answer: [
-    "`--no-merges` and `--merges`. The second is a quick “what came in this week”",
-    "on a busy branch."
+    "`git log --no-merges` hides the merge commits. `git log --merges` shows only",
+    "the merge commits, so you see quickly which branches were merged."
   ],
   detail: [
-    "A third option often beats both when every feature arrives as a merge:",
-    "`--first-parent` follows only the branch the merges went into, so each",
-    "merged branch appears as one entry. Thousands of commits become a readable",
-    "list."
+    "If your team merges every feature with a merge commit, a third option is",
+    "often better: `--first-parent`. It hides the commits inside the merged",
+    "branches. So you see one entry for each merged branch, and the commits that",
+    "were made directly on `main`. Even a history with thousands of commits",
+    "becomes a short list."
   ],
   figure: [
-    "--no-merges              hide merge commits",
-    "--merges                 only merge commits",
-    "--first-parent main      one entry per merge, inner commits hidden"
+    "git log --no-merges            without merge commits",
+    "git log --merges               only merge commits",
+    "git log --first-parent main    without the commits inside the",
+    "                               merged branches"
   ],
   proGit:   "Git-Basics-Viewing-the-Commit-History",
-  bottomUp: "a-commit-by-any-other-name"
+  bottomUp: "a-commit-by-any-other-name",
+  manual:   "git-log#Documentation/git-log.txt---merges"
 },
 
 {
   stage:    "13 daily practice",
   level:    "intermediate",
-  question: "Read a busy trunk as a list of merges, hiding the commits inside each merged branch?",
+  question: "Read the history of `main` as a list of merges, without the commits inside each merged branch?",
   answer: [
     "$ git log --first-parent main --oneline",
-    "This follows only each merge's first parent."
+    "At each merge commit, git follows only the first parent and ignores the",
+    "second one."
   ],
   detail: [
-    "A merge commit's first parent is the branch you were on, so following it",
-    "reduces each merged branch to a single entry. On a trunk with thousands of",
-    "commits, that gives you a readable weekly summary. Here two branches were",
-    "merged into `main`:",
+    "The first parent of a merge commit is the commit that `main` pointed to",
+    "before the merge. So git lists the commits of `main`, and does not list the",
+    "commits of the merged branch. Here, two branches were merged into `main`:",
     "| C1 ── M1 ──────── M2    ← main",
     "|   \\   │ \\         │",
     "|    A1─┘  B1 ── B2─┘",
-    "`--first-parent` lists M2, M1 and C1, so each merged branch shows up once,",
-    "as its merge commit, and A1, B1 and B2 are left out."
+    "`--first-parent` lists M2, M1 and C1. It hides A1, B1 and B2. Each merged",
+    "branch is in the list once, as its merge commit. C1 is in the list too,",
+    "because it was made directly on `main`."
   ],
   figure: [
-    "full log        every commit from every merged branch",
-    "--first-parent  one entry per merge",
+    "git log main                   all commits, also the commits of",
+    "                               the merged branches",
+    "git log --first-parent main    one entry for each merge, and the",
+    "                               commits made directly on main",
     "",
-    "git log --first-parent main --since=2.weeks --oneline"
+    "the merges of the last week:",
+    "git log --first-parent main --since=7.days --oneline"
   ],
   proGit:   "Git-Tools-Revision-Selection",
-  bottomUp: "a-commit-by-any-other-name"
+  bottomUp: "a-commit-by-any-other-name",
+  manual:   "git-log#Documentation/git-log.txt---first-parent"
 },
 
 {
@@ -5296,23 +5324,28 @@ const CARDS = [
   level:    "intermediate",
   question: "Limit a log to commits touching one directory?",
   answer: [
-    "Everything after `--` is a *pathspec*, a pattern that selects files:",
     "$ git log --oneline -- src/core/",
-    "On a large repository this cuts the log down to what you care about."
+    "Git lists only the commits that changed something in this directory. The",
+    "text after `--` is a *pathspec*, a pattern for files and directories."
   ],
   detail: [
-    "The `--` separates paths from branch names, since a directory and a branch",
-    "can share a name. Pathspecs also take wildcards and exclusions:",
-    "`:(exclude)vendor/` drops a noisy directory. The same syntax works with",
-    "`diff`, `add` and `status`."
+    "The `--` tells git that the text after it is a path and not the name of a",
+    "branch. You need it when a branch and a directory have the same name. A",
+    "pathspec can also contain `*`, which means any text. It can also leave",
+    "something out: `':(exclude)vendor/'` leaves out the directory `vendor`. The",
+    "same patterns work with `git diff`, `git add` and `git status`. For a single",
+    "file, add `--follow`, and git also lists the commits from before the file",
+    "was renamed."
   ],
   figure: [
-    "git log -- src/core/                       one directory",
-    "git log -- '*.py'                        by extension",
-    "git log -- . ':(exclude)vendor/'          everything but vendor",
-    "git log --follow -- src/core/runner.py      follow across renames"
+    "git log -- src/core/                      one directory",
+    "git log -- '*.py'                         all files with this ending",
+    "git log -- . ':(exclude)vendor/'          everything except vendor",
+    "git log --follow -- src/core/runner.py    one file, also from",
+    "                                          before a rename"
   ],
   proGit:   "Git-Basics-Viewing-the-Commit-History",
+  manual:   "gitglossary#def_pathspec",
   lab:      "Take one file back to an older commit"
 },
 
@@ -5322,27 +5355,29 @@ const CARDS = [
   question: "One line in a file makes no sense to you. Who wrote it, when, and in which commit?",
   answer: [
     "$ git blame -L 40,60 src/core/runner.py",
-    "Each line is prefixed with the commit that last touched it, its author and",
-    "its date. `-L` limits the range, since you rarely need the whole file."
+    "In front of each line, git prints the commit that changed the line last, its",
+    "author and its date. `-L 40,60` prints only the lines 40 to 60."
   ],
   detail: [
-    "*Blame* names the *last* commit to touch the line, which is often a reformat",
-    "and not the decision you are looking for. To step past it, blame the parent,",
-    "`git blame <hash>^ -- <file>`, and read the same range again. A repository",
-    "that ran a formatter over everything can list those commits in a file and",
-    "have blame skip them: `git config blame.ignoreRevsFile",
-    ".git-blame-ignore-revs`. GitHub and GitLab use the same file in their blame",
-    "views."
+    "The last change is often only new formatting. In that case, look at the file",
+    "as it was before that commit: `git blame <hash>^ -- <file>`. If one commit",
+    "has formatted all the code, write its full hash into a file with the name",
+    "`.git-blame-ignore-revs`, in the top directory of the repository. GitHub,",
+    "GitLab and git 2.98 or newer then ignore this commit. An older git also",
+    "needs a setting in this repository: `git config blame.ignoreRevsFile",
+    ".git-blame-ignore-revs`."
   ],
   figure: [
-    "git blame -L 40,60 file       just that range",
-    "git blame <hash>^ -- file     the file before that commit touched it",
-    "git blame -w file             ignore whitespace-only changes",
-    "git blame -C file             follow lines moved in from other files",
+    "git blame -L 40,60 <file>      only these lines",
+    "git blame <hash>^ -- <file>    the file before that commit",
+    "git blame -w <file>            ignore changes in spaces",
+    "git blame -C <file>            find lines that were moved from",
+    "                               another file",
     "",
-    ".git-blame-ignore-revs        the formatting commits to skip"
+    ".git-blame-ignore-revs         the commits that git blame ignores"
   ],
   proGit:   "Git-Tools-Debugging-with-Git",
+  manual:   "git-blame#Documentation/git-blame.txt---ignore-revs-filefile",
   lab:      "Trace one line back, and one value that vanished"
 },
 
@@ -5352,35 +5387,35 @@ const CARDS = [
   question: "A constant named `QUEUE_DEPTH` is gone from the codebase. Which commit deleted it?",
   answer: [
     "$ git log -S QUEUE_DEPTH --oneline",
-    "It lists each commit that changed how many times that text appears: the one",
-    "that added it and the one that removed it."
+    "Git lists each commit that changed how many times this text is in the files.",
+    "The oldest commit in the list added the text, and the newest one usually",
+    "deleted it."
   ],
   detail: [
-    "Blame cannot answer this: it reports lines the file still has, and this line",
-    "is gone. `-S`, nicknamed the *pickaxe*, searches the diffs, across every",
-    "file and the whole history, so it needs no path. `-S` counts occurrences, so",
-    "an edit that keeps the count the same does not match. `-G` takes a regular",
-    "expression and matches any commit whose diff adds or removes a line that",
-    "fits it, which catches that edit. Add `-p` to either to see the diffs. Two",
-    "cases return nothing, and neither is an error. Adding a path turns on",
-    "*history simplification*, which can hide the side branch the string was on,",
-    "and `--full-history` brings it back. Merge commits are not diffed by",
-    "default, so a value deleted *while resolving a merge* needs `-m`."
+    "`git blame` cannot find the commit that deleted the text, because it shows",
+    "only the lines that a file still has. `-S` searches the changes of every",
+    "commit in the history of your branch, in all files. With `--all`, it",
+    "searches all branches. If a commit changes the line but keeps the text, `-S`",
+    "does not list it. `-G` lists such a commit. It takes a *regular expression*,",
+    "a pattern for text, and lists every commit that added or removed a line with",
+    "this pattern. In two cases, `-S` finds nothing although the text was once in",
+    "the files. If you add a path, git reads only a part of the history and can",
+    "leave out a merged branch, so add `--full-history`. If the text was deleted",
+    "in a merge commit, add `-m`. Without it, git does not search the changes of",
+    "merge commits."
   ],
   figure: [
-    "git log -S QUEUE_DEPTH          count of the text changed",
-    "git log -G 'QUEUE_.*'           regular expression, any line touched",
-    "git log -S QUEUE_DEPTH -p       and show the diffs",
+    "git log -S QUEUE_DEPTH       the number of times has changed",
+    "git log -G 'QUEUE_.*'        a line with this pattern has changed",
+    "git log -S QUEUE_DEPTH -p    also print the changes",
     "",
-    "blame    → lines that are still there",
-    "pickaxe  → lines that are gone",
-    "",
-    "-S 'X' -- path                  can find NOTHING: the branch was simplified",
-    "-S 'X' --full-history -- path   the branch is back",
-    "-S 'X' -m                       and merge diffs are searched too"
+    "-S finds nothing, although the text was once in the files:",
+    "  you added a path                    add --full-history",
+    "  a merge commit deleted the text     add -m"
   ],
   proGit:   "Git-Tools-Searching",
   bottomUp: "a-commit-by-any-other-name",
+  manual:   "git-log#Documentation/git-log.txt---full-history",
   lab:      "Trace one line back, and one value that vanished"
 },
 
@@ -5389,26 +5424,27 @@ const CARDS = [
   level:    "intermediate",
   question: "Monday morning, and you have to say what you did last week. Ask git.",
   answer: [
-    "$ git log --since=1.week --author=you --oneline",
-    "The command combines two filters: a time window and a person. Both narrow",
-    "the list a bare `git log` would print."
+    "$ git log --author=you --since=\"last monday\" --oneline",
+    "In place of `you`, write your name or your email address, or a part of it.",
+    "Git lists only the commits that pass both tests: you are the author, and the",
+    "commit is not older than last Monday."
   ],
   detail: [
-    "`--since` and `--until` take the same date formats, such as `2.weeks`,",
-    "`\"last monday\"` and `2026-04-01`, and bound the window from either end, so",
-    "`--since=2.weeks --until=1.week` is the week before last. They filter on the",
-    "committer date, and a rebase resets the committer date. So work written a",
-    "month ago and rebased yesterday counts as yesterday's here. To compare,",
-    "`--pretty=format:\"%h %ad %cd %s\" --date=iso` prints both dates side by",
-    "side, with the time, so a rebase made today shows up too."
+    "This command lists only the commits of the branch that you are on. Add",
+    "`--all` to search all branches. `--until` sets the end of the time period.",
+    "Both `--since` and `--until` use the committer date, and a rebase changes",
+    "this date. So a commit that you wrote a month ago and rebased yesterday is",
+    "also in the list. `git log --format=fuller` prints both dates, the author",
+    "date and the committer date."
   ],
   figure: [
-    "--since=1.week                  the last seven days",
-    "--until=2026-04-01              up to a fixed date",
-    "--since=2.weeks --until=1.week  the week before last",
+    "--since=\"last monday\"             from last Monday on",
+    "--until=2026-04-01                up to this date",
+    "--since=14.days --until=7.days    the week before last week",
     "",
-    "--author=name     who wrote it          (author date)",
-    "--committer=name  who made the commit   (committer date, what --since reads)"
+    "--author=<name>       who wrote the change",
+    "--committer=<name>    who made the commit, for example the",
+    "                      person who rebased it"
   ],
   proGit:   "Git-Basics-Viewing-the-Commit-History",
   bottomUp: "a-commit-by-any-other-name"
@@ -5417,28 +5453,28 @@ const CARDS = [
 {
   stage:    "13 daily practice",
   level:    "intermediate",
-  question: "You keep a branch checked out for days, and commits meant for `main` keep landing on it. Stop that at the source?",
+  question: "You work on a branch for days, and commits that belong on `main` are often made on your branch by mistake. How do you prevent this?",
   answer: [
-    "Give the branch a folder of its own and leave `main` checked out in the",
-    "first one:",
+    "Give your branch a directory of its own, and leave `main` checked out in the",
+    "first directory:",
     "$ git switch main",
     "$ git worktree add ../project-topic topic",
-    "| project/         main    scripts and tools commit here",
-    "| project-topic/   topic   your long work"
+    "| project/         main    scripts and other tools commit here",
+    "| project-topic/   topic   your work of many days"
   ],
   detail: [
-    "A *working tree* is the folder that holds the checked-out files. A",
-    "repository starts with one, and `git worktree add` attaches another: a",
-    "second folder with its own HEAD, index and files, over the same commits and",
-    "branches. Nothing is pushed or pulled between the two, and a commit made in",
-    "one shows in the other's `git log` at once. Git keeps a branch to one",
-    "folder. `git switch topic` in the first folder now fails with `fatal:",
-    "'topic' is already used by worktree at ...`, which is also why you switch",
-    "to `main` before adding the folder. A fetch that writes a branch checked",
-    "out in either folder is refused, so `git fetch . topic:main` (stage 09) no",
-    "longer works from the new one. `git worktree list` shows the folders, and",
-    "`git worktree remove ../project-topic` takes the folder away and keeps the",
-    "branch."
+    "A *working tree* is the directory with the checked-out files. A repository",
+    "starts with one, and `git worktree add` adds a second. Each working tree has",
+    "its own HEAD, its own index and its own files, but both use the same commits",
+    "and branches. So you do not have to push or pull between them: `git log",
+    "--all` shows a new commit in both directories at once. A branch can be",
+    "checked out in only one of them. That is why the answer starts with `git",
+    "switch main`. `git switch topic` in the first directory now stops with",
+    "`fatal: 'topic' is already used by worktree at ...`. In the second",
+    "directory, `git fetch . topic:main` (stage 09) stops too, because `main` is",
+    "checked out in the first directory. `git worktree remove ../project-topic`",
+    "deletes the directory and keeps the branch. Git refuses if the directory has",
+    "uncommitted changes or untracked files."
   ],
   figure: [
     "$ git worktree add ../project-topic topic",
@@ -5458,21 +5494,25 @@ const CARDS = [
   level:    "intermediate",
   question: "The rebase succeeded and `git diff` is clean, but your editor still shows the old file. What happened?",
   answer: [
-    "Your editor still has the old version in memory. Git changed the file on",
-    "disk, and your editor has not reloaded it."
+    "Git has changed the file on disk, but your editor still shows the old text,",
+    "which it has in memory. Load the file again in the editor."
   ],
   detail: [
-    "After any command that changes files (switch, rebase, merge, reset, pull),",
-    "assume open editor tabs are out of date. Saving from one writes the old",
-    "content back over what git just produced."
+    "This can happen after every command that changes files, for example `git",
+    "switch`, `git merge`, `git rebase`, `git reset` and `git pull`. Do not save",
+    "the old text in the editor. If you do, it replaces the text that git has",
+    "just written."
   ],
   figure: [
-    "confirm the disk is right:",
-    "  git status --porcelain -- path/to/file",
-    "  no output ⇒ disk matches git, so the editor is out of date",
+    "is the file on disk right?",
+    "  git status --porcelain -- <file>",
+    "  no output: the file on disk is the same as in git, so only",
+    "  the editor shows old text",
     "",
-    "reload:  VS Code \"Revert File\" · vim :e!",
-    "         JetBrains \"Reload from Disk\""
+    "load the file again:",
+    "  VS Code      \"File: Revert File\"",
+    "  vim          :e!",
+    "  JetBrains    \"Reload from Disk\""
   ],
   proGit:   "Appendix-A:-Git-in-Other-Environments-Graphical-Interfaces"
 },
@@ -5482,19 +5522,21 @@ const CARDS = [
   level:    "intermediate",
   question: "In Eclipse you pressed F5 and the sources are *still* stale. Why isn’t a refresh enough?",
   answer: [
-    "F5 refreshes only the workspace's filesystem model, one of four cache",
-    "layers. Open editor buffers and build indexes are not updated."
+    "F5 updates only what Eclipse knows about the files on disk. An open editor",
+    "with unsaved changes keeps its old text, and the results of the last build",
+    "do not change."
   ],
   detail: [
-    "Work through them in order: close and reopen the affected editors, then",
-    "`Project → Clean`, then restart Eclipse. Running git from a terminal,",
-    "outside EGit, leaves one less cache to clear."
+    "Try these steps in this order, and stop when the sources are right. Close",
+    "the file in the editor and open it again. Then run `Project > Clean`, which",
+    "deletes the results of the last build. If this does not help, restart",
+    "Eclipse."
   ],
   figure: [
-    "1  filesystem          ← correct after the git command",
-    "2  workspace model      ← F5 refreshes this",
-    "3  open editor buffers  ← close & reopen",
-    "4  build index / model  ← Project > Clean"
+    "the files on disk             right after the git command",
+    "what Eclipse knows of them    F5",
+    "an open editor                close the file and open it again",
+    "the results of the build      Project > Clean"
   ],
   proGit:   "Appendix-A:-Git-in-Other-Environments-Graphical-Interfaces"
 },
@@ -5504,36 +5546,37 @@ const CARDS = [
   level:    "basics",
   question: "`git status` says “HEAD detached at a1b2c3d”. What does that mean, and what should you do before committing?",
   answer: [
-    "HEAD points straight at a commit with no branch, so new commits would belong",
-    "to no branch. Create one first, and your uncommitted changes come along:",
-    "$ git switch -c feature/whatever"
+    "HEAD points to a commit and not to a branch, so a new commit would be on no",
+    "branch. Create a branch before you commit. With this command, your",
+    "uncommitted changes stay in your files:",
+    "$ git switch -c <new-branch>"
   ],
   detail: [
-    "You get here by moving onto a commit in place of a branch, as `git switch",
-    "--detach a1b2c3d` does. If you already committed while detached, the commits",
-    "are safe for now. While still detached, `git switch -c <name>` puts those",
-    "commits on the new branch. If you have since switched away, `git reflog`",
-    "plus `git branch <name> <hash>` rescues them before git's automatic clean-up",
-    "removes them. With HEAD detached at C2, it points at a commit and at no",
-    "branch:",
+    "You get into this state when you switch to a commit, for example with `git",
+    "switch --detach a1b2c3d`. In this drawing, HEAD is on C2:",
     "| C1 ── C2 ── C3     ← main",
     "|       ↑",
     "|       HEAD",
-    "A new commit then moves only HEAD:",
+    "If you commit now, only HEAD moves:",
     "| C1 ── C2 ── C3     ← main",
     "|         \\",
     "|          X1        ← HEAD",
-    "If you switch away before running `switch -c`, no branch points at X1, and",
-    "the reflog is the only way back to it."
+    "`git switch -c <new-branch>` still helps after this commit, because the new",
+    "branch starts at X1. But if you switch to another branch first, no branch",
+    "has X1. Then find the hash of X1 with `git reflog`, and create a branch",
+    "at X1 with `git branch <new-branch> <hash>`. Do this soon, because after",
+    "some weeks, git deletes commits that are on no branch."
   ],
   figure: [
-    "On branch feature, behind by 3   ← harmless: just out of date",
-    "HEAD detached at a1b2c3d         ← create a branch before committing",
+    "HEAD detached at a1b2c3d",
+    "  create a branch before you commit",
     "",
-    "already committed and switched away:",
-    "  git reflog → git branch <name> <hash>"
+    "you have committed, and then switched to another branch:",
+    "  git reflog                          shows the hash",
+    "  git branch <new-branch> <hash>      saves the commit"
   ],
-  proGit:   "Git-Internals-Git-References"
+  proGit:   "Git-Internals-Git-References",
+  manual:   "git-checkout#DETACHED_HEAD"
 },
 
 {
@@ -5541,22 +5584,31 @@ const CARDS = [
   level:    "intermediate",
   question: "You committed inside a submodule and the commits later vanished. Why?",
   answer: [
-    "A *submodule* is a repository nested inside another, pinned to one commit.",
-    "It checks out that commit with a *detached HEAD* by default, so your commits",
-    "belonged to no branch and were eventually cleaned up."
+    "A *submodule* is a repository inside another repository. The outer",
+    "repository saves the hash of one commit of the submodule, and git checks out",
+    "this commit with a detached HEAD. So your commits were on no branch. The",
+    "next `git submodule update` moved HEAD away from them, and later git deleted",
+    "them."
   ],
   detail: [
-    "Switch to a branch inside the submodule before committing. The parent",
-    "repository records one specific hash, so push the submodule's commits to",
-    "their own remote before pushing the parent. Otherwise anyone pulling the",
-    "parent gets a hash that exists only on your machine."
+    "Switch to a branch in the submodule before you commit there. After that,",
+    "push the submodule first and the outer repository second. The outer",
+    "repository saves only the hash of your new commit. If you push the outer",
+    "repository first, other people get a hash without the commit. With",
+    "`push.recurseSubmodules` set to `check`, git refuses to push the outer",
+    "repository while you have not pushed the commit of the submodule. If your",
+    "commits are gone, look for them in the reflog of the submodule."
   ],
   figure: [
-    "cd submodules/foo",
-    "git switch main          ← attach before committing",
-    "git commit … && git push  ← push the submodule FIRST",
+    "cd libs/foo",
+    "git switch main             before you commit",
+    "git commit …",
+    "git push                    the submodule first",
+    "",
     "cd ../..",
-    "git add submodules/foo && git commit && git push",
+    "git add libs/foo            saves the new hash",
+    "git commit …",
+    "git push                    the outer repository second",
     "",
     "git config --global push.recurseSubmodules check"
   ],
@@ -5568,28 +5620,28 @@ const CARDS = [
   level:    "intermediate",
   question: "You merged `feature` with `--no-ff`, then pressed your editor's sync button. Nobody else had pushed and git reported no error, but the merge commit is gone from `git lg`. What happened?",
   answer: [
-    "The button ran `git pull`, then `git push`. With `pull.rebase` set to",
-    "`true`, that pull is a rebase. A rebase replays ordinary commits and leaves",
-    "merge commits out, and the push sent the result.",
+    "The button ran `git pull`, and then `git push`. With `pull.rebase` set to",
+    "`true`, this pull is a rebase. A rebase copies your commits one by one and",
+    "leaves out merge commits. Then the push sent the result to the server.",
     "| before  C1 ── C2 ────────── M    ← main (HEAD)",
     "|                 \\           │",
     "|                  F1 ── F2 ──┘    ← feature",
     "| after   C1 ── C2 ── F1 ── F2     ← main (HEAD), feature"
   ],
   detail: [
-    "The server had nothing new, so you would expect the pull to do nothing. It",
-    "does nothing when your unpushed commits form a straight line on top of",
-    "`origin/main`: git prints `Current branch main is up to date.` One merge",
-    "commit among them is enough to make git run the rebase anyway. Here F1 and",
-    "F2 already sat in a line on C2, so they kept their hashes and only M was",
-    "left out. M's message went with it. So does any change made in the merge",
-    "commit itself, again with no warning. Two traces remain. The pull printed",
-    "`Successfully rebased and updated refs/heads/main.`, a line an editor may",
-    "show only in its output panel. And the reflog, below, has a rebase right",
-    "after the merge. The words in front of `(start)` are the command that ran,",
-    "so a pull you did not type shows up there too. All this needs a `main` you",
-    "push to yourself. Where pull requests are merged on the server, the merge",
-    "commit reaches you by fetch, and no pull of yours replays it."
+    "The server had nothing new, so you would expect that this pull changes",
+    "nothing. That is true when your unpushed commits are one straight line: git",
+    "prints `Current branch main is up to date.` But if there is a merge commit",
+    "among them, git runs the rebase. In this example, F1 and F2 already came",
+    "directly after C2, so they kept their hashes, and only M was left out. The",
+    "message of M is gone too, and so is every change that you made in the merge",
+    "commit itself. Git gives no warning, but there are two signs. The pull",
+    "printed `Successfully rebased and updated refs/heads/main.`, and some",
+    "editors show this line only in their output window. And the reflog shows a",
+    "rebase that is newer than the merge. In the lines of the rebase, the text",
+    "before `(start)` is the command that ran, so you can also see a pull that",
+    "you did not type. This problem does not happen when your team merges pull",
+    "requests on the server, because then the merge commit comes from the server."
   ],
   figure: [
     "$ git reflog",
@@ -5606,37 +5658,38 @@ const CARDS = [
   level:    "intermediate",
   question: "A pull dropped your merge commit, and the straight history is already on the server. Put the merge back without a force-push?",
   answer: [
-    "Find the merge in the reflog, check that the server has nothing it lacks,",
-    "then go back to it and push:",
+    "Find the merge commit in the reflog. Check that the history of this commit",
+    "has all commits of the server's `main`. Then move your `main` back to the",
+    "merge commit, and push:",
     "$ git reflog",
-    "$ git log --oneline a0a2c14..origin/main    # prints nothing",
+    "$ git log --oneline a0a2c14..origin/main    # no output",
     "$ git reset --hard a0a2c14",
     "$ git push"
   ],
   detail: [
-    "The push is a fast-forward because of M's second parent. The pull left the",
-    "server's `main` on F2, the tip of `feature`, and F2 is what M merged in. So",
-    "M is one commit ahead of the server:",
+    "The push needs no force, because it is a fast-forward. In this example, the",
+    "server's `main` is now on F2, the newest commit of `feature`. M is the merge",
+    "commit. F2 is also the second parent of M, so M comes directly after F2:",
     "| C1 ── C2 ────────── M    ← main (HEAD)",
     "|         \\           │",
     "|          F1 ── F2 ──┘    ← origin/main",
-    "Push before anything pulls. While `pull.rebase` is still `true`, another",
-    "pull drops M again. The reset throws away uncommitted edits, so commit or",
-    "stash them first. It also takes commits made after the pull off the branch.",
-    "Copy those back from the reflog with `git cherry-pick` before you push. If",
-    "the range check lists commits, the server has gone past M: you pushed a",
-    "later commit too, or the pull brought in someone's work and replayed F1 and",
-    "F2 on top of it as copies. A plain push is then rejected. On a shared `main`",
-    "leave the straight history as it is, since a merge commit is not worth a",
-    "force-push there."
+    "Push before you pull again. While `pull.rebase` is `true`, the next pull",
+    "leaves out M again. `git reset --hard` deletes your uncommitted changes, so",
+    "commit or stash them first. The commits that you made after the pull are",
+    "also not on `main` after the reset. Copy them with `git cherry-pick` before",
+    "you push, and use the reflog to find their hashes. If `git log` lists",
+    "commits, the server has commits that M does not have, and the server rejects",
+    "a normal push. In this case, if other people use the server's `main`, leave",
+    "the history as it is. A push with force would do more harm than the missing",
+    "merge commit."
   ],
   figure: [
     "git log --oneline a0a2c14..origin/main",
     "",
-    "prints nothing    M holds all the server has",
-    "                  → reset, then a plain push",
-    "prints commits    the server has gone past M",
-    "                  → a plain push is rejected"
+    "no output       M has all commits of the server:",
+    "                reset, and then a normal push",
+    "some commits    the server has commits that M does not have:",
+    "                the server rejects a normal push"
   ],
   proGit:   "Git-Internals-Maintenance-and-Data-Recovery",
   bottomUp: "doing-a-hard-reset",
@@ -5649,34 +5702,41 @@ const CARDS = [
   question: "Keep replaying your commits on every pull, without losing a merge commit you have not pushed yet?",
   answer: [
     "$ git config --global pull.rebase merges",
-    "Your commits still go on top of what arrived, and a merge commit among them",
-    "is made again there. For a single pull, use `git pull --rebase=merges`."
+    "With this setting, a pull still puts your commits after the new commits from",
+    "the server. If there is a merge commit among your commits, git makes this",
+    "merge again. For a single pull, use `git pull --rebase=merges`."
   ],
   detail: [
-    "With nothing new on the server, M stays as it is and keeps its hash. When a",
-    "teammate's T1 has arrived, F1 and F2 are copied onto it and the copies are",
-    "merged, under M's message:",
+    "M is your merge commit that you have not pushed. If the server has nothing",
+    "new, M stays as it is and keeps its hash. If a teammate has pushed T1, git",
+    "copies F1 and F2, and puts the copies after T1. Then git merges the copies,",
+    "with the message of M:",
     "| C1 ── C2 ── T1 ──────────── M'   ← main (HEAD)",
     "|               \\             │",
     "|                F1'── F2'────┘",
-    "Git runs the merge again and does not copy M's content. A conflict you",
-    "resolved in M therefore stops the pull a second time. `rerere` (stage 07)",
-    "fills in the resolution if it recorded one, and you stage the file and",
-    "continue. A change you added to M outside any conflict is lost. And",
-    "`feature` still points at the original F2, so git does not count it as",
-    "merged. You avoid all three by pushing a merge before you pull again. If the",
-    "push is rejected and the merge is all you have unpushed, redo it: `git reset",
-    "--hard origin/main`, then merge again. `true` is the better value when you",
-    "do not want the merge commit, for example where the server accepts straight",
-    "history only. Set it in that one repository: `git config pull.rebase true`."
+    "Git makes a new merge and does not copy the content of M. This new merge can",
+    "cause three problems. First, if you resolved a conflict in M, the pull stops",
+    "with the same conflict again. If `rerere` (stage 07) has saved your",
+    "resolution, you only have to stage the file and continue. Second, a change",
+    "that you made in M itself is lost. Third, `feature` still points to the",
+    "original F2, so for git, `feature` is not merged. If you push M before your",
+    "next pull, you have none of these problems. If the server rejects the push,",
+    "and the merge is the only work on your `main` that you have not pushed, make",
+    "the merge again. Commit or stash your uncommitted changes first. Then run",
+    "`git fetch`, `git reset --hard origin/main` and `git merge --no-ff feature`.",
+    "If you do not want merge commits, for example because the server accepts",
+    "only a straight history, set `pull.rebase` to `true` for this one",
+    "repository: `git config pull.rebase true`."
   ],
   figure: [
-    "M is a merge commit you have not pushed",
+    "M is a merge commit that you have not pushed",
     "",
-    "pull.rebase   server unchanged   server has new commits",
-    "false         M kept             M kept, plus a new merge",
-    "true          M dropped          M dropped",
-    "merges        M kept             M made again on top"
+    "pull.rebase   the server has      the server has",
+    "              nothing new         new commits",
+    "false         M stays             M stays, and git adds",
+    "                                  one more merge",
+    "true          M is left out       M is left out",
+    "merges        M stays             git makes M again"
   ],
   proGit:   "Git-Branching-Rebasing",
   manual:   "git-pull#Documentation/git-pull.txt---rebasetruemergesfalseinteractive",
@@ -5688,38 +5748,42 @@ const CARDS = [
   level:    "intermediate",
   question: "Your pull request's branch is behind `main`. How do you update it, and why not finish with the editor's sync button?",
   answer: [
-    "If the branch is yours alone, rebase it and force-push:",
+    "If only you use the branch, rebase it, and push with force:",
     "$ git fetch",
     "$ git rebase origin/main",
     "$ git push --force-with-lease --force-if-includes",
-    "If someone else has it too, run `git merge origin/main` and push at once.",
-    "The sync button pulls before it pushes, and that pull can copy `main`'s",
-    "commits onto your branch."
+    "If other people use the branch too, run `git merge origin/main`, and push at",
+    "once. The sync button pulls before it pushes, and this pull can put copies",
+    "of commits from `main` on your branch."
   ],
   detail: [
-    "After the rebase your branch is C1, T1, F1', and the server still holds the",
-    "old F1. Sync pulls that F1 back in. It skips F1', because F1 already makes",
-    "the same change, and replays T1, a teammate's commit from `main`:",
+    "After the rebase, your branch `feature` has C1, T1 and F1'. T1 is a",
+    "teammate's commit from `main`. But the server's `feature` still has the old",
+    "F1. If you press the sync button now, the pull gets the old F1 and puts your",
+    "commits after F1. The pull leaves out F1', because F1 has the same change,",
+    "but it copies T1:",
     "| C1 ── T1         ← origin/main",
     "|   \\",
     "|    F1 ── T1'     ← feature (HEAD), origin/feature",
-    "The push that follows needs no force, so nothing stops it, and the review",
-    "shows T1 as part of your change. After a merge, sync builds the same graph",
-    "when `pull.rebase` is `true`. To repair either, run `git rebase origin/main`",
-    "again, which drops the copy, and force-push as above. Once your own push has",
-    "gone through, sync is harmless, because the server has nothing old to bring",
-    "back. Merging also suits two cases on a branch of your own: a conflict that a",
-    "rebase stops on commit after commit, and a pull request that will be",
-    "squashed into one commit, since the branch's history disappears anyway."
+    "The push after this pull needs no force, so nothing stops it. Then the pull",
+    "request shows T1', the copy of T1, as a part of your work. If you update",
+    "with a merge and then press the button, you also get a copy of T1 when",
+    "`pull.rebase` is `true`. To repair the branch, run `git rebase origin/main`",
+    "again, which leaves out the copy, and push with force as before. After you",
+    "have pushed the update yourself, the sync button does no harm, because the",
+    "server has no old commits any more. A merge can also be the better way on a",
+    "branch of your own: when a rebase stops with the same conflict in many",
+    "commits, or when the pull request will be squashed into one commit, so that",
+    "nobody sees the history of the branch."
   ],
   figure: [
-    "pressing sync before you have pushed the update",
+    "you press sync before you have pushed the update",
     "",
-    "pull.rebase   after a rebase       after a merge",
-    "true          T1 copied            T1 copied",
-    "merges        T1 copied            merge kept",
-    "false         F1 twice, and an     merge kept",
-    "              extra merge"
+    "pull.rebase   after a rebase        after a merge",
+    "true          a copy of T1          a copy of T1",
+    "merges        a copy of T1          no problem",
+    "false         F1 twice, and one     no problem",
+    "              more merge commit"
   ],
   proGit:   "Git-Branching-Rebasing",
   lab:      "Follow the bad hint, and watch what it builds"
@@ -5728,63 +5792,78 @@ const CARDS = [
 {
   stage:    "14 gotchas",
   level:    "intermediate",
-  question: "`--since` combined with `--graph --all` returns a set that looks arbitrary. What is going on?",
+  question: "`git log --graph --all --since=5.days` shows commits that are not connected with each other. Why?",
   answer: [
-    "`--since` cuts the walk short: git follows parents from each starting point",
-    "and stops on a line when it reaches an older commit. `--all` starts from",
-    "every ref, and old branches stop immediately."
+    "`--all` makes git start at the newest commit of every branch. From there,",
+    "git goes back to older commits. On each branch, `--since` stops git at the",
+    "first commit that is too old. So the graph shows the newest commits of each",
+    "branch, but not the older commits that connect the branches. A branch whose",
+    "newest commit is too old is not in the graph at all."
   ],
   detail: [
-    "The results are correct but look wrong. `--graph` adds to the confusion by",
-    "connecting each commit to its nearest shown ancestor, so its lines do not",
-    "always match real parents. Nothing in the repository changes. To debug,",
-    "start from a bare `git log --since=…` and add the display flags back one at",
-    "a time."
+    "Nothing is wrong in your repository. Add `--boundary`, and git also prints",
+    "the first commit that is too old, with an `o` in front of it. In this",
+    "example, C3 is older than five days. C3 connects the two branches:",
+    "$ git log --oneline --graph --all --since=5.days --boundary",
+    "| * 9eaba61 (dev) D2",
+    "| * fb017fd D1",
+    "| | * cc7f35d (HEAD -> main) C5",
+    "| | * 3b7c814 C4",
+    "| |/",
+    "| o 8b53bb4 C3"
   ],
   figure: [
-    "git log --since=2.weeks                       clean, walks HEAD",
-    "git log --since=2.weeks --all --graph         looks arbitrary",
+    "git log --oneline --since=5.days",
+    "     a normal list of your current branch",
     "",
-    "tame it:  --simplify-by-decoration   or   --first-parent"
+    "git log --oneline --since=5.days --all --graph",
+    "     pieces of several branches, without a connection",
+    "",
+    "git log --oneline --since=5.days --all --graph --boundary",
+    "     the same pieces, and the commits that connect them"
   ],
   proGit:   "Git-Basics-Viewing-the-Commit-History",
-  bottomUp: "a-commit-by-any-other-name"
+  bottomUp: "a-commit-by-any-other-name",
+  manual:   "git-log#Documentation/git-log.txt---boundary"
 },
 
 {
   stage:    "14 gotchas",
   question: "A branch is a ref under `refs/heads/`. What else can live under `refs/`, and what does git do with a folder it has no command for?",
   answer: [
-    "Any folder name is allowed, and the folder decides which commands see a ref:",
-    "`heads/` for `git branch`, `tags/` for `git tag` (stage 15), `remotes/` for",
-    "`git branch -r`. A ref in any other folder still keeps its commits alive,",
-    "but no everyday command shows it. To see it, ask git for every ref:",
+    "A *ref* is a name for a commit, and every name under `refs/` is allowed. The",
+    "directory decides which command shows the ref: `refs/heads/` for `git",
+    "branch`, `refs/tags/` for `git tag` (stage 15), and `refs/remotes/` for `git",
+    "branch -r`. Git also keeps the commits of a ref in another directory, but no",
+    "everyday command shows such a ref. The first of these commands lists every",
+    "ref, and the second shows the commits of every ref:",
     "$ git for-each-ref --format='%(refname)'",
     "$ git log --oneline --graph --all"
   ],
   detail: [
-    "Git itself keeps refs outside those folders too: `refs/stash` points at your",
-    "newest stash, and `refs/notes/commits` holds your notes, which are text",
-    "attached to commits. Other programs add folders of their own. GitHub keeps",
-    "every pull request as `refs/pull/<n>/head`, and some AI agents in editors",
-    "keep one checkpoint commit per chat turn under refs such as",
-    "`refs/agents/<session>/checkpoints/turn/<n>`. A program keeps its commits",
-    "under refs because garbage collection deletes commits that nothing reaches.",
-    "Neither push nor clone copies these refs by default, though `git push",
-    "--mirror` does."
+    "Git itself uses other names too. `refs/stash` points to your newest stash,",
+    "and `refs/notes/commits` has your *notes*, texts that you can add to",
+    "commits. Other programs create directories of their own. GitHub saves every",
+    "pull request as `refs/pull/<number>/head`. Some AI agents in editors save a",
+    "commit after each chat turn, which is one question and its answer. Such a",
+    "commit is a *checkpoint*, and the agent gives it a ref such as",
+    "`refs/agents/<session>/checkpoints/turn/<number>`. The programs need these",
+    "refs, because git deletes commits that no ref leads to. `git push` and `git",
+    "clone` do not copy such refs, but `git push --mirror` does."
   ],
   figure: [
     "$ git for-each-ref --format='%(refname)'",
-    "refs/agents/demo/checkpoints/turn/0   ← no everyday command shows it",
-    "refs/heads/main                       ← git branch",
-    "refs/heads/release",
-    "refs/notes/commits                    ← git notes list",
-    "refs/remotes/origin/main              ← git branch -r",
-    "refs/stash                            ← git stash list",
-    "refs/tags/v0.1.0                      ← git tag"
+    "refs/agents/demo/checkpoints/turn/0    no everyday command",
+    "refs/heads/main                        git branch",
+    "refs/heads/release                     git branch",
+    "refs/notes/commits                     git notes list",
+    "refs/remotes/origin/main               git branch -r",
+    "refs/stash                             git stash list",
+    "refs/tags/v0.1.0                       git tag"
   ],
   proGit:   "Git-Internals-Git-References",
   bottomUp: "a-commit-by-any-other-name",
+  manual:   "git-for-each-ref#_description",
   lab:      "Leave commits where no branch command looks"
 },
 
@@ -5793,62 +5872,64 @@ const CARDS = [
   level:    "intermediate",
   question: "`git lg` suddenly draws dozens of commits that sit on no branch, and `git branch` lists nothing new. Where do they come from?",
   answer: [
-    "From refs in a folder of their own. `--all` starts at every ref under",
-    "`refs/`, including ones that are not branches, and some program has started",
-    "keeping commits there. Count the refs per folder, then leave the new folder",
-    "out, with the exclusion written before `--all`:",
+    "A program has started to save commits under refs of its own. A *ref* is a",
+    "name for a commit, and `git lg` uses `--all`, which starts at every ref and",
+    "not only at branches. To find the new directory, count the refs in each",
+    "directory. Then leave out this directory with `--exclude`, and write",
+    "`--exclude` before `--all`:",
     "$ git for-each-ref --format='%(refname)' | cut -d/ -f1-2 | sort | uniq -c",
     "$ git log --oneline --graph --exclude='refs/agents/*' --all"
   ],
   detail: [
-    "A common source is an AI agent in the editor that keeps one checkpoint",
-    "commit per chat turn, under refs such as",
-    "`refs/agents/<session>/checkpoints/turn/<n>`. The graph draws them with",
-    "no label because `--decorate` names only HEAD, branches, remote branches,",
-    "tags and the stash; add `--clear-decorations` to see every name. Three",
-    "mistakes break the filter: an `--exclude` written after `--all` excludes",
-    "nothing, `refs/agents` without the `/*` matches nothing, and zsh stops",
-    "at an unquoted `*` with `no matches found`. Quote it at the prompt; an",
-    "alias needs no quotes. To keep out folders that do not exist yet, name",
-    "what to show instead: `--branches --remotes --tags HEAD`."
+    "Often this program is an AI agent in your editor, which saves a commit after",
+    "each of its answers. The graph shows no name beside these commits, because",
+    "it names only branches, tags, HEAD and the stash. Add `--clear-decorations`",
+    "to see all names. There are three common mistakes. `--exclude` after `--all`",
+    "leaves out nothing. `refs/agents` without `/*` is not the name of a ref, so",
+    "it also leaves out nothing. And without the quotes, zsh stops with `no",
+    "matches found`. You can also name what you want to see, with `--branches",
+    "--remotes --tags HEAD`. Then new directories never appear in the graph."
   ],
   figure: [
-    "git log --exclude='refs/agents/*' --all     one folder out",
-    "git log --branches --remotes --tags HEAD    only these in",
+    "git log --exclude='refs/agents/*' --all     without this directory",
+    "git log --branches --remotes --tags HEAD    only these refs",
     "",
-    "git log --all --exclude='refs/agents/*'     excludes nothing",
-    "git log --exclude=refs/agents --all         excludes nothing"
+    "git log --all --exclude='refs/agents/*'     leaves out nothing",
+    "git log --exclude=refs/agents --all         leaves out nothing"
   ],
-  proGit:   "Git-Internals-Git-References"
+  proGit:   "Git-Internals-Git-References",
+  manual:   "git-log#Documentation/git-log.txt---excludeglob-pattern"
 },
 
 {
   stage:    "14 gotchas",
   question: "Delete every ref under `refs/agents/` in one command. When are the commits they held gone?",
   answer: [
-    "Have `for-each-ref` print one delete instruction per ref, and let",
-    "`update-ref` apply them all together:",
+    "`git for-each-ref` prints one line `delete <ref>` for each ref, and `git",
+    "update-ref` reads these lines and deletes the refs:",
     "$ git for-each-ref --format='delete %(refname)' refs/agents | git update-ref --stdin",
-    "The commits stay stored until a garbage collection finds them unreachable",
-    "and older than its grace period, two weeks by default."
+    "The commits stay in your repository at first. Git deletes them in a *garbage",
+    "collection*, its automatic clean-up, when no ref leads to them any more and",
+    "they are older than two weeks."
   ],
   detail: [
-    "A deleted branch's commits usually remain in the HEAD reflog for thirty",
-    "days, because you made them while on the branch. A program's checkpoints did",
-    "not move HEAD, and a ref in a program's own folder gets no reflog by",
-    "default. So the delete leaves them unreachable at once, protected only by",
-    "the grace period. `git gc --prune=now` skips it. Close the program that",
-    "wrote the refs first: it may be writing objects at that moment, and anything",
-    "it meant to restore from those refs goes with them."
+    "The commits of a deleted branch usually stay longer, for 30 days, because",
+    "the reflog of HEAD still has them. But HEAD never pointed to the program's",
+    "commits, and git writes no reflog for refs in other directories. So git",
+    "keeps these commits only until they are two weeks old. `git gc --prune=now`",
+    "deletes them at once. Before you run this command, close the program,",
+    "because the program could write to the repository at the same time. After",
+    "this command, the program cannot restore anything from these commits."
   ],
   figure: [
-    "$ git cat-file -t 5f7e4d2     ← a checkpoint whose ref is gone",
+    "$ git cat-file -t 5f7e4d2     a commit without a ref",
     "commit",
     "$ git gc --prune=now",
     "$ git cat-file -t 5f7e4d2",
     "fatal: Not a valid object name 5f7e4d2"
   ],
   proGit:   "Git-Internals-Maintenance-and-Data-Recovery",
+  manual:   "git-update-ref#_description",
   lab:      "Delete the folder, and watch the commits outlive it"
 },
 
@@ -5856,34 +5937,34 @@ const CARDS = [
   stage:    "14 gotchas",
   question: "`git fetch` suddenly fails with “some local refs could not be updated”, and names a branch you have not used. What broke?",
   answer: [
-    "A branch name was reused with a slash in it: `hotfix` was deleted on the",
-    "server and `hotfix/typo` pushed in its place. Your old `origin/hotfix`",
-    "blocks the new name, and one blocked ref fails the whole fetch. Delete the",
-    "old ref, then fetch again:",
-    "$ git update-ref -d refs/remotes/origin/hotfix",
-    "$ git fetch"
+    "On the server, someone deleted the branch `hotfix` and pushed a new branch,",
+    "`hotfix/typo`. Your repository still has the old record `origin/hotfix`, and",
+    "git cannot create `origin/hotfix/typo` while this record exists. Delete the",
+    "old record and fetch again, in one command:",
+    "$ git fetch --prune"
   ],
   detail: [
-    "Refs are stored like file paths, and a file named `hotfix` cannot sit beside",
-    "a folder named `hotfix/`, so `origin/hotfix` and `origin/hotfix/typo` cannot",
-    "both exist. The server dropped one and offers the other, and your clone",
-    "still holds the old name. This can fail on a branch you do not use, because",
-    "a fetch updates every branch's ref. `git fetch --prune` removes old names",
-    "and writes the new ones in one command, and with `fetch.prune` set to `true`",
-    "(stage 11) this collision does not happen. Your own branches collide the",
-    "same way: a local branch called `hotfix` blocks creating `hotfix/typo` until",
-    "you delete or rename it."
+    "For git, the name of a ref is like the path of a file. A file `hotfix` and a",
+    "directory `hotfix/` cannot be in the same place, so `origin/hotfix` and",
+    "`origin/hotfix/typo` cannot exist at the same time. The fetch still updates",
+    "your records of the other branches. But it ends with an error, so a `git",
+    "pull` stops after the fetch and does not change your branch, even if you",
+    "never use `hotfix`. If you set `fetch.prune` to `true` (stage 11), this",
+    "problem does not happen. Your own branches have the same rule: while you",
+    "have a branch `hotfix`, you cannot create `hotfix/typo`."
   ],
   figure: [
     "$ git fetch",
     "error: some local refs could not be updated; try running",
     " 'git remote prune origin' to remove any old, conflicting branches",
-    " ! [new branch]  hotfix/typo -> origin/hotfix/typo  (unable to update local ref)",
+    " ! [new branch]  hotfix/typo -> origin/hotfix/typo",
+    "                 (unable to update local ref)",
     "",
-    "origin/hotfix       ← you hold it; deleted on the server",
-    "origin/hotfix/typo  ← the server offers it; blocked by the line above"
+    "origin/hotfix         your old record of a deleted branch",
+    "origin/hotfix/typo    the record that git cannot create"
   ],
   proGit:   "Git-Internals-Git-References",
+  manual:   "git-fetch#Documentation/git-fetch.txt---prune",
   lab:      "The fetch that fails over an unrelated branch"
 },
 

@@ -2608,32 +2608,35 @@ const LAB = [
   title: "Read a branch straight off the disk",
   level: "intermediate",
   task: [
-    "A branch name is a *ref*: a name stored under `.git` that holds one",
-    "commit hash. Print the file that says which branch you are on and the",
-    "file that holds `main`'s hash. Then ask git for `main`'s hash the usual",
-    "way and compare the two."
+    "A branch is only a name for a commit, and git usually saves each name in a",
+    "small file. Such a name is called a *ref*. Print the file `.git/HEAD`, which",
+    "says on which branch you are. Then print the file of `main`, in the",
+    "directory `.git/refs/heads`. Compare the content of this file with the hash",
+    "that `git rev-parse main` prints."
   ],
   solution: [
     "cat .git/HEAD                 # ref: refs/heads/main",
-    "cat .git/refs/heads/main      # forty hex characters: main's commit",
-    "git rev-parse main            # the same forty",
-    "ls .git/refs/heads            # main  release: one file per branch",
+    "cat .git/refs/heads/main      # 40 characters: the hash of the newest commit on main",
+    "git rev-parse main            # the same hash",
+    "ls .git/refs/heads            # main  release: one file for each branch",
     "",
-    "# no file there? git gc, git's clean-up command, packs refs into one file,",
-    "# .git/packed-refs. A repository in the newer reftable format keeps none as",
-    "# files at all. Both are normal; git rev-parse --show-ref-format names yours"
+    "# If your repository has no such file, this is normal. git gc, the clean-up command of git, may",
+    "# have moved the refs into one file, .git/packed-refs. Or your repository uses the newer format",
+    "# reftable, which never saves one file for each ref. git rev-parse --show-ref-format prints the",
+    "# format of your repository"
   ]
 },
 
 {
   title: "Make a branch by writing its ref",
   task: [
-    "If a branch is only a ref, writing the ref should be enough to make one.",
-    "Create a branch called `scratch` at your current commit with the",
-    "low-level command that writes refs, not with `git branch` or",
-    "`git switch`, and check that `git branch` lists it. Then delete it the",
-    "same way. `git help -a` lists the low-level commands: the small ones the",
-    "everyday commands are built from."
+    "If a branch is only a ref, you can create a branch without `git branch` and",
+    "`git switch`. Git has *low-level commands*, small commands that the everyday",
+    "commands are built from. One of them is `git update-ref`. You give it the",
+    "full name of a ref and a commit, and it writes the ref. The full name of a",
+    "branch starts with `refs/heads/`. Create a branch `scratch` at your current",
+    "commit in this way, and check that `git branch` lists it. Then delete",
+    "`scratch` with `git update-ref` too (`git update-ref -h` lists the options)."
   ],
   solution: [
     "git update-ref refs/heads/scratch HEAD",
@@ -2643,8 +2646,8 @@ const LAB = [
     "git update-ref -d refs/heads/scratch",
     "git branch                    # main, release",
     "",
-    "# update-ref asks no questions. Pointed at refs/heads/main it would move",
-    "# main without a word, but git branch main refuses:",
+    "# A low-level command does not stop you when you make a mistake. git update-ref refs/heads/main",
+    "# <commit> moves main immediately. git branch main <commit> refuses:",
     "# fatal: a branch named 'main' already exists"
   ]
 },
@@ -2652,100 +2655,114 @@ const LAB = [
 {
   title: "Leave commits where no branch command looks",
   task: [
-    "Some AI agents in code editors save a checkpoint after each chat turn: a",
-    "commit made without moving any branch. Git eventually deletes commits that",
-    "no ref leads to, so each checkpoint gets a ref in the agent's own folder,",
-    "such as `refs/agents/<session>/checkpoints/turn/<n>`. Make two of your own.",
-    "Write a commit with HEAD's tree (git's record of its files, as in act IV) and",
-    "HEAD as its parent, and point `refs/agents/demo/checkpoints/turn/0` at it;",
-    "then a second commit on top of that one, under `turn/1`. No `git commit` and",
-    "no `git switch`: the low-level commands again. Then compare what `git branch`,",
-    "`git status`, the `--all` graph and `git for-each-ref` each report."
+    "Some AI agents in code editors save a commit after each chat turn (one",
+    "question and its answer). Such a commit is a *checkpoint*, and it is on no",
+    "branch. Git deletes commits that no ref leads to, so the agent creates a ref",
+    "for each checkpoint, in a directory of its own. Make two such checkpoints,",
+    "without `git commit` and `git switch`. The low-level command `git",
+    "commit-tree` makes a commit from a tree (git's record of the files, see act",
+    "IV), a parent (`-p`) and a message (`-m`), and prints the hash of the new",
+    "commit. It does not create a ref, so write each ref with `git update-ref`,",
+    "as in the previous step. The first checkpoint has the tree of HEAD, which",
+    "you write as `\"HEAD^{tree}\"`, and HEAD as its parent. Its ref is",
+    "`refs/agents/demo/checkpoints/turn/0`. The second checkpoint has the same",
+    "tree, and the first checkpoint as its parent. Its ref is",
+    "`refs/agents/demo/checkpoints/turn/1`. Which of these commands show the",
+    "checkpoints: `git branch`, `git status`, `git log --oneline --graph --all`",
+    "and `git for-each-ref`?"
   ],
   solution: [
     "C0=$(git commit-tree -p HEAD -m \"checkpoint turn 0\" \"HEAD^{tree}\")",
     "git update-ref refs/agents/demo/checkpoints/turn/0 $C0",
     "C1=$(git commit-tree -p $C0 -m \"checkpoint turn 1\" \"HEAD^{tree}\")",
     "git update-ref refs/agents/demo/checkpoints/turn/1 $C1",
-    "#   commit-tree writes a commit and prints its hash, and moves nothing. C0=",
-    "#   keeps that hash in a shell variable, and $C0 reads it. \"HEAD^{tree}\" names",
-    "#   HEAD's tree, quoted so the shell leaves the ^ and the braces alone",
+    "#   C0=$(...) saves the hash that the command prints in a shell variable, and $C0 reads the",
+    "#   variable. The quotes stop the shell from changing the ^ and the braces",
     "",
     "git branch                    # main, release: nothing new",
-    "git status -sb                # ## main: nothing changed anywhere",
+    "git status -sb                # ## main: nothing new",
     "git log --oneline --graph --all -3",
     "# * d4103d8 checkpoint turn 1",
     "# * 5f7e4d2 checkpoint turn 0",
-    "#   no label on either, since no branch points there. (your hashes will",
-    "#   differ.)",
+    "#   The graph shows the checkpoints, but no name beside them, because no branch points to them.",
+    "#   (Your hashes are different.)",
     "git for-each-ref --format='%(refname)'",
     "# refs/agents/demo/checkpoints/turn/0",
     "# refs/agents/demo/checkpoints/turn/1",
     "# refs/heads/main",
     "# refs/heads/release",
     "",
-    "# --all starts at every ref under refs/, so the graph finds them;",
-    "# git branch reads only refs/heads/. Decorations are the names git prints in",
-    "# brackets beside a commit: add --clear-decorations to the log to see the",
-    "# refs' names on the two commits"
+    "# --all starts at every ref, so the graph shows the checkpoints. git branch lists only the refs",
+    "# in refs/heads/. The names in brackets beside a commit are called decorations. If you add",
+    "# --clear-decorations, git log also prints the names of the two new refs"
   ]
 },
 
 {
   title: "Hide them from the graph, two ways",
   task: [
-    "Draw the `--all` graph again without the checkpoints: once by naming the",
-    "folder to leave out, once by naming only what you want to see. Then find",
-    "out what happens when the exclusion comes after `--all`, and when it",
-    "names the folder without a wildcard (`*`, which stands for any text)."
+    "Draw the graph again, but without the checkpoints. There are two ways. You",
+    "can leave out their directory with `--exclude='refs/agents/*'`, where `*`",
+    "means any text. Or you can replace `--all` with the refs that you want to",
+    "see: `--branches`, `--remotes`, `--tags` and `HEAD`. `--remotes` means the",
+    "branches of a server, and `--tags` means fixed names for commits. You do not",
+    "have any of them yet. Try both ways. Then make two mistakes on purpose:",
+    "write `--exclude` after `--all`, and write `--exclude=refs/agents`, without",
+    "`/*`. What does the graph show each time?"
   ],
   solution: [
     "git log --oneline --graph --exclude='refs/agents/*' --all -3",
     "git log --oneline --graph --branches --remotes --tags HEAD -3",
-    "#   neither shows the checkpoints: both start at your newest commit on a",
-    "#   branch. --remotes (branches on a server) and --tags (fixed names on commits)",
-    "#   match nothing yet: the lab has neither",
+    "#   Neither graph shows the checkpoints. --remotes and --tags find nothing in this repository,",
+    "#   and git prints no error",
     "",
     "git log --oneline --graph --all --exclude='refs/agents/*' -3",
-    "#   the checkpoints are back: --exclude applies only to the next --all,",
-    "#   --branches, --tags or --remotes",
+    "#   The checkpoints are back. --exclude has an effect only on an option that comes after it,",
+    "#   such as --all or --branches",
     "git log --oneline --graph --exclude=refs/agents --all -3",
-    "#   back again: without a wildcard the pattern must match a whole ref",
-    "#   name, and no ref is called refs/agents",
+    "#   The checkpoints are back again. Without the *, you name one ref, and there is no ref with",
+    "#   the name refs/agents",
     "",
-    "# zsh needs the quotes: it stops at an unquoted * with \"no matches found\"",
-    "# (other shells pass the * through to git)"
+    "# In zsh, you need the quotes. Without them, zsh stops with \"no matches found\". Other shells",
+    "# give the * to git"
   ]
 },
 
 {
   title: "Delete the folder, and watch the commits outlive it",
   task: [
-    "Keep the hash of `turn/0` in a shell variable. Then delete every ref",
-    "under `refs/agents/` in one command, without typing their names. Show",
-    "that git still has the commit, then make git throw it away for good and",
-    "show that it is gone."
+    "`git rev-parse refs/agents/demo/checkpoints/turn/0` prints the hash of the",
+    "first checkpoint. Save this hash in a shell variable, with `KEEP=$(…)`. Then",
+    "delete all refs in `refs/agents/` with one command, and do not type their",
+    "names. `git update-ref --stdin` reads lines such as `delete <ref>`, and `git",
+    "for-each-ref` can print these lines with `--format`, where `%(refname)`",
+    "means the name of the ref. With `|`, you send the output of one command to",
+    "another command. Check with `git cat-file -t` that git still has the commit:",
+    "it prints `commit`, or an error if there is no such commit. Close your",
+    "editor and every other program that could write to this repository. Then",
+    "delete the commit from the repository with `git gc --prune=now`, and check",
+    "again."
   ],
   solution: [
     "KEEP=$(git rev-parse refs/agents/demo/checkpoints/turn/0)",
     "",
     "git for-each-ref --format='delete %(refname)' refs/agents | git update-ref --stdin",
-    "#   the format prints one \"delete <ref>\" line per ref, | passes them on, and",
-    "#   --stdin makes update-ref read them",
-    "git for-each-ref refs/agents  # prints nothing: the refs are gone",
-    "git cat-file -t $KEEP   # -t prints its kind: commit. No ref, but still stored",
+    "#   git for-each-ref prints one line \"delete <ref>\" for each ref, and | sends the lines to",
+    "#   git update-ref",
+    "git for-each-ref refs/agents  # no output: the refs are deleted",
+    "git cat-file -t $KEEP         # commit: git still has it, although no ref leads to it",
     "",
-    "# git gc deletes commits that no ref or reflog entry leads to, once they are two",
-    "# weeks old. --prune=now skips the wait. Use it only when no other program is",
-    "# writing to the repository: close any editor that has it open",
+    "# git gc deletes commits that no ref and no reflog leads to, when they are older than two weeks.",
+    "# With --prune=now, it does not wait. Run this only when no other program is writing to the",
+    "# repository, so close your editor first",
     "git gc --prune=now",
     "git cat-file -t $KEEP",
     "# fatal: git cat-file: could not get object info",
     "",
-    "# no reflog entry kept them longer: they did not move HEAD, and a ref in a",
-    "# program's own folder gets no reflog by default. gc packed your branch",
-    "# files too: cat .git/refs/heads/main now fails, the case the first step",
-    "# of this act warned about"
+    "# No reflog had these commits, because HEAD never pointed to them, and git writes no reflog for",
+    "# refs in a directory such as refs/agents/. git gc has also moved your branches into the file",
+    "# .git/packed-refs, so cat .git/refs/heads/main now prints an error. The first step of this act",
+    "# explains why"
   ]
 },
 
