@@ -1431,26 +1431,28 @@ const CARDS = [
   level:    "basics",
   question: "What is a remote?",
   answer: [
-    "Another copy of the repository, usually on a server, that yours knows by",
-    "name. The name stands for a URL in your config. Everything in this stage",
-    "moves commits between the two copies."
+    "Another copy of the repository, usually on a server. Your repository saves a",
+    "short name for it, and that name stands for the copy's address, a URL. This",
+    "stage is about moving commits between the two copies."
   ],
   detail: [
-    "The copies are equals: each holds commits and branches, and a server's copy",
-    "is special only because a team agreed to treat it so. *Fetching* copies its",
-    "new commits to you. *Pushing* copies yours to it and moves its branch. Your",
-    "repository also remembers where the other side's branches stood, under names",
-    "like `origin/main` (`origin` is the usual name for the server's copy), and",
-    "updates them when you fetch. Neither side changes the other until you run",
-    "one of these commands."
+    "Each copy is a full repository, with its own commits and branches. The one",
+    "on the server is special only because a team agrees to use it as the common",
+    "copy. To *fetch* means to copy the server's new commits into your",
+    "repository. To *push* means to copy your new commits to the server, and to",
+    "move the server's branch to your newest commit. Git copies nothing between",
+    "your repository and the server until you run one of these commands. Your",
+    "repository also keeps a record of where the server's branches were at your",
+    "last fetch or push. The records have names such as `origin/main`, because",
+    "`origin` is the usual name for the copy on the server."
   ],
   figure: [
-    "your repository                their repository (“origin”)",
-    "  commits + branches ── push ──▶ commits + branches",
+    "your repository                   the copy on the server (origin)",
+    "  commits, branches  ── push ──▶    commits, branches",
     "                     ◀─ fetch ──",
-    "  origin/*  ← where their branches stood at your last fetch",
+    "  origin/main   ← where the server's main was at your last fetch",
     "",
-    "git remote -v      the names and URLs yours knows"
+    "git remote -v   lists the remotes that your repository knows"
   ],
   proGit:   "Git-Basics-Working-with-Remotes",
   lab:      "Connect and make the first push"
@@ -1462,33 +1464,36 @@ const CARDS = [
   question: "Get your own copy of a repository that already exists on a server?",
   answer: [
     "$ git clone git@example.com:repos/taskrunner.git",
-    "One command creates the directory, sets up the repository, records the",
-    "server as the remote `origin`, downloads all the history, and puts the files",
-    "of the default branch, the one the server names for new clones, usually",
-    "`main`, in your working tree. The result is called a *clone*."
+    "Git creates a directory with a new repository in it, saves the server's",
+    "address under the name `origin`, and downloads the whole history. Then it",
+    "creates a *local* branch `main`, a branch of your own, and puts the files of",
+    "that branch into your working tree. The new repository is called a *clone*."
   ],
   detail: [
-    "Use `clone` when the project already exists, and `init` only to start a new",
-    "one. The `git@host:path` address uses *SSH*, a secure way to log in to a",
-    "server, which stage 12 covers. Every branch on the server becomes a",
-    "*remote-tracking branch* in your clone, such as `origin/dev`. It records",
-    "where the server's branch stood, and you do not commit on it. Only the",
-    "default branch gets a local branch. Cloning a server that has `main` and",
-    "`dev` gives you:",
+    "Use `git clone` when the project already exists, and `git init` only to",
+    "start a new one. An address like `git@example.com:repos/…` uses *SSH*, a",
+    "secure way to log in to a server. That is all you need to know about SSH for",
+    "now. The rest is in stage 12. Git creates a local branch only for the",
+    "server's *default branch*, usually `main`. For every branch on the server,",
+    "the clone keeps a record of where that branch was at your last fetch, such",
+    "as `origin/dev`. Such a record is called a *remote-tracking branch*, and you",
+    "do not commit on it. If the server has `main` and `dev`, your clone looks",
+    "like this:",
     "| C1 ── C2 ── C3      ← main (HEAD), origin/main",
     "|         \\",
     "|          D1         ← origin/dev",
-    "plus `origin/HEAD`, which records the server's default branch. Run `git",
-    "switch dev` when you want a local `dev` as well."
+    "If you also want a local `dev`, run `git switch dev`. The clone has one more",
+    "record, `origin/HEAD`: it says which branch is the server's default."
   ],
   figure: [
-    "git clone <url>   does all of this at once:",
+    "git clone <url>   does all of this:",
     "",
     "  mkdir repo/                        the directory",
     "  git init                           the repository",
-    "  git remote add origin <url>        the link to the server",
-    "  git fetch                          all history",
-    "  git switch -c main --track …       a local branch paired with origin/main"
+    "  git remote add origin <url>        the server's address",
+    "  git fetch                          the whole history",
+    "  git switch -c main --track …       a local main, paired with",
+    "                                     the server's main"
   ],
   proGit:   "Git-Basics-Getting-a-Git-Repository",
   lab:      "Clone it as if you were someone else"
@@ -1499,16 +1504,17 @@ const CARDS = [
   level:    "basics",
   question: "What is `origin`, and how do you see where it points?",
   answer: [
-    "A short name for a remote's URL. It is the name `clone` gives by default,",
-    "and nothing else about it is special.",
+    "The usual name for a remote. `git clone` gives this name to the server that",
+    "you cloned from. Git also uses `origin` when nothing else says which remote",
+    "to use. This command lists every remote with its URL:",
     "$ git remote -v"
   ],
   detail: [
-    "A repository can have several remotes, such as `origin` for your copy on a",
-    "server and `backup` for a second place you push to. Each is a name plus a",
-    "URL. `git remote rename` changes the name and `git remote set-url` changes",
-    "the URL. GitHub, a website that hosts git repositories, is a common place",
-    "for `origin`."
+    "A repository can have several remotes. In this example, `origin` is on",
+    "GitHub, a website that stores git repositories, and `backup` is a second",
+    "server to which you also push. Git prints two lines for each remote, because",
+    "the URL for a push can be different from the URL for a fetch. `git remote",
+    "rename` changes a remote's name, and `git remote set-url` changes its URL."
   ],
   figure: [
     "$ git remote -v",
@@ -1524,21 +1530,26 @@ const CARDS = [
 {
   stage:    "05 sync basics",
   level:    "basics",
-  question: "You started with `git init`. Connect your repository to a server, then check the connection?",
+  question: "You started with `git init`. Connect your repository to a server, then check the address you saved?",
   answer: [
     "$ git remote add origin git@example.com:repos/taskrunner.git",
-    "$ git remote -v"
+    "$ git remote -v",
+    "The first command saves the server's address under the name `origin`. The",
+    "second shows you what is saved."
   ],
   detail: [
-    "The URL reads `user@host:path`, where the colon separates the host from the",
-    "path. With no leading slash, the path is relative to that user's home",
-    "directory, which is shorter to type and survives a move of the home",
-    "directory. `origin` is only a conventional name; `git remote rename` changes",
-    "it."
+    "The address has the form `user@host:path`: a user name on the server, the",
+    "server, and the repository's directory there. If the path does not start",
+    "with `/`, it starts in the home directory of that user. Neither command",
+    "contacts the server. So if the address is wrong, you see an error only at",
+    "your first fetch or push."
   ],
   figure: [
-    "git@example.com:/srv/repos/repo.git   absolute",
-    "git@example.com:repos/repo.git        relative to ~"
+    "git@example.com:repos/taskrunner.git",
+    "                ↑ starts in the home directory of the user git",
+    "",
+    "git@example.com:/srv/repos/taskrunner.git",
+    "                ↑ with a /, it is the full path on the server"
   ],
   proGit:   "Git-Basics-Working-with-Remotes",
   lab:      "Connect and make the first push"
@@ -1549,34 +1560,34 @@ const CARDS = [
   level:    "basics",
   question: "What is `origin/main`, and why can it be out of date?",
   answer: [
-    "A *remote-tracking branch*: your local record of where the server's `main`",
-    "stood at your last fetch. It does not show the server's current state."
+    "A *remote-tracking branch*: your own record of where the server's `main` was",
+    "at your last fetch or push. If a colleague pushes after that, the server's",
+    "`main` moves, and your record does not."
   ],
   detail: [
-    "Git compares your branch with this record whenever it counts how far ahead",
-    "or behind you are, so that count is only as fresh as your last fetch. `git",
-    "status` can report “up to date” while the server has moved. Here the server",
-    "got two new commits after your last fetch:",
+    "`git status` compares your `main` with `origin/main`. It does not ask the",
+    "server, so it can say “up to date” although the server has newer commits. In",
+    "this example, the server got C3 and C4 after your last fetch:",
     "| server:  C1 ── C2 ── C3 ── C4   ← main",
     "| yours:   C1 ── C2               ← main (HEAD), origin/main",
-    "`git status` compares `main` with `origin/main`. Both point at C2, so it",
-    "says up to date. Once `git fetch` has updated `origin/main`, the same",
-    "command says behind 2:",
+    "Your `main` and `origin/main` are both on C2, so `git status` says “up to",
+    "date”. After `git fetch`, `origin/main` is on C4. Then `git status` says",
+    "that your `main` is 2 commits behind `origin/main`:",
     "| yours:   C1 ── C2 ── C3 ── C4   ← origin/main",
     "|                ↑",
     "|                main (HEAD)",
-    "`git branch -r` lists your remote-tracking branches, and `git branch -a`",
-    "lists them with your local ones."
+    "`git branch -r` lists your remote-tracking branches. `git branch -a` lists",
+    "them together with your local branches."
   ],
   figure: [
-    "main on the server     the real thing",
+    "main on the server     moves when someone pushes",
     "     │",
-    "     │  copied ONLY by a fetch",
+    "     │  copied only when you fetch or push",
     "     ▼",
     "origin/main            your record of it",
     "main                   your branch",
     "",
-    "ahead/behind compares main with origin/main and never asks the server"
+    "git status compares main with origin/main, and never asks the server"
   ],
   proGit:   "Git-Branching-Remote-Branches",
   lab:      "See what is incoming before you take it"
@@ -1587,21 +1598,24 @@ const CARDS = [
   level:    "basics",
   question: "`fetch` vs `pull`?",
   answer: [
-    "`fetch` downloads new commits and updates `origin/main` without changing",
-    "your branch, so you can look first. `pull` runs a fetch and then merges."
+    "`git fetch` downloads the server's new commits and updates `origin/main`. It",
+    "does not change your branch or your files. `git pull` does a fetch, and then",
+    "also merges the new commits into your branch."
   ],
   detail: [
-    "The two-step version helps when `main` has moved a lot: fetch, read `git log",
-    "HEAD..origin/main` to see what is arriving, then merge. The two dots make a",
-    "*range*: the commits `origin/main` has that `HEAD` does not. Nothing you",
-    "fetch changes your files until you merge it."
+    "If you want to read the new commits before they change your files, fetch",
+    "first and merge later. After the fetch, `git log HEAD..origin/main` lists",
+    "the commits that a merge would add to your branch. The two dots make a",
+    "*range*: the commits that `origin/main` has and `HEAD` does not. When you",
+    "are ready, `git merge origin/main` brings them into your branch."
   ],
   figure: [
-    "fetch:  server ──▶ origin/main                (branch unchanged)",
-    "pull :  server ──▶ origin/main ──▶ main       (merged)",
+    "fetch:  server ──▶ origin/main                (your branch stays)",
+    "pull :  server ──▶ origin/main ──▶ main       (your branch moves)",
     "",
     "git fetch",
-    "git log HEAD..origin/main --oneline    ← what is about to arrive"
+    "git log HEAD..origin/main --oneline    ← what a merge would bring",
+    "git merge origin/main"
   ],
   proGit:   "Git-Basics-Working-with-Remotes",
   lab:      "See what is incoming before you take it"
@@ -1612,36 +1626,36 @@ const CARDS = [
   level:    "basics",
   question: "What does `git pull` do?",
   answer: [
-    "Two commands in one: **fetch**, then **merge**. The fetch updates",
-    "`origin/main` from the server, and the merge brings that into the branch you",
-    "are on."
+    "It runs two commands: **fetch**, then **merge**. The fetch updates",
+    "`origin/main` from the server. The merge then brings the new commits into",
+    "the branch you are on."
   ],
   detail: [
-    "A fetch changes nothing in your working tree, so you can run it at any time.",
-    "The merge can fast-forward, make a merge commit, or stop on a *conflict*,",
-    "where both sides changed the same lines (stage 06). When only the server has",
-    "new commits, plain `git pull` fast-forwards. When both sides have new",
-    "commits, it stops and asks you to choose how to combine them, and `git pull",
-    "--no-rebase` chooses a merge. (The other choice, a rebase, replays your",
-    "commits on top of theirs; see stage 07.) Say you committed L1 while a",
-    "colleague pushed S1. The fetch moves only `origin/main`:",
+    "If only the server's branch has new commits, the merge is a fast-forward. If",
+    "your branch and the server's branch both have new commits, `git pull` stops",
+    "and asks how you want to combine them. `git pull --no-rebase` tells git to",
+    "merge. (The other way is a *rebase*. You do not need that yet. It comes in",
+    "stage 07.) In this example, you committed L1 while a colleague pushed S1.",
+    "The fetch moves only `origin/main`:",
     "| C1 ── C2 ── L1          ← main (HEAD)",
     "|         \\",
     "|          S1             ← origin/main",
-    "Then the merge step merges `origin/main` into your branch:",
+    "Then `--no-rebase` merges `origin/main` into your branch:",
     "| C1 ── C2 ── L1 ── M     ← main (HEAD)",
     "|         \\         │",
     "|          S1 ──────┘     ← origin/main",
-    "If you had no local commit L1, there would be nothing to merge, and the",
-    "second step would just move `main` forward to S1."
+    "A merge can also stop with a *conflict*, if both branches changed the same",
+    "lines in different ways. You do not need to resolve one yet. That comes in",
+    "stage 06."
   ],
   figure: [
-    "git pull  ≡  git fetch  +  git merge origin/main",
+    "git pull  =  git fetch, then git merge origin/main",
     "",
-    "step 1  safe: updates origin/main only",
-    "step 2  a real merge: fast-forward, merge commit or conflict"
+    "git fetch                updates origin/main, not your branch or files",
+    "git merge origin/main    changes your branch and your files"
   ],
   proGit:   "Git-Basics-Working-with-Remotes",
+  manual:   "git-pull#Documentation/git-pull.txt---no-rebase",
   lab:      "See what is incoming before you take it"
 },
 
@@ -1651,29 +1665,30 @@ const CARDS = [
   question: "Send your local commits up to the remote?",
   answer: [
     "$ git push",
-    "This uploads the commits on your current branch and moves the server's",
-    "branch to match yours."
+    "This copies the new commits of the branch you are on to the server, and",
+    "moves the server's branch to the same commit as yours."
   ],
   detail: [
-    "A push sends the branch you are on and nothing else, so other branches stay",
-    "local until you push them. Plain `git push` also needs your branch paired",
-    "with one on the server. A clone's default branch already is, and a later",
-    "card in this stage covers a new branch. It refuses when the server holds",
-    "commits you lack, because accepting would throw those commits away. The fix",
-    "is to bring them in first, then push. A successful push also updates",
-    "`origin/main`, since git now knows where the server's branch is:",
+    "`git push` sends only the branch you are on. Git has to know which branch on",
+    "the server is paired with your branch. For the `main` that you got from `git",
+    "clone`, git knows that already. For a new branch, you tell git once: the",
+    "question about `-u`, later in this stage, shows how. If the server's branch",
+    "has commits that you do not have, the server refuses the push, because the",
+    "push would remove those commits from the branch. In that case, get those",
+    "commits first, and then push again. After a push, git also updates",
+    "`origin/main`, because it now knows where the server's branch is:",
     "| before:  C3 ── C4 ── C5   ← main (HEAD)",
     "|          ↑",
     "|          origin/main",
     "| after:   C3 ── C4 ── C5   ← main (HEAD), origin/main"
   ],
   figure: [
-    "before:  local main ──▶ C5      server main ──▶ C3",
-    "after :  local main ──▶ C5      server main ──▶ C5",
+    "before:  your main ──▶ C5      the server's main ──▶ C3",
+    "after :  your main ──▶ C5      the server's main ──▶ C5",
     "",
     "$ git push",
     " ! [rejected]  main -> main (fetch first)",
-    "   ↑ the server has commits you lack: bring them in, then push"
+    "   ↑ the server has commits that you do not have"
   ],
   proGit:   "Git-Basics-Working-with-Remotes",
   lab:      "Push a change from the clone"
@@ -1684,21 +1699,24 @@ const CARDS = [
   level:    "basics",
   question: "`git push` is rejected with `fetch first`. What now?",
   answer: [
-    "The server has commits you lack. Bring them in with a merge, then push:",
+    "The server has commits that you do not have. Get those commits and merge",
+    "them, then push again:",
     "$ git pull --no-rebase",
     "$ git push"
   ],
   detail: [
-    "This is the normal case: a colleague pushed while you were working. Plain",
-    "`git pull` stops here, because both sides have new commits and it wants to",
-    "know how to combine them; `--no-rebase` says to merge. `git push` also has a",
-    "force option that overwrites the server's branch, and here it would delete",
-    "their commits. Stage 07 covers when force is right. Here you committed L1",
-    "while a colleague pushed S1:",
+    "This happens often: a colleague pushed while you were working. (If you have",
+    "already fetched, git prints `non-fast-forward` instead of `fetch first`. The",
+    "answer is the same.) Your `main` and the server's `main` both have new",
+    "commits now. So `git pull` without a flag stops and asks how to combine",
+    "them, and `--no-rebase` tells git to merge. Do not use `git push --force`",
+    "here: it would remove your colleague's commits from the server's branch.",
+    "That is all you need to know about `--force` for now. The rest is in stage",
+    "07. In this example, you committed L1 while a colleague pushed S1:",
     "| server:  C1 ── C2 ── S1     ← main",
     "| yours:   C1 ── C2 ── L1     ← main (HEAD)",
     "The pull fetches S1 and merges it into your branch. Your branch now contains",
-    "the server's commit, so the push is a normal fast-forward:",
+    "S1 too, so the server accepts the push:",
     "| yours:   C1 ── C2 ── L1 ── M     ← main (HEAD)",
     "|                  \\         │",
     "|                   S1 ──────┘     ← origin/main"
@@ -1714,6 +1732,7 @@ const CARDS = [
     "$ git push"
   ],
   proGit:   "Git-Basics-Working-with-Remotes",
+  manual:   "git-pull#Documentation/git-pull.txt---no-rebase",
   lab:      "Collide on the trunk, then recover"
 },
 
@@ -1723,18 +1742,23 @@ const CARDS = [
   question: "Push a new branch for the first time and set up tracking, so plain `push` and `pull` work afterwards?",
   answer: [
     "$ git push -u origin feature/task-queue",
-    "`-u` (`--set-upstream`) pairs your branch with the server's branch of the",
-    "same name. That server branch is now your branch's *upstream*."
+    "This creates the branch on the server. `-u`, short for `--set-upstream`,",
+    "also pairs your branch with it: the server's branch is now your branch's",
+    "*upstream*. From now on, `git push` and `git pull` know which branch to use."
   ],
   detail: [
-    "The pairing gives plain `push` and `pull` a destination, and lets `git",
-    "status` report “ahead 2, behind 1”. Without it, every push needs the remote",
-    "and the branch spelled out. A branch with an upstream is called a *tracking",
-    "branch*."
+    "Git writes the upstream as `origin/feature/task-queue`, the name of your",
+    "record of the server's branch. With an upstream, `git status` can also tell",
+    "you how many commits your branch is ahead or behind. Without an upstream,",
+    "you have to name the remote and the branch in every push. A branch that has",
+    "an upstream is called a *tracking branch*. The name is close to",
+    "*remote-tracking branch*, but the two are different: here",
+    "`feature/task-queue` is the tracking branch, and `origin/feature/task-queue`",
+    "is the remote-tracking branch."
   ],
   figure: [
-    "git push -u origin feature/task-queue    first time",
-    "git push                                 every time after",
+    "git push -u origin feature/task-queue    the first time",
+    "git push                                 every time after that",
     "",
     "$ git status -sb",
     "## feature/task-queue...origin/feature/task-queue [ahead 2]"
@@ -1749,19 +1773,23 @@ const CARDS = [
   question: "Which flag shows each branch’s upstream and how far ahead or behind it is?",
   answer: [
     "$ git branch -vv",
-    "`-v` alone shows each branch's newest commit, and the second `v` adds the",
-    "upstream."
+    "With one `v`, git shows each branch's newest commit, and how many commits",
+    "the branch is ahead or behind. The second `v` adds the name of the upstream."
   ],
   detail: [
-    "The ahead and behind numbers compare your branch with `origin/…`, which only",
-    "a fetch refreshes, so a branch can show as up to date only because you have",
-    "not fetched today."
+    "The numbers compare your branch with your record of the server's branch,",
+    "such as `origin/dev`. They show the state at your last fetch, so run `git",
+    "fetch` first. A branch without square brackets has no upstream.",
+    "`[origin/dev: gone]` means that your repository has no record `origin/dev`",
+    "any more. You see it after someone deleted the branch on the server and you",
+    "ran `git fetch --prune`, a fetch that also removes the records of deleted",
+    "branches."
   ],
   figure: [
     "$ git branch -vv",
-    "* feature/task-queue 5e6f7a8 [origin/feature/task-queue: ahead 2] Add overflow counter",
-    "  dev          f2a3b4c [origin/dev] Bump queue depth",
-    "  scratch      1a2b3c4 Experiment                      ← no upstream"
+    "  dev            f2a3b4c [origin/dev: behind 3] Bump queue depth",
+    "* feature/parser 5e6f7a8 [origin/feature/parser: ahead 2] Add parser",
+    "  scratch        1a2b3c4 Experiment         ← no upstream"
   ],
   proGit:   "Git-Branching-Remote-Branches"
 },
@@ -1772,26 +1800,30 @@ const CARDS = [
   question: "`git push` says the branch has no upstream. Pair it with its remote counterpart without pushing anything.",
   answer: [
     "$ git branch -u origin/feature/task-queue",
-    "This records the pairing in your local config. `git push` and `git pull` now",
-    "know where to go, and status counts ahead and behind again."
+    "This saves the upstream in your repository's config. `git push` and `git",
+    "pull` then know which branch to use, and `git status` shows how many commits",
+    "your branch is ahead or behind."
   ],
   detail: [
-    "The long spelling is `--set-upstream-to`. It acts on your current branch",
-    "unless you name another as a second argument. A branch you have not pushed",
-    "yet has no upstream. A renamed branch has the opposite problem: `git branch",
-    "-m old new` keeps the upstream pointing at `origin/old`, which is now wrong,",
-    "until you re-point it or push with `-u`. `git branch --unset-upstream`",
-    "removes the pairing, which you want before deleting the remote branch."
+    "`-u` is short for `--set-upstream-to`. The command sets the upstream of the",
+    "branch you are on, unless you add the name of another branch. It works only",
+    "if your repository already has `origin/feature/task-queue`. If the branch is",
+    "not on the server yet, use `git push -u origin feature/task-queue` instead.",
+    "A renamed branch needs a new upstream too: after `git branch -m old new`,",
+    "the upstream is still `origin/old`. `git branch --unset-upstream` removes",
+    "the upstream."
   ],
   figure: [
-    "main         ## main...origin/main [ahead 2]      paired",
-    "feature/x    ## feature/x                         no upstream",
+    "the first line of git status -sb:",
+    "  ## main...origin/main [ahead 2]    main has an upstream",
+    "  ## feature/x                       feature/x has none",
     "",
-    "git branch -u origin/feature/x     pair it, push nothing",
-    "git push -u origin feature/x       pair it by pushing",
-    "git branch --unset-upstream        break the pairing"
+    "git branch -u origin/feature/x     sets it, and pushes nothing",
+    "git push -u origin feature/x       sets it, and pushes",
+    "git branch --unset-upstream        removes it"
   ],
-  proGit:   "Git-Branching-Remote-Branches"
+  proGit:   "Git-Branching-Remote-Branches",
+  manual:   "git-branch#Documentation/git-branch.txt---unset-upstream"
 },
 
 {
@@ -1799,14 +1831,15 @@ const CARDS = [
   level:    "intermediate",
   question: "You branched with `switch -c`, committed a quick fix, and `git push` refuses: “the current branch has no upstream branch”. What is missing, and how do you fix it without retyping a long branch name?",
   answer: [
-    "The branch exists only locally, so push has no destination. Pair it, and let",
-    "`HEAD` stand in for the current branch name:",
+    "A new branch has no upstream, so git does not know where to push it. Set the",
+    "upstream in the same command that pushes, and write `HEAD` instead of the",
+    "branch's name:",
     "$ git push -u origin HEAD"
   ],
   detail: [
-    "`HEAD` expands to the branch you are on, which saves typing when names are",
-    "long or grouped like `Component/feature/new_branch`. After this one push,",
-    "plain `git push` and `git pull` know where to go."
+    "`HEAD` means the branch you are on, so git creates a branch with the same",
+    "name on the server. After this push, `git push` and `git pull` work without",
+    "arguments on this branch."
   ],
   figure: [
     "$ git switch -c Component/feature/new_branch",
@@ -1816,9 +1849,10 @@ const CARDS = [
     "       upstream branch.",
     "",
     "$ git push -u origin HEAD      ← HEAD = the branch you are on",
-    "$ git push                     ← every time after"
+    "$ git push                     ← every time after that"
   ],
   proGit:   "Git-Branching-Remote-Branches",
+  manual:   "git-push#Documentation/git-push.txt-gitpushoriginHEAD",
   lab:      "Push a new branch without retyping its name"
 },
 
@@ -1827,50 +1861,50 @@ const CARDS = [
   level:    "intermediate",
   question: "Make a plain `git push` create the upstream by itself for any new branch?",
   answer: [
-    "One setting, once:",
     "$ git config --global push.autoSetupRemote true",
-    "Pushing a branch with no upstream now creates the branch on the server and",
-    "pairs yours with it, so the push no longer fails."
+    "From now on, when you push a branch that has no upstream, git creates the",
+    "branch on the server and makes it the upstream."
   ],
   detail: [
-    "Available from git 2.37; check with `git --version`. If you create a branch",
-    "per task, this removes a frequent interruption. On older versions, `git push",
-    "-u origin HEAD` does the same by hand."
+    "The setting needs git 2.37 or newer. `git --version` shows your version.",
+    "With an older git, use `git push -u origin HEAD` for the first push of each",
+    "branch."
   ],
   figure: [
     "git config --global push.autoSetupRemote true",
     "",
     "$ git switch -c fix/retry-count",
     "$ git commit -am \"Fix off-by-one\"",
-    "$ git push                     ← just works, upstream created",
+    "$ git push                     ← also creates the upstream",
     "",
     "git --version                  ← needs 2.37 or newer"
   ],
-  proGit:   "Git-Branching-Remote-Branches"
+  proGit:   "Git-Branching-Remote-Branches",
+  manual:   "git-config#Documentation/git-config.txt-pushautoSetupRemote"
 },
 
 {
   stage:    "05 sync basics",
   level:    "intermediate",
-  question: "You cut `fix/queue-full` from `origin/main`, committed, and `git push` refuses: the upstream branch “does not match the name of your current branch”. Which of the two pushes it suggests do you not want?",
+  question: "You created `fix/queue-full` from `origin/main` and committed. Now `git push` refuses: the upstream branch “does not match the name of your current branch”. Git suggests two other pushes. Which of them do you not want?",
   answer: [
-    "The first suggestion, `git push origin HEAD:main`, puts your commit straight",
-    "onto `main`. Take the second, and add `-u` so later plain pushes go there",
-    "too:",
+    "The first one: `git push origin HEAD:main` puts your commit on the server's",
+    "`main`. Use the second one, and add `-u`:",
     "$ git push -u origin HEAD",
-    "Starting from `origin/main` made it the branch's upstream, and a plain push",
-    "refuses to send a branch to an upstream with another name."
+    "Git refused because your branch has the wrong upstream. When you create a",
+    "branch from `origin/main`, git makes `origin/main` the upstream of the new",
+    "branch. And `git push` without arguments does not push to a branch with a",
+    "different name."
   ],
   detail: [
-    "A remote-tracking branch used as a start point becomes the new branch's",
-    "upstream automatically. `git status` then reports your branch as ahead of",
-    "`origin/main`, which is true but makes it look as if your work is headed for",
-    "`main`. On a shared branch the first suggestion skips any review by",
-    "colleagues, unless the server refuses direct pushes to that branch. `-u`",
-    "replaces the upstream, and a plain push then goes where you meant.",
-    "`push.autoSetupRemote` does not help: it acts only when a branch has no",
-    "upstream, and this branch has the wrong upstream. `git switch --no-track -c",
-    "fix/queue-full origin/main` avoids the pairing from the start."
+    "With `-u`, `origin/fix/queue-full` becomes the new upstream, so your next",
+    "`git push` works. The first suggestion is dangerous on a shared server. It",
+    "puts your commit on the server's `main` before a colleague has looked at it,",
+    "unless the server refuses direct pushes to `main`. The setting",
+    "`push.autoSetupRemote` does not help here. It acts only when a branch has no",
+    "upstream, and this branch has one. To avoid the problem, use `--no-track`",
+    "when you create the branch: `git switch --no-track -c fix/queue-full",
+    "origin/main`. The branch then starts without an upstream."
   ],
   figure: [
     "$ git switch -c fix/queue-full origin/main",
@@ -1880,13 +1914,14 @@ const CARDS = [
     "the name of your current branch.  To push to the upstream branch",
     "on the remote, use",
     "",
-    "    git push origin HEAD:main      ← straight onto main",
+    "    git push origin HEAD:main      ← goes to the server's main",
     "",
     "To push to the branch of the same name on the remote, use",
     "",
-    "    git push origin HEAD           ← what you meant"
+    "    git push origin HEAD           ← goes to fix/queue-full there"
   ],
-  proGit:   "Git-Branching-Remote-Branches"
+  proGit:   "Git-Branching-Remote-Branches",
+  manual:   "git-switch#Documentation/git-switch.txt---no-track"
 },
 
 {
@@ -1896,19 +1931,22 @@ const CARDS = [
   answer: [
     "$ git pull --ff-only",
     "$ git config --global pull.ff only",
-    "Either your branch moves forward cleanly or git stops and tells you why."
+    "The flag works for one pull, and the setting for every pull. Git then either",
+    "fast-forwards your branch or stops with an error."
   ],
   detail: [
-    "If `--ff-only` fails, your branch holds commits the server lacks, usually",
-    "because you committed on `main` by mistake. You learn about it now, as an",
-    "error, and no merge commit goes into shared history."
+    "If git stops, you have commits that the server does not have, and the server",
+    "has commits that you do not have. On `main`, that often means that you",
+    "committed there by mistake. The error tells you this before git makes a",
+    "merge commit that you could push to the server."
   ],
   figure: [
     "$ git pull --ff-only",
     "fatal: Not possible to fast-forward, aborting.",
-    "       ↑ you have local commits on this branch: look before merging"
+    "       ↑ both sides have new commits: look at yours first"
   ],
-  proGit:   "Git-Basics-Working-with-Remotes"
+  proGit:   "Git-Basics-Working-with-Remotes",
+  manual:   "git-pull#Documentation/git-pull.txt---ff-only"
 },
 
 {
@@ -1917,28 +1955,31 @@ const CARDS = [
   question: "A colleague pushed `feature/parser` and you have fetched it. Get a local branch tracking it, in one command with no flags.",
   answer: [
     "$ git switch feature/parser",
-    "Git finds no local branch by that name, sees that exactly one remote has it,",
-    "and creates the local branch with that upstream."
+    "You have no local branch with this name, and exactly one remote has a branch",
+    "with this name. So git creates a local `feature/parser` from your record,",
+    "`origin/feature/parser`, and pairs it with the remote's branch."
   ],
   detail: [
-    "This works only when the name is unambiguous. If a second remote has the",
-    "same branch, git refuses and shows two ways out: name the remote with `git",
-    "switch --track origin/feature/parser`, or settle it once with `git config",
-    "checkout.defaultRemote origin`. It also needs the remote-tracking branch to",
-    "exist already, so run `git fetch` first. Git looks only at what you have",
-    "fetched and does not ask the server."
+    "Git looks only at your records of the remote's branches, and does not ask",
+    "the server. If it does not find the branch, run `git fetch` first. If two",
+    "remotes have a branch with this name, git stops with an error, because it",
+    "cannot know which one you want. Name the remote yourself: `git switch",
+    "--track origin/feature/parser`. Or tell git which remote to use whenever",
+    "several remotes have a branch with the same name: `git config",
+    "checkout.defaultRemote origin`."
   ],
   figure: [
-    "origin/feature/parser     fetched, exists",
-    "feature/parser            no local branch yet",
+    "origin/feature/parser     exists: you have fetched it",
+    "feature/parser            does not exist yet",
     "",
     "git switch feature/parser",
     "  → creates the local branch feature/parser",
-    "  → sets its upstream to origin/feature/parser",
+    "  → makes origin/feature/parser its upstream",
     "",
-    "two remotes have the name → git refuses and names both ways out"
+    "if two remotes have this name: git stops, and you name the remote"
   ],
-  proGit:   "Git-Branching-Remote-Branches"
+  proGit:   "Git-Branching-Remote-Branches",
+  manual:   "git-switch#Documentation/git-switch.txt---guess"
 },
 
 {
@@ -1947,17 +1988,19 @@ const CARDS = [
   question: "Which of your commits has the server not got yet, and which of its commits have you not merged?",
   answer: [
     "$ git log @{u}.. --oneline      yours, not yet pushed",
-    "$ git log ..@{u} --oneline      theirs, not yet merged",
-    "`@{u}` means *this branch's upstream*, so neither line names a branch and",
-    "both keep working when you switch."
+    "$ git log ..@{u} --oneline      the server's, not yet merged",
+    "`@{u}` means the upstream of the branch you are on, so the same two commands",
+    "work on every branch that has an upstream."
   ],
   detail: [
-    "This is a range with one end left off, and git fills that end with `HEAD`.",
-    "`@{u}..` runs from the upstream to where you are, and `..@{u}` the other",
-    "way. They list the commits behind the `[ahead 2, behind 3]` that `git status",
-    "-sb` prints. Because no branch is named, both make good aliases. `@{push}`",
-    "is related: if you pull from one remote and push to another, it names where",
-    "your work goes."
+    "These are ranges with one end missing, and git puts `HEAD` there. So",
+    "`@{u}..` is `@{u}..HEAD`: the commits that you have and the upstream does",
+    "not. And `..@{u}` is `HEAD..@{u}`: the commits that the upstream has and you",
+    "do not. In `[ahead 2, behind 3]`, from `git status -sb`, the 2 and the 3",
+    "count these same commits. Run `git fetch` first, because `@{u}` is only your",
+    "record of the server's branch. `@{push}` is similar: it means the branch",
+    "that `git push` would update. The two are different if, for example, you",
+    "pull from one remote and push to another."
   ],
   figure: [
     "        ┌── C1 ── C2            (HEAD)",
@@ -1969,7 +2012,8 @@ const CARDS = [
     "git status -sb   →  [ahead 2, behind 3]"
   ],
   proGit:   "Git-Tools-Revision-Selection",
-  bottomUp: "a-commit-by-any-other-name"
+  bottomUp: "a-commit-by-any-other-name",
+  manual:   "gitrevisions#Documentation/gitrevisions.txt-branchnamepushegmasterpushp"
 },
 
 {

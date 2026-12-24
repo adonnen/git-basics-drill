@@ -82,20 +82,28 @@ const REFERENCES = {
     sections: {
       "git-add#Documentation/git-add.txt---resolved": "git add --resolved",
       "git-add#Documentation/git-add.txt---update": "git add -u",
+      "git-branch#Documentation/git-branch.txt---unset-upstream": "git branch --unset-upstream",
       "git-config#Documentation/git-config.txt-diffcontext": "git config diff.context",
+      "git-config#Documentation/git-config.txt-pushautoSetupRemote": "git config push.autoSetupRemote",
       "git-init#Documentation/git-init.txt--bbranch-name": "git init -b",
       "git-merge#Documentation/git-merge.txt---ff-only": "git merge --ff-only",
       "git-merge#Documentation/git-merge.txt---no-ff": "git merge --no-ff",
       "git-merge-tree#OUTPUT": "git merge-tree",
       "git-mergetool#Documentation/git-mergetool.txt---tool-help": "git mergetool",
+      "git-pull#Documentation/git-pull.txt---ff-only": "git pull --ff-only",
+      "git-pull#Documentation/git-pull.txt---no-rebase": "git pull --no-rebase",
       "git-pull#Documentation/git-pull.txt---rebasetruemergesfalseinteractive": "git pull --rebase=merges",
       "git-push#Documentation/git-push.txt---force-if-includes": "git push --force-if-includes",
       "git-push#Documentation/git-push.txt---force-with-lease": "git push --force-with-lease",
+      "git-push#Documentation/git-push.txt-gitpushoriginHEAD": "git push origin HEAD",
       "git-revert#Documentation/git-revert.txt--mparent-number": "git revert -m",
       "git-revert#_examples": "git revert examples",
       "git-stash#Documentation/git-stash.txt---patch": "git stash push -p",
       "git-stash#Documentation/git-stash.txt-show-u--include-untracked--only-untrackeddiff-optionsstash": "git stash show",
-      "git-worktree#Documentation/git-worktree.txt-addpathcommit-ish": "git worktree add"
+      "git-switch#Documentation/git-switch.txt---guess": "git switch --guess",
+      "git-switch#Documentation/git-switch.txt---no-track": "git switch --no-track",
+      "git-worktree#Documentation/git-worktree.txt-addpathcommit-ish": "git worktree add",
+      "gitrevisions#Documentation/gitrevisions.txt-branchnamepushegmasterpushp": "gitrevisions: @{push}"
     }
   }
 

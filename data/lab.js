@@ -2675,21 +2675,21 @@ const LAB = [
   title: "Make a \"server\" on your own machine",
   level: "basics",
   task: [
-    "Everything so far has been on one machine. A *remote* is another copy of a",
-    "repository that yours can send commits to and receive them from. To practise",
-    "without an account anywhere, create a *bare* repository called",
-    "`taskrunner-origin.git` next to your project, with `main` as its first branch.",
-    "A bare repository has no working tree, so commits sent to it have no files to",
-    "update."
+    "Until now, you have worked in one repository. A *remote* is another copy of",
+    "your repository, usually on a server. You can send commits to it and get",
+    "commits from it. To practise, you do not need a server or an account: a",
+    "directory on your own computer works in the same way. Next to your project,",
+    "create a repository called `taskrunner-origin.git`, with `main` as its first",
+    "branch. Make it *bare*. A bare repository has no working tree, only git's",
+    "own data. That is right for a server, because nobody edits files there."
   ],
   solution: [
-    "cd ..                                  # step out of taskrunner",
+    "cd ..                                  # leave taskrunner",
     "git init --bare -b main taskrunner-origin.git",
-    "# -b main again: this names the branch a future copy of this repository",
-    "# starts on. Left unset, the copy you make two steps from here can end up on a",
-    "# branch that does not exist on the server",
+    "# -b main sets the branch that a copy of this repository will start on. Without it,",
+    "# the copy that you make two steps later could start on a branch that does not exist",
     "",
-    "ls taskrunner-origin.git                # HEAD, config, objects/, refs/: no src/",
+    "ls taskrunner-origin.git                # HEAD, config, objects/, refs/, but no src/",
     "cd taskrunner"
   ]
 },
@@ -2698,24 +2698,27 @@ const LAB = [
   title: "Connect and make the first push",
   level: "basics",
   task: [
-    "Register that bare repository under the conventional name `origin`, then",
-    "*push* `main` to it (send your commits and move the branch there to match).",
-    "In the same command, pair your `main` with the server's, so that later pushes",
-    "need no arguments. Confirm the server received it."
+    "In `taskrunner`, save the address of the bare repository under the usual",
+    "name `origin`. From now on, the lab calls that repository *the server*. Then",
+    "*push* `main`: this sends your commits to the server and creates the branch",
+    "there. In the same command, pair your `main` with the server's `main`, so",
+    "that later you can push, and *pull* (get the server's commits), without",
+    "naming a branch. Finally, ask the server which branches it has."
   ],
   solution: [
     "git remote add origin ../taskrunner-origin.git",
-    "git remote -v                  # -v shows each remote's address",
+    "git remote -v                  # lists each remote with its address",
     "",
     "git push -u origin main",
-    "# -u pairs your main with the server's main, which becomes its upstream. Git",
-    "# calls this tracking, a different sense from tracked files.",
-    "# origin/main is your own record of where the server's main stood when you last",
-    "# talked to the server. Git calls that record a remote-tracking branch.",
-    "# Downloading from the server, which comes shortly, updates it",
+    "# -u pairs your main with the server's main, which is now your main's upstream. Git",
+    "# also says that your main tracks it. (A tracked file is something else.)",
+    "# The push created origin/main in your repository: your own record of where the",
+    "# server's main was at your last push or fetch. Git calls such a record a",
+    "# remote-tracking branch. To fetch means to download commits, and you do it for the",
+    "# first time later in this act",
     "",
-    "git ls-remote origin           # asks the server what refs it holds",
-    "                               # (refs: the names it holds, such as its branches)",
+    "git ls-remote origin           # asks the server for its refs",
+    "                               # (a ref is a name for a commit, such as a branch)",
     "git status -sb                 # \"## main...origin/main\""
   ]
 },
@@ -2724,10 +2727,12 @@ const LAB = [
   title: "Clone it as if you were someone else",
   level: "basics",
   task: [
-    "Clone the bare repository into a second directory to stand in for a",
-    "colleague. One command does the work of `init`, `remote add` and downloading",
-    "the commits. A clone does not copy settings, so the identity you set in act I",
-    "stayed behind. Give the clone a name and email of its own."
+    "Now pretend that you are a colleague. Use `git clone` to make a new copy of",
+    "the server's repository, in a directory called `colleague` next to the other",
+    "two. The lab calls this copy *the clone*. This one command creates the",
+    "repository, saves the server's address as `origin`, and downloads all the",
+    "commits. A clone does not get your settings, so the name and email that you",
+    "set in act I are missing. Give the clone a different name and email."
   ],
   solution: [
     "cd ..",
@@ -2736,12 +2741,12 @@ const LAB = [
     "",
     "git config user.name \"A Colleague\"",
     "git config user.email \"colleague@example.com\"",
-    "# with no identity set, git guesses one from your username and your machine's",
-    "# name, or on some machines refuses to commit",
+    "# Without these two settings, git uses your --global name and email. If you have none,",
+    "# git guesses them from your user name and your computer's name, or refuses to commit",
     "",
-    "git log --oneline -5           # the full history came with it",
-    "git remote -v                  # origin is already set up",
-    "git status -sb                 # already paired with origin/main"
+    "git log --oneline -5           # the whole history is here",
+    "git remote -v                  # origin is already set",
+    "git status -sb                 # main already has its upstream, origin/main"
   ]
 },
 
@@ -2749,8 +2754,8 @@ const LAB = [
   title: "Push a change from the clone",
   level: "basics",
   task: [
-    "From the clone, add a line to the README and push it. The server now has a",
-    "commit your original repository lacks."
+    "In the clone, add a line to `README.md`, commit it and push it. The server",
+    "then has a commit that `taskrunner` does not have."
   ],
   solution: [
     "printf '\\nRun with: python -m taskrunner\\n' >> README.md",
@@ -2765,17 +2770,19 @@ const LAB = [
   title: "See what is incoming before you take it",
   level: "basics",
   task: [
-    "Back in `taskrunner`, download the new state *without* changing your branch.",
-    "Read exactly what is about to arrive, and only then integrate it."
+    "Go back to `taskrunner`. Download the new commit with `git fetch`, which",
+    "does not change your branch or your files. List the commits that your `main`",
+    "does not have yet. Then add them to your `main` with `git pull`, which",
+    "fetches and then merges."
   ],
   solution: [
     "cd ../taskrunner",
     "",
-    "git fetch                             # downloads commits, changes no local branch",
+    "git fetch                             # downloads commits to origin/main, not to main",
     "git status -sb                        # \"behind 1\"",
-    "git log HEAD..origin/main --oneline   # A..B: the commits B has that A lacks",
+    "git log HEAD..origin/main --oneline   # A..B: the commits that B has and A does not",
     "",
-    "git pull                              # a fetch, then a merge into your branch",
+    "git pull                              # fetches, then merges into your branch",
     "git log --oneline -2"
   ]
 },
@@ -2784,10 +2791,11 @@ const LAB = [
   title: "Push a new branch without retyping its name",
   level: "basics",
   task: [
-    "Create a branch with a long name, `Component/feature/queue-metrics`, commit a",
-    "line `METRICS = True` at the end of `src/runner.py` on it, and try a plain",
-    "`git push`. It will refuse. Fix it in a way that does not require typing the",
-    "branch name again."
+    "Create a branch with a long name, `Component/feature/queue-metrics`. Add the",
+    "line `METRICS = True` at the end of `src/runner.py`, commit it, and run `git",
+    "push`. Git refuses, because the new branch has no *upstream*: it is not",
+    "paired with a branch on the server. Push the branch in a way that also sets",
+    "its upstream, and do not type the long name again."
   ],
   solution: [
     "git switch -c Component/feature/queue-metrics",
@@ -2797,8 +2805,8 @@ const LAB = [
     "git push",
     "# fatal: The current branch ... has no upstream branch.",
     "",
-    "git push -u origin HEAD        # HEAD = the branch you are on",
-    "git push                       # every time after"
+    "git push -u origin HEAD        # HEAD means the branch you are on",
+    "git push                       # from now on, this is enough"
   ]
 },
 
@@ -2806,11 +2814,13 @@ const LAB = [
   title: "Collide on the trunk, then recover",
   level: "basics",
   task: [
-    "In the clone, commit to `main` and push. In `taskrunner`, commit to `main`",
-    "too, without pulling first, and change a different file from the one the",
-    "clone changed. Try to push. Read the rejection, then bring the clone's",
-    "commit in by replaying yours on top of it, and push properly. Plain `git pull`",
-    "stops and asks how; `--rebase` is the answer here."
+    "In the clone, commit a new file on `main` and push it. Then go to",
+    "`taskrunner`. Do not pull. Change a different file there, and commit it on",
+    "`main`. Try to push, and read the error. To get the clone's commit from the",
+    "server, use `git pull`. Without a flag, it would stop and ask how to combine",
+    "your `main` with the server's `main`. Use `git pull -h` to find the flag",
+    "that rebases your commit onto the clone's commit, as in act V. Then push",
+    "again."
   ],
   solution: [
     "cd ../colleague",
@@ -2825,13 +2835,13 @@ const LAB = [
     "",
     "git push",
     "# ! [rejected]  main -> main (fetch first)",
-    "#   the remote has commits your copy lacks",
+    "#   the server has a commit that you do not have",
     "",
-    "git pull --rebase              # replay your commit on top of theirs",
+    "git pull --rebase              # fetches, then puts your commit after the clone's",
     "git push",
     "",
-    "# different files on the two sides, on purpose: this rejection comes from",
-    "# diverged history. Conflicts in file content were act IV"
+    "# Your commit and the clone's commit changed different files, so there was no conflict.",
+    "# The server refused the push only because your main and its main had diverged"
   ]
 },
 
@@ -3102,16 +3112,18 @@ const LAB = [
   title: "Tidy up the server",
   level: "basics",
   task: [
-    "Fetch in the clone first, to be sure it knows about the feature branch. Then,",
-    "back in `taskrunner`, merge that branch into `main`, push `main`, and delete",
-    "the branch there and on the server. Finally, make the clone drop its records",
-    "of branches the server has removed."
+    "First run `git fetch` in the clone, so that the clone has a record of",
+    "`Component/feature/queue-metrics`, the feature branch. Then go to",
+    "`taskrunner`, merge the feature branch into `main`, and push `main`. Delete",
+    "the feature branch in `taskrunner` and on the server. The clone still has",
+    "its record of the deleted branch. Fetch there once more, with the flag that",
+    "also removes such records: `git fetch -h` lists it."
   ],
   solution: [
     "cd ../colleague",
     "git fetch",
-    "git branch -r                  # -r lists your records of the server's branches:",
-    "                               # origin/Component/feature/queue-metrics is there",
+    "git branch -r                  # lists the clone's records of the server's branches. One is",
+    "                               # origin/Component/feature/queue-metrics",
     "",
     "cd ../taskrunner",
     "git switch main",
@@ -3122,11 +3134,12 @@ const LAB = [
     "git push origin --delete Component/feature/queue-metrics",
     "",
     "cd ../colleague",
-    "git fetch --prune              # drop the records of branches the server removed",
-    "git branch -r                  # origin/main and origin/HEAD (the clone's",
-    "                               # record of the server's default), nothing else",
+    "git fetch --prune              # also removes the records of branches that the",
+    "                               # server does not have any more",
+    "git branch -r                  # only origin/main and origin/HEAD are left.",
+    "                               # origin/HEAD records the server's default branch",
     "",
-    "git config --global fetch.prune true   # optional: do that always, on this machine"
+    "git config --global fetch.prune true   # optional: every fetch then does this"
   ]
 },
 
@@ -3223,16 +3236,16 @@ const LAB = [
   title: "Clean up everything",
   level: "basics",
   task: [
-    "The whole exercise is disposable: three directories and nothing else. Remove",
-    "them."
+    "The lab used three directories: `taskrunner`, `colleague` and",
+    "`taskrunner-origin.git`. Delete them."
   ],
   solution: [
     "cd ..",
     "rm -rf taskrunner colleague taskrunner-origin.git",
-    "# rm -rf deletes folders and everything in them, with no undo",
+    "# rm -rf deletes the directories and everything in them, and you cannot undo it",
     "",
-    "# nothing was installed and nothing lives outside these",
-    "# directories, except any --global config you chose to set:",
+    "# The lab installed nothing. Outside these directories, it changed only your --global",
+    "# config, if you chose to set something there. To look at that config:",
     "#   git config --global --edit"
   ]
 }
