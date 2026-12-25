@@ -14,6 +14,7 @@
  *   - a smoke test of the parts most easily broken by an edit: rendering,
  *     stage filtering, keyword search, view switching, and the save/load round
  *     trip including a file written before the lab existed
+ *   - a number in the README or in its sketches that does not match the data
  *
  * Exit code 0 means everything passed; 1 means something failed.
  */
@@ -45,6 +46,8 @@ const check = (condition, message) => condition ? pass(message) : fail(message);
 
 function makeElement(tag = 'div') {
   const classes = new Set();
+  // Like a real page, a node has one parent at most: adding it moves it there.
+  const adopt = (parent, nodes) => nodes.forEach(n => { n.remove?.(); n.parent = parent; });
   return {
     tagName: String(tag).toUpperCase(),
     children: [], dataset: {}, style: {},
@@ -60,9 +63,14 @@ function makeElement(tag = 'div') {
         return on;
       }
     },
-    append(...nodes) { this.children.push(...nodes); },
-    appendChild(node) { this.children.push(node); return node; },
-    replaceChildren(...nodes) { this.children = [...nodes]; },
+    append(...nodes) { adopt(this, nodes); this.children.push(...nodes); },
+    appendChild(node) { this.append(node); return node; },
+    prepend(...nodes) { adopt(this, nodes); this.children.unshift(...nodes); },
+    replaceChildren(...nodes) { this.children = []; this.append(...nodes); },
+    remove() {
+      if (this.parent) this.parent.children = this.parent.children.filter(n => n !== this);
+      this.parent = null;
+    },
     querySelectorAll(selector) {
       const wanted = selector.replace('.', '');
       const found = [];
@@ -73,7 +81,12 @@ function makeElement(tag = 'div') {
       (this.children || []).forEach(walk);
       return found;
     },
-    closest: () => makeElement(),
+    closest(selector) {
+      const wanted = selector.replace('.', '');
+      let node = this;
+      while (node && !String(node.className).split(' ').includes(wanted)) node = node.parent;
+      return node || null;
+    },
     setAttribute() {}, getAttribute: () => null, focus() {}, blur() {}, click() {}
   };
 }
@@ -87,8 +100,25 @@ global.document = {
   getElementById: id => (registry[id] ||= makeElement(id === 'pInput' ? 'input' : 'div')),
   addEventListener() {}
 };
-global.window = { scrollTo() {} };
+global.window = { scrollY: 0, scrollTo(x, y) { this.scrollY = y; } };
 global.matchMedia = () => ({ matches: false });
+
+// Enough of the browser's history for the jump from a card to its lab step: a
+// list of entries, and Back and Forward, which tell the engine where they went.
+const entries = [null];
+let entryAt = 0;
+const travel = step => {
+  if (!(entryAt + step in entries)) return;
+  entryAt += step;
+  window.onpopstate?.({ state: entries[entryAt] });
+};
+global.history = {
+  get state() { return entries[entryAt]; },
+  pushState(state) { entries.splice(++entryAt, Infinity, state); },
+  replaceState(state) { entries[entryAt] = state; },
+  back: () => travel(-1),
+  forward: () => travel(1)
+};
 
 // Enough of localStorage for the session store: the engine probes it once at
 // boot and falls back to files alone if it throws.
@@ -151,7 +181,7 @@ globalThis.api = {
   remember, recall, forget, openGate, resumeSession, newSession, gateOpen, STORE_KEY,
   ALIASES, openAlias, closeAlias, aliasOpen, openDetails, closeDetails,
   LEVELS, applyLevel, setLevel, buildLab, labSteps, labProgressText, actGroups,
-  drawCard, labStepFor, actOf, openLabStep,
+  drawCard, labStepFor, actOf, backButton,
   get flipped(){ return flipped; }, set flipped(v){ flipped = v; },
   get pos(){ return pos; }, set pos(v){ pos = v; },
   get view(){ return view; },
@@ -303,7 +333,8 @@ pass(withDrawings + ' cards show a drawing on the card itself');
    A card can name the lab step that practises it. validateData() above has
    already refused a title that matches no step and a step above the card's
    level; this checks what the reader sees: a note on the answer side only,
-   naming the act as well as the step, and leading into the lab. */
+   naming the act as well as the step, leading into the lab, and a way back to
+   the same card from there. */
 
 console.log('\nlab footnotes');
 const noted = api.DECK.map((_, i) => i).filter(i => api.DECK[i].lab);
@@ -326,26 +357,52 @@ check(api.el.labNote.textContent.includes('act ' + api.actOf(notedStep).act.spli
 showCard(api.visible().find(i => !api.DECK[i].lab), 'answer');
 check(api.el.labNote.hidden, 'a card naming no step shows no footnote');
 
-api.openLabStep(notedStep);
+// The reader follows the note from a card part-way down the page, comes back by
+// each of the three ways, and goes forward again.
+const laterNoted = noted[5];
+const laterStep  = api.labStepFor(api.DECK[laterNoted]);
+const stepNode   = () => laterStep.box.closest('.step');
+const follow     = () => api.el.labNote.onclick({ stopPropagation() {} });
+const cameBack   = () => api.view === 'cards' && api.flipped && window.scrollY === 120 &&
+                         api.DECK[api.visible()[api.pos]] === api.DECK[laterNoted];
+showCard(laterNoted, 'answer');
+window.scrollY = 120;
+
+follow();
 check(api.view === 'lab', 'the footnote leads into the lab');
-api.applyView('cards');
+check(stepNode().children[0] === api.backButton, 'the step starts with a button back to the card');
+api.backButton.onclick();
+check(cameBack(), 'the button returns to the same card, at the same place, its answer still up');
+check(!stepNode().children.includes(api.backButton), 'and the button leaves the step');
+history.forward();
+check(api.view === 'lab' && stepNode().children[0] === api.backButton,
+      "the browser's Forward opens the step again");
+history.back();
+check(cameBack(), "the browser's Back returns to the card");
+follow();
+api.el.view.children.find(b => b.dataset.view === 'cards').onclick();
+check(cameBack() && history.state === null, 'the cards switch goes back the same way');
+
 api.flipped = false;
 api.pos = 0;
 
 /* -------------------------------------------------------- details pop-up
    The fine print links every card to Pro Git, and to Git from the Bottom Up
-   and git's own manual when the card names a section there. The manual link
-   is the one most often absent, so both sides of it are checked. */
+   and a manual, git's or OpenSSH's, when the card names a section there. The
+   manual link is the one most often absent, so both sides of it are checked. */
 
 console.log('\ndetails pop-up');
-const cited = api.visible().filter(i => api.DECK[i].manual);
-check(cited.length > 0, cited.length + ' cards cite the manual');
-showCard(cited[0], 'answer');
-api.openDetails();
-check(!api.el.mLink3.hidden &&
-      api.el.mLink3.href === api.REFERENCES.manual.base + api.DECK[cited[0]].manual,
-      'a card citing the manual links to its page and anchor');
-api.closeDetails();
+for (const manual of [api.REFERENCES.manual, api.REFERENCES.openssh]) {
+  const cited = api.visible().filter(i => manual.sections[api.DECK[i].manual]);
+  check(cited.length > 0, cited.length + ' cards cite the ' + manual.name);
+  if (!cited.length) continue;
+  showCard(cited[0], 'answer');
+  api.openDetails();
+  check(!api.el.mLink3.hidden &&
+        api.el.mLink3.href === manual.base + api.DECK[cited[0]].manual,
+        'a card citing the ' + manual.name + ' links to its page and anchor');
+  api.closeDetails();
+}
 showCard(api.visible().find(i => !api.DECK[i].manual), 'answer');
 api.openDetails();
 check(api.el.mLink3.hidden, 'a card citing no manual page shows no manual link');
@@ -492,7 +549,7 @@ api.deserialize(JSON.stringify({
   app: 'git-drill', version: 1, marks: { kgonestale: 'got', kalsogone: 'again' }, lab: []
 }));
 check(api.el.pStatus.className.includes('err') &&
-      api.el.pStatus.textContent.includes('older deck'),
+      api.el.pStatus.textContent.includes('older version of the deck'),
       'a file from an older deck reports a failure, not "restored 0 cards"');
 
 api.deserialize('not json at all');
@@ -534,6 +591,41 @@ api.grades.set(5, 'again');
 api.deserialize(JSON.stringify({ app: 'git-drill', version: 1, marks: { kgonestale: 'got' }, lab: [] }));
 check(api.grades.size === 1 && api.el.pStatus.className.includes('err'),
       'a load that matches nothing leaves the session alone');
+
+/* ---------------------------------------------------------------- the README
+   The README and its sketches name a few numbers. They are counted here from
+   the data, so a new card or step cannot make them wrong without a notice. */
+
+console.log('\nREADME');
+
+const upTo = (list, ...levels) => list.filter(item => levels.includes(item.level || 'all')).length;
+const counts = {};
+for (const [name, levels] of [['basics', ['basics']], ['intermediate', ['basics', 'intermediate']],
+                              ['all', ['basics', 'intermediate', 'all']]]) {
+  counts[name] = { cards: upTo(api.DECK, ...levels), steps: upTo(api.LAB_STEPS, ...levels) };
+}
+const actSize = numeral => {
+  const start = api.LAB.findIndex(entry => entry.act && entry.act.startsWith(numeral + ' '));
+  const next  = api.LAB.findIndex((entry, i) => i > start && entry.act);
+  return (next < 0 ? api.LAB.length : next) - start - 1;
+};
+const conflictStep =
+  api.LAB_STEPS.findIndex(step => step.title === 'Trigger the conflict and read it') + 1;
+
+// Every text here has to be in its file. Line breaks count as spaces.
+const expectedTexts = {
+  'README.md': [counts.basics.cards + ' cards and ' + counts.basics.steps + ' steps'],
+  'docs/ui-levels.svg': Object.values(counts).map(n => n.cards + ' cards · ' + n.steps + ' steps'),
+  'docs/ui-lab.svg': ['>' + conflictStep + '<', '/' + actSize('IV') + '<',
+                      '>' + actSize('X') + '/' + actSize('X') + '<']
+};
+for (const [file, texts] of Object.entries(expectedTexts)) {
+  const content = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\s+/g, ' ');
+  const missing = texts.filter(text => !content.includes(text));
+  check(missing.length === 0, missing.length
+    ? file + ' has an old number, it should say: ' + missing.join(' | ')
+    : 'the numbers in ' + file + ' match the data');
+}
 
 /* ------------------------------------------------------------------- end */
 

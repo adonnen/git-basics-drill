@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 598" width="620" height="598" role="img" aria-label="Sketch of the file layout and card format">
-  <title>Sketch of the file layout and card format</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 598" width="620" height="598" role="img" aria-label="Sketch of the files and of a card">
+  <title>Sketch of the files and of a card</title>
   <defs>
     <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="13" result="n"/>
@@ -26,40 +26,40 @@
   <g filter="url(#rough)">
 
     <text class="head" x="30" y="34">Adding a card</text>
-    <text class="s" x="30" y="54">edit one file, reload the page: the format is plain text</text>
+    <text class="s" x="30" y="54">change one file, then reload the page</text>
 
     <rect class="paper" x="30" y="74" width="230" height="196" rx="6"/>
-    <text class="mono" x="48" y="100">git-drill/</text>
+    <text class="mono" x="48" y="100">git-basics-drill/</text>
     <text class="mono" x="62" y="122">├── index.html</text>
     <text class="mono" x="62" y="144">├── css/drill.css</text>
     <text class="mono" x="62" y="166">├── js/drill.js</text>
     <text class="mono" x="62" y="188">└── data/</text>
-    <text class="mono" x="76" y="210">├── references.js</text>
-    <text class="mono" x="76" y="232">├── cards.js</text>
-    <text class="mono" x="76" y="254">└── lab.js</text>
-    <rect class="amber" x="70" y="218" width="112" height="20" rx="3" opacity="0.5"/>
-    <path class="fade" d="M294 230 C 264 230, 240 230, 190 230"/>
-    <text class="lbl" x="300" y="226">add cards here</text>
-    <text class="lbl" x="300" y="242">(lab steps in lab.js)</text>
+    <rect class="amber" x="70" y="196" width="112" height="20" rx="3" opacity="0.5"/>
+    <text class="mono" x="76" y="210">├── cards.js</text>
+    <text class="mono" x="76" y="232">├── lab.js</text>
+    <text class="mono" x="76" y="254">└── references.js</text>
+    <path class="fade" d="M294 206 C 264 206, 240 206, 190 206"/>
+    <text class="lbl" x="300" y="204">add cards here,</text>
+    <text class="lbl" x="300" y="220">and lab steps in lab.js</text>
 
-    <rect class="paper" x="30" y="292" width="560" height="252" rx="6"/>
+    <rect class="paper" x="30" y="292" width="560" height="242" rx="6"/>
     <text class="mono" x="48" y="318">{</text>
-    <text class="mono" x="48" y="338">  stage:    "02 branching",</text>
-    <text class="mono" x="48" y="358">  question: "How do you rename the branch you are on?",</text>
-    <text class="mono" x="48" y="378">  answer: [</text>
-    <text class="mono" x="48" y="398">    "Renames your local label only.",</text>
-    <text class="mono" x="48" y="418">    "$ git branch -m new-name"</text>
-    <text class="mono" x="48" y="438">  ],</text>
-    <text class="mono" x="48" y="458">  detail: [ "the longer note in the pop-up" ],</text>
-    <text class="mono" x="48" y="478">  figure: [ "a drawing, kept exactly as typed" ],</text>
-    <text class="mono" x="48" y="498">  proGit:   "Git-Branching-Branch-Management"</text>
+    <text class="mono" x="48" y="338" xml:space="preserve">  stage:    "02 branching",</text>
+    <text class="mono" x="48" y="358" xml:space="preserve">  question: "How do you rename the branch that you are on?",</text>
+    <text class="mono" x="48" y="378" xml:space="preserve">  answer: [</text>
+    <text class="mono" x="48" y="398" xml:space="preserve">    "$ git branch -m &lt;new-name&gt;",</text>
+    <text class="mono" x="48" y="418" xml:space="preserve">    "Git changes only the name in your repository."</text>
+    <text class="mono" x="48" y="438" xml:space="preserve">  ],</text>
+    <text class="mono" x="48" y="458" xml:space="preserve">  detail: [ "the explanation in the pop-up" ],</text>
+    <text class="mono" x="48" y="478" xml:space="preserve">  figure: [ "a drawing, shown exactly as you type it" ],</text>
+    <text class="mono" x="48" y="498" xml:space="preserve">  proGit:   "Git-Branching-Branch-Management"</text>
     <text class="mono" x="48" y="518">}</text>
 
-    <text class="lbl" x="404" y="338">← reuse or invent</text>
-    <text class="lbl" x="404" y="418">← "$" = a command</text>
-    <text class="lbl" x="404" y="498">← required book key</text>
+    <text class="lbl" x="372" y="338">← an existing or a new stage</text>
+    <text class="lbl" x="372" y="398">← a line with $ is a command</text>
+    <text class="lbl" x="372" y="498">← the book section, required</text>
 
-    <text class="s" x="30" y="576">`code`  *italic*  **bold**  $ command  | drawing</text>
-    <text class="lbl" x="300" y="576">the five marks there are</text>
+    <text class="s" x="30" y="570" xml:space="preserve">`code`   *italic*   **bold**   $ command   | drawing</text>
+    <text class="lbl" x="372" y="570">these are the five marks</text>
   </g>
 </svg>

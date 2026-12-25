@@ -1,75 +1,84 @@
 /* =============================================================================
-   lab.js: the hands-on exercise.
+   lab.js: the exercises.
 
-   A list of steps the reader works through in a real terminal. Everything up
-   to act IX stays on the reader's own machine with no remote. Three acts are
-   optional: VI rewrites the repository's root commit, IX looks at the refs
-   behind the branch names, and X adds a remote, still locally, using a bare
-   repository as the "server".
+   This file is a list of steps that the reader does in a terminal. Everything
+   happens on the reader's own computer. Three acts are optional: VI rewrites the
+   first commit of the repository, IX shows how git saves the names of branches,
+   and X adds a server, which is a bare repository in a directory next to the
+   first repository.
 
    ---------------------------------------------------------------------------
-   THE SHAPE OF A STEP
+   THE PARTS OF A STEP
    ---------------------------------------------------------------------------
    {
      title: "Delete the merged branch",
      level: "basics",                       optional, see LEVELS below
-     task: [                                what the reader has to work out
-       "Remove the branch label using the form that refuses to delete",
-       "unmerged work. Confirm the commits survived it."
+     task: [                                what the reader has to do
+       "Delete the branch `feature/queue`. Use the flag of `git branch` that",
+       "refuses to delete a branch that is not merged. Then check that its",
+       "commits are still in `main`."
      ],
-     solution: [                            shown blurred until they ask
+     solution: [                            blurred until the reader opens it
        "git branch -d feature/queue",
-       "git branch              # only main remains"
+       "git log --oneline       # the commits of the branch are still there"
      ]
    },
 
-   Write each task as a requirement, so the reader has to know the tool to find
-   the command. In "task" all five marks from cards.js work: `code`, *italic*,
-   **bold**, "$" terminal lines and "|" drawing lines. When a step needs
-   specific file content, put it in the task as a "|" block, so the reader never
-   needs the solution just to know what to type into a file. "solution" lines
-   are shown exactly as written, so indentation and comments line up.
+   A task says what the result must be. It does not show the complete command,
+   because the reader has to find it. But it gives everything else that the
+   reader needs: the names of branches and files, the text for a file, and the
+   branch that the reader must be on. If the step needs a command or a flag that
+   no earlier step at the same or a lower level has used, the task names it or
+   says where git lists it, for example `git switch -h`.
 
-   The lab is read in order too. When a step is the first at its level to use a
-   term, say what the term means in a few words, in the task or the comment
-   where it appears.
+   In "task", you can use the same five marks as in cards.js: `code`, *italic*,
+   **bold**, "$" lines and "|" lines. If the reader has to type a certain text
+   into a file, put this text into the task as "|" lines. Nobody should need the
+   solution to find out what to type. The page shows the "solution" lines as you
+   type them.
+
+   People do the steps in order. If no earlier step at the same or a lower level
+   has explained a term, explain it in a few words, in the task or in a comment
+   of the solution. If a step needs something from a later act, it says in one
+   sentence what the reader needs to know now.
 
    ---------------------------------------------------------------------------
    ACTS
    ---------------------------------------------------------------------------
-   A divider is a step with an "act" instead of a task:
+   The heading of an act is an entry with "act" and without a task:
 
      { act: "IV — divergence and a real conflict" },
      { act: "X — optional: working with a remote", optional: true },
 
-   Steps are numbered automatically, so inserting one renumbers the rest.
+   The page numbers the steps itself. If you insert a step, the numbers of all
+   later steps change.
 
-   A reader's ticked steps are remembered by the step *title*, so reordering
-   steps is free but renaming one loses its tick in progress files people have
-   already saved.
+   The page saves each tick with the *title* of the step. So you can move a step,
+   but if you change its title, every reader loses the tick for this step.
 
    ---------------------------------------------------------------------------
    LEVELS
    ---------------------------------------------------------------------------
-   A step may carry `level: "basics"` or `level: "intermediate"`, cumulative in
-   the same way as the deck, and an untagged step belongs to the full lab only.
+   A step can have `level: "basics"` or `level: "intermediate"`. The levels work
+   as in the deck, and a step without a level is only in the full lab.
 
-   The lab has a constraint the deck does not. A level's steps are run *in
-   order, in one repository*, so the surviving steps must still form a working
-   sequence: every step's required state has to be produced by an earlier step
-   at the same level, and no step may destroy state a later one needs.
+   The lab has one more rule. The reader does the steps of a level in order and
+   in one repository. So the steps of each level must also work without the steps
+   that this level hides. A step may use only files, branches and commits that an
+   earlier step at the same or a lower level has made, and no step may delete
+   what a later step needs.
 
-   That is why some steps are tagged basics while teaching nothing a beginner
-   asked for. "Add the first real source file" is there because it writes the
-   two lines act IV puts in conflict, far enough apart that git reports two
-   conflicts. "Mix the two sides, then abandon the merge" is there because its
-   `git merge --abort` is the only one in act IV, and the step after it opens a
-   fresh merge, which git refuses while MERGE_HEAD exists.
+   This is why some basics steps exist only to prepare a later step. "Add the
+   first real source file" writes the two lines that get a conflict in act IV.
+   They are far enough apart that git reports two conflicts. "Mix the two sides,
+   then abandon the merge" ends with `git merge --abort`. The next basics step
+   starts a new merge, and git refuses a new merge while the old one is not
+   finished.
 
-   So before moving a step down a level, check what its solution *produces* as
-   well as what it teaches. The acts that end up empty at a level are hidden,
-   and the numerals keep their gaps: at basics the reader sees I, II, III, IV, V,
-   X, which shows that the lab is larger than this pass through it.
+   So before you move a step to a lower level, check what its solution creates,
+   and not only what it teaches. The page hides an act that has no steps at the
+   level of the reader. The other acts keep their numbers: at basics, the reader
+   sees the acts I, II, III, IV, V and X.
    ============================================================================= */
 
 const LAB = [
@@ -80,9 +89,15 @@ const LAB = [
   title: "Create the repository",
   level: "basics",
   task: [
-    "Make a directory called `taskrunner`, move into it, and initialise a",
-    "*repository* (the store of a project's history) whose first *branch* (a",
-    "named line of work) is named `main`. Then confirm the repository exists."
+    "Make a directory called `taskrunner` and move into it. Then create a",
+    "*repository* there, the place where git keeps a project's history. Its first",
+    "*branch* (a named series of saved versions) must have the name `main`. The",
+    "command is `git init`, and a *flag* sets this name, so find the flag before",
+    "you run the command. A flag is a word such as `-a` that you add to a command",
+    "to change what it does. `git init -h` lists the flags of `git init`, and",
+    "`-h` does the same for every other git command. When a later task says that",
+    "there is a flag, look for it in this way. At the end, check with `git",
+    "status` that the repository exists."
   ],
   solution: [
     "mkdir taskrunner && cd taskrunner",
@@ -91,7 +106,8 @@ const LAB = [
     "ls -a          # -a shows hidden files too: a .git directory should now be there",
     "git status     # \"On branch main / No commits yet\". A commit is a saved version",
     "",
-    "# .git holds the repository. The files you edit around it are the working tree"
+    "# .git holds the repository. All the other files in taskrunner, the ones you",
+    "# edit, are the working tree"
   ]
 },
 
@@ -100,9 +116,13 @@ const LAB = [
   level: "basics",
   task: [
     "A *commit* is a saved version of your project, and every commit records a",
-    "name and an email. Set both for this repository only, leaving your",
-    "machine-wide settings alone. Then prove the setting went into this",
-    "repository's own config."
+    "name and an email. Set both with `git config`: write the name of the",
+    "setting, and then the value in quotes. The two settings are called",
+    "`user.name` and `user.email`. Without a flag, `git config` changes only the",
+    "repository that you are in, and that is what you want here. Then prove that",
+    "both settings are in this repository's own config file. `git config --list`",
+    "prints all your settings, and the flag `--show-origin` also prints the file",
+    "that each of them comes from."
   ],
   solution: [
     "git config user.name \"Your Name\"",
@@ -110,9 +130,10 @@ const LAB = [
     "",
     "git config --list --show-origin | grep user.",
     "# --list prints your settings and --show-origin says which file each came from.",
-    "# | passes that to grep, which keeps only the lines containing \"user.\"",
-    "# The last pair reads file:.git/config, this repository's own file. A",
-    "# machine-wide pair above it would name .gitconfig in your home"
+    "# | passes the output to grep, which keeps only the lines containing \"user.\"",
+    "# The last two lines come from file:.git/config, this repository's own file. If",
+    "# two lines above them come from .gitconfig in your home directory, those are the",
+    "# settings for all your repositories"
   ]
 },
 
@@ -120,9 +141,13 @@ const LAB = [
   title: "Your first commit",
   level: "basics",
   task: [
-    "Create a `README.md` containing the single line `# taskrunner`. Look at the",
-    "status before you *stage* the file (mark it for the next commit) and again",
-    "after, so you see it change state. Then commit it."
+    "Create a `README.md` that contains the single line `# taskrunner`. Look at",
+    "the status. Then *stage* the file with `git add`: this puts the file into",
+    "the *index*, which holds what the next commit will contain. Look at the",
+    "status again to see what changed. Then commit the file with `git commit`.",
+    "With the flag `-m` and a text in quotes, you give the commit its message,",
+    "which says what you changed. Without `-m`, git opens an editor for the",
+    "message."
   ],
   solution: [
     "echo \"# taskrunner\" > README.md    # > writes the text into the file",
@@ -143,10 +168,11 @@ const LAB = [
   title: "Add the first real source file",
   level: "basics",
   task: [
-    "Create `src/runner.py` with the content below, then stage it and commit it.",
-    "Keep this file, because most later steps edit it. A file of your own works",
-    "too, if it has the two things those steps rely on: a constant near the top,",
-    "and an error raised a good way further down.",
+    "Create `src/runner.py` with the content below, stage it and commit it. Keep",
+    "this file, because most later steps edit it. You can use a file of your own",
+    "instead, if it has a constant near the top, and a line that raises an error",
+    "at least ten lines below the constant. The later steps name lines of this",
+    "file, so you will then have to pick matching lines in yours.",
     "| QUEUE_DEPTH = 8",
     "|",
     "|",
@@ -196,9 +222,9 @@ const LAB = [
     "git add src/runner.py",
     "git commit -m \"Add TaskRunner skeleton\"",
     "",
-    "# cat with <<'EOF' writes every line up to EOF into the file, which saves you",
-    "# opening an editor. Later steps change QUEUE_DEPTH and the \"queue full\" error,",
-    "# and they rely on the distance between those two lines"
+    "# cat with <<'EOF' writes every line up to EOF into the file, so you do not need",
+    "# an editor. Later steps change QUEUE_DEPTH and the \"queue full\" error, and they",
+    "# need those two lines to be far apart"
   ]
 },
 
@@ -206,10 +232,10 @@ const LAB = [
   title: "Keep junk out of the repository",
   level: "basics",
   task: [
-    "Create a `build/` directory and a `__pycache__/` directory, each with a",
-    "throwaway file inside. Now make git ignore both with an ignore file",
-    "(`.gitignore`, at the top of the repository), so that `git status` reports",
-    "nothing but that file. Commit it."
+    "Create two directories, `build/` and `__pycache__/`, each with any file",
+    "inside. Then make git ignore both, with an ignore file: a file called",
+    "`.gitignore` in the top directory of the repository, with one name on each",
+    "line. After that, `git status` should list only the ignore file. Commit it."
   ],
   solution: [
     "mkdir build __pycache__",
@@ -229,18 +255,21 @@ const LAB = [
   title: "Read the history two ways",
   level: "basics",
   task: [
-    "Print the history as one line per commit. Then print everything about the",
-    "most recent commit: its message, author and full diff, meaning the lines it",
+    "Print the history with `git log`, as one line per commit. The flag for this",
+    "is `--oneline`. Then print everything about the newest commit with `git",
+    "show`: its message, its author and its *diff*, which is the list of lines it",
     "changed."
   ],
   solution: [
     "git log --oneline",
     "# three commits: README, TaskRunner skeleton, .gitignore",
-    "# each line starts with the commit's short hash, its ID",
+    "# each line starts with the commit's short hash, its ID. If the output is longer",
+    "# than your window, git shows it page by page: press the space bar for the next",
+    "# page, and q to quit",
     "",
     "git show HEAD",
-    "# or: git show          (the default. HEAD names the branch you are on, and",
-    "#                       through it that branch's newest commit)"
+    "# or: git show          (without a name, git shows HEAD. HEAD names the branch",
+    "#                       you are on, so it also means that branch's newest commit)"
   ]
 },
 
@@ -248,31 +277,31 @@ const LAB = [
   title: "Ask git about a flag you do not know",
   level: "intermediate",
   task: [
-    "You want that same history, but with a count of how many lines each commit",
-    "changed, and you do not know the flag (a setting you add to a command, such",
-    "as `--oneline`). Ask git for the *short* option list first, with `git log -h`,",
-    "and look for it. It will not be there. Then ask for the full manual page with",
-    "`git help log`, find it, and run the log again with it. That page opens in a",
-    "terminal pager (a scrolling viewer) on macOS and Linux, where `/` searches",
-    "and `q` quits, and in your browser on Windows.",
-    "Then find where the syntax for naming commits is written down, such as",
-    "`HEAD~2` for two commits back. It is in one of git's guides, and `git help -h`",
-    "shows the ways to list the guides. Finding the right list takes two tries."
+    "Print the same history again, this time with the number of lines each commit",
+    "changed. There is a flag for that, and your task is to find it. First ask",
+    "git for the short list of flags, with `git log -h`. The flag you need is not",
+    "in that list. Then open the full manual page with `git help log`, find the",
+    "flag, and run the log again with it. On macOS and Linux the page opens in",
+    "the terminal, where `/` searches and `q` quits. On Windows it opens in your",
+    "browser. Then find the page that explains the ways to name a commit, such as",
+    "`HEAD~2` for the commit two before the newest one. `git help -h` shows",
+    "several flags that print lists of git's manual pages. The page that you need",
+    "is in one of these lists, but not in the list that you will probably try",
+    "first."
   ],
   solution: [
     "git log -h",
-    "# the one-screen summary. No --stat anywhere in it: -h lists the options",
-    "# log defines, and leaves out the diff options it shares with show and diff",
+    "# a short summary without --stat. -h lists only the flags that belong to log",
+    "# itself, and leaves out the ones log shares with git diff",
     "",
-    "git help log            # the full page: a pager, or a browser on Windows",
-    "# --stat is documented here",
+    "git help log            # the full page. --stat is explained here",
     "",
     "git log --stat",
     "# the same three commits, each with its files and a +/- count",
     "",
-    "git help -h             # the ways to list things: -a, -g, --user-interfaces",
-    "git help -g             # the concept guides, and this one is not among them",
-    "git help --user-interfaces   # the guides on how you talk to git: revisions",
+    "git help -h             # the ways to list pages: -a, -g, --user-interfaces",
+    "git help -g             # guides about ideas. The page you need is not here",
+    "git help --user-interfaces   # pages about using git: revisions is here",
     "git help revisions      # where HEAD~2 and the other forms are defined"
   ]
 },
@@ -283,14 +312,14 @@ const LAB = [
   title: "Two edits, one file",
   level: "intermediate",
   task: [
-    "Open `src/runner.py` and make two *unrelated* changes: add a line",
-    "`self.retries = 3` just below `self.pending = []`, and append this method at",
+    "Open `src/runner.py` and make two *unrelated* changes. Add a line",
+    "`self.retries = 3` just below `self.pending = []`, and add this method at",
     "the end of the class, exactly as written:",
     "|     def stop(self):",
     "|         self.pending.clear",
-    "In any file, keep at least a handful of unchanged lines between the",
-    "two edits. Do not stage anything yet. Just confirm git sees one modified",
-    "file."
+    "If you use a file of your own, keep at least seven unchanged lines between",
+    "the two edits. Do not stage anything yet. Just check that `git status` shows",
+    "one modified file."
   ],
   solution: [
     "# edit src/runner.py so that __init__ ends with:",
@@ -304,11 +333,12 @@ const LAB = [
     "",
     "git status -sb          # \" M src/runner.py\": one file, two changes",
     "",
-    "# keep them apart: a hunk is a block of changed lines plus three lines of",
-    "# context on each side, and two edits whose context overlaps become one",
-    "# hunk. The next step needs git to offer them separately. Staging copies a",
-    "# change into the index (the staging area), which is what the next commit",
-    "# will contain"
+    "# git shows a change as a hunk: a block of changed lines with three unchanged",
+    "# lines (the context) on each side. When two edits are too close together, they",
+    "# become one hunk, and the next step needs two.",
+    "#",
+    "# The next step also stages a change: it copies the change into the index (the",
+    "# staging area), which holds what the next commit will contain"
   ]
 },
 
@@ -316,19 +346,22 @@ const LAB = [
   title: "Stage only the first change",
   level: "intermediate",
   task: [
-    "Stage the `retries` line and leave the `stop()` method unstaged, without",
-    "editing the file or using a second file. Git should offer you the two",
-    "changes separately."
+    "Stage the `retries` line and leave the `stop()` method unstaged. Do not edit",
+    "the file and do not use a second file. `git add -h` lists a flag that shows",
+    "you the changes one at a time, and asks whether to stage each of them. The",
+    "help text calls such a change a *hunk*. Answer `y` for yes or `n` for no.",
+    "Type `?` to see what the other keys do."
   ],
   solution: [
     "git add -p src/runner.py",
     "",
-    "# -p (for patch) offers each change in turn and asks whether to stage it.",
+    "# -p (for patch, the text form of a change) shows you the changes one at a time",
+    "# and asks whether to stage each one.",
     "# git shows the retries hunk first  → answer  y",
     "# then the stop() hunk             → answer  n",
     "#",
-    "# if the two arrive as ONE hunk, press s to split,",
-    "# or re-run with tighter context:",
+    "# if git shows both changes as ONE hunk, press s to split it,",
+    "# or press q and start again with less context:",
     "#   git -c diff.context=1 add -p src/runner.py"
   ]
 },
@@ -337,8 +370,11 @@ const LAB = [
   title: "Prove the two diffs are different",
   level: "intermediate",
   task: [
-    "Show what you are about to commit, then show what would still be left",
-    "behind. They should contain different changes. Commit only the staged one."
+    "`git diff` without a flag shows the changes that you have not staged, so the",
+    "next commit will not contain them. With a flag, it shows the staged changes,",
+    "which the next commit will contain. Find this flag in `git help diff`, and",
+    "run `git diff` with and without this flag. The two outputs should show",
+    "different changes. Then commit only the staged change."
   ],
   solution: [
     "git diff --staged      # the retries line",
@@ -353,19 +389,20 @@ const LAB = [
   level: "intermediate",
   task: [
     "Stage and commit the `stop()` method with any message you like. Then change",
-    "that message to `Add stop() method`, without creating a second commit. Note",
+    "that message to `Add stop() method`, without making a second commit: `git",
+    "commit -h` lists the flag that amends (corrects) the last commit. Write down",
     "the commit hash before and after."
   ],
   solution: [
     "git add src/runner.py",
     "git commit -m \"add stop\"",
     "",
-    "git log --oneline -1        # -1: the newest commit only. Note the hash",
+    "git log --oneline -1        # -1: the newest commit only. Write down the hash",
     "",
     "git commit --amend -m \"Add stop() method\"",
     "",
     "git log --oneline -1        # the corrected message, and a DIFFERENT hash",
-    "# amend makes a new commit and drops the old one from the branch"
+    "# amend makes a new commit, which replaces the old one on the branch"
   ]
 },
 
@@ -374,42 +411,45 @@ const LAB = [
   level: "intermediate",
   task: [
     "Look again at the `stop()` you committed: `self.pending.clear` has no",
-    "parentheses, so Python looks the method up and throws the result away. The",
-    "flaw was planted back in *Two edits, one file*. If you caught it while",
-    "typing, break the committed line again now, because this step needs a flawed",
-    "last commit. Fix the line in your editor, and while you are in the file add",
-    "an unrelated method below `submit()`:",
+    "parentheses, so Python never calls `clear`. That mistake was there on",
+    "purpose, in the step *Two edits, one file*. If you corrected it while",
+    "typing, take the parentheses out again and amend the last commit, because",
+    "this step needs that commit to contain the mistake. Now correct the line in",
+    "your editor, and in the same file add an unrelated method below `submit()`:",
     "|     def start(self):",
     "|         self.started = True",
-    "Now repair the last commit so the broken line is gone from the history,",
-    "keeping its message, without committing `start()` and without losing it.",
-    "Then give `start()` its own commit, and prove both ended up where they",
-    "belong."
+    "Put the correction into the last commit, so that the mistake is gone from",
+    "the history. Keep the message of that commit: use the flag `--no-edit`",
+    "together with `--amend`. Do not put `start()` into the same commit, and do",
+    "not lose it. Then commit `start()` separately, and prove that each change is",
+    "in the right commit."
   ],
   solution: [
     "# edit src/runner.py: parentheses onto self.pending.clear(), and the",
     "# start() method inserted below submit()",
     "",
     "git add -p src/runner.py",
-    "# the start() hunk comes first in file order  → answer n",
-    "# the parenthesis fix comes second            → answer y",
+    "# the start() hunk is higher in the file, so it comes first  → answer n",
+    "# the parenthesis fix comes second                           → answer y",
     "",
     "git commit --amend --no-edit",
-    "# amend builds the new commit from the last commit's parent (the commit",
-    "# before it) plus the index, so only what you staged goes in. Unstaged edits",
-    "# do not block an amend",
+    "# amend makes the last commit again, with your staged changes added. Unstaged",
+    "# edits stay out of it, and they do not stop an amend",
     "",
     "git show HEAD | grep clear      # shows: +        self.pending.clear()",
-    "git status -sb                  #  M src/runner.py: start() survived",
+    "git status -sb                  #  M src/runner.py: start() is still there, unstaged",
     "",
     "git add src/runner.py",
     "git commit -m \"Add start() method\"",
     "git show --stat HEAD            # start(), as its own commit",
     "",
-    "# if the fix and the new work had shared a hunk, s splits it. When no unchanged",
-    "# line separates them, e opens the hunk in your editor to cut by hand. The broken",
-    "# line leaves history only because no other copy of this repository exists yet.",
-    "# Act X covers what changes once one does"
+    "# If git shows both changes as one hunk, press s to split it. If there is no",
+    "# unchanged line between them, press e: git opens the hunk in your editor, and",
+    "# you can edit it by hand.",
+    "#",
+    "# You can amend without risk here, because nobody else has a copy of this",
+    "# repository. When somebody has one, there is more to check. You do not need",
+    "# that yet. It comes in act X"
   ]
 },
 
@@ -417,11 +457,14 @@ const LAB = [
   title: "Stage a directory, then take one file back out",
   level: "basics",
   task: [
-    "Write a second file, `src/timer.py`, with the content below, and append a",
-    "`MAX_WAIT = 60` line to `src/runner.py`. Stage both with a single command",
-    "that names neither file. Then change your mind about the runner edit and",
-    "take it back out of the index (the staging area) without losing it, so that",
-    "the commit you make contains the new file alone.",
+    "Write a second file, `src/timer.py`, with the content below, and add the",
+    "line `MAX_WAIT = 60` at the end of `src/runner.py`. Stage both with one `git",
+    "add` that names neither file. `git add` also accepts the name of a",
+    "directory. Then you decide that the change to `src/runner.py` should wait",
+    "for a later commit. Take that change out of the index again (the staging",
+    "area, which holds what the next commit will contain), but keep the edit in",
+    "the file. `git status` names the command for this. Commit, so that the",
+    "commit contains only the new file.",
     "| class Timer:",
     "|     \"\"\"Wall-clock timing for one run of the queue.\"\"\"",
     "|",
@@ -458,13 +501,14 @@ const LAB = [
   title: "Stage the tracked changes only",
   level: "basics",
   task: [
-    "Timing turns out to belong in the runner, so delete `src/timer.py` from your",
-    "files. Then create an untracked `src/scratch.py`, meaning a file git has not",
-    "recorded yet, standing in for the temporary files you collect during real",
-    "work. With the `MAX_WAIT` edit still unstaged you now have three kinds of",
-    "change at once. Stage the edit and the deletion with one command that",
-    "cannot touch the scratch file, commit, and clear the scratch file away",
-    "yourself."
+    "You decide that the project does not need the timer, so delete",
+    "`src/timer.py`. Then create `src/scratch.py`, a temporary file. It is",
+    "*untracked*: git keeps no history of it. The `MAX_WAIT` edit is still",
+    "unstaged, so you now have three kinds of change at once: an edit, a deletion",
+    "and a new file. Stage the edit and the deletion with one command that cannot",
+    "stage the new file: `git add -h` lists the flag for *tracked* files, the",
+    "files whose history git keeps. Then commit. At the end, delete the temporary",
+    "file yourself."
   ],
   solution: [
     "rm src/timer.py",
@@ -478,26 +522,29 @@ const LAB = [
     "git add -u              # tracked files only: the edit and the deletion",
     "git status -sb",
     "# M  src/runner.py",
-    "# D  src/timer.py      ← the removal is staged as well as done on disk",
-    "# ?? src/scratch.py    ← untracked, so -u leaves it out",
+    "# D  src/timer.py      ← the deletion is staged too",
+    "# ?? src/scratch.py    ← untracked, so -u skips it",
     "",
     "git commit -m \"Add MAX_WAIT and drop the Timer skeleton\"",
     "",
     "rm src/scratch.py",
-    "# rm + git add -u is what git rm does in one step",
-    "# git add -A would have staged the scratch file too, and so would git add .",
-    "# from this directory, since it covers the current directory and below"
+    "# For a tracked file such as src/timer.py, git rm deletes the file and stages the",
+    "# deletion in one step.",
+    "# git add -A would have staged the scratch file too. Here git add . would do the",
+    "# same, because it stages everything in this directory and below it"
   ]
 },
 
 {
-  title: "Rename a file in a way git records",
+  title: "Rename a file and stage the rename",
   level: "intermediate",
   task: [
-    "Add `src/util.py` with the helper below and commit it. Then decide the name",
-    "should have been plural: rename the file with the command that stages the",
-    "rename, and commit that. Confirm afterwards that the file's history reaches",
-    "back past the rename.",
+    "Add `src/util.py` with the function below and commit it. Then you decide",
+    "that the name should be `src/utils.py`. Rename the file with `git mv`, which",
+    "also stages the rename, and commit. Then show that the file's history still",
+    "includes the commit from before the rename. `git log -- <file>` prints the",
+    "history of one file, and `git help log` explains a flag that also shows the",
+    "commits from before a rename.",
     "| def clamp(value, lowest, highest):",
     "|     return max(lowest, min(value, highest))"
   ],
@@ -510,15 +557,16 @@ const LAB = [
     "",
     "git mv src/util.py src/utils.py",
     "git status -sb",
-    "# R  src/util.py -> src/utils.py     ← one line, both halves staged",
+    "# R  src/util.py -> src/utils.py     ← one line, already staged",
     "",
     "git commit -m \"Rename util to utils\"",
     "",
-    "git log --follow --oneline -- src/utils.py      # -- says what follows is a path",
-    "# both commits: --follow tracks a file's history across a rename",
+    "git log --follow --oneline -- src/utils.py      # -- means: a path comes next",
+    "# both commits: --follow also shows the commits from before a rename",
     "#",
-    "# mv src/util.py src/utils.py && git add -A does exactly the same thing:",
-    "# git stores no rename, it infers one when the diff is displayed"
+    "# mv src/util.py src/utils.py && git add -A does exactly the same thing.",
+    "# Git keeps no record of a rename. It finds one by comparing the files when it",
+    "# shows a diff"
   ]
 },
 
@@ -526,23 +574,26 @@ const LAB = [
   title: "Untrack a file without deleting it",
   level: "intermediate",
   task: [
-    "Create a `debug.log` and commit it by mistake. Now stop git tracking it",
-    "while leaving it on disk, add a rule so that nothing like it comes back, and",
-    "commit that. Note which of the two `git rm` forms leaves the file alone."
+    "Create a file `debug.log` and commit it. Pretend that this was a mistake.",
+    "Now make git stop tracking it, but keep it on disk. Without a flag, `git rm`",
+    "would delete the file, so you need a flag that keeps the file: `git rm -h`",
+    "lists it. Then add an ignore rule for all log files: in `.gitignore`,",
+    "`*.log` means every name that ends with `.log`. Commit both changes",
+    "together."
   ],
   solution: [
     "echo \"started at 09:12\" > debug.log",
     "git add debug.log && git commit -m \"Add debug log\"    # the mistake",
     "",
-    "git rm --cached debug.log    # --cached: from the index only",
+    "git rm --cached debug.log    # --cached: stop tracking it, keep the file",
     "git status -sb",
-    "# D  debug.log      ← the removal from the repository, staged",
-    "# ?? debug.log      ← the file itself, untouched and now untracked",
+    "# D  debug.log      ← the next commit will no longer contain it",
+    "# ?? debug.log      ← the file itself, still on disk and now untracked",
     "",
     "printf '*.log\\n' >> .gitignore",
     "git status -sb",
     "#  M .gitignore",
-    "# D  debug.log      ← the ?? line is gone: the new rule covers it",
+    "# D  debug.log      ← the ?? line is gone: the new rule matches the file",
     "",
     "git commit -am \"Stop tracking debug.log and ignore log files\"",
     "# -a stages every tracked file that changed",
@@ -556,14 +607,14 @@ const LAB = [
   title: "Stage whole files from a menu",
   level: "intermediate",
   task: [
-    "Append a `RETRY_DELAY = 2` line to `src/runner.py`, this helper to",
-    "`src/utils.py`:",
+    "Add the line `RETRY_DELAY = 2` at the end of `src/runner.py`. At the end of",
+    "`src/utils.py`, add two empty lines and this function:",
     "| def noop():",
     "|     return None",
-    "and create an untracked `src/tmp.py`. Now stage the two tracked files by",
-    "number rather than by path, all from inside git's menu, `git add -i`. Notice",
-    "which of the three its update command does not offer you, and why. Then commit,",
-    "and delete `src/tmp.py`."
+    "Also create a new file, `src/tmp.py`. Now open git's menu with `git add -i`,",
+    "and stage the two tracked files there by their numbers, without typing their",
+    "paths. The menu's update command does not list one of the three files. Which",
+    "one, and why? Then commit, and delete `src/tmp.py`."
   ],
   solution: [
     "echo \"RETRY_DELAY = 2\" >> src/runner.py",
@@ -589,8 +640,8 @@ const LAB = [
     "# Update>>           ← blank line ends it: \"updated 2 paths\"",
     "# What now> q",
     "#",
-    "# src/tmp.py was never in that list: update offers tracked files only,",
-    "# and [a]dd untracked is the item that would have offered it",
+    "# src/tmp.py was never in that list: update offers tracked files only.",
+    "# [a]dd untracked is the item for new files",
     "",
     "git status -sb",
     "# M  src/runner.py",
@@ -608,8 +659,10 @@ const LAB = [
   title: "Branch and switch in one command",
   level: "basics",
   task: [
-    "Create a branch called `feature/queue` and move onto it with a single",
-    "command. Confirm where you are."
+    "Create a branch called `feature/queue` and *switch* to it (make it the",
+    "branch you are on) with one command: `git switch -h` lists the flag that",
+    "also creates the branch. Then check with `git branch` which branch you are",
+    "on."
   ],
   solution: [
     "git switch -c feature/queue",
@@ -617,8 +670,9 @@ const LAB = [
     "git branch              # * marks feature/queue",
     "git status -sb          # \"## feature/queue\"",
     "",
-    "# a branch is a label on its newest commit, and it moves forward as you commit.",
-    "# Switching to a branch rewrites your files to match that commit"
+    "# A branch name points at one commit, the newest on that branch. When you commit,",
+    "# the name moves to the new commit. When you switch to a branch, git changes your",
+    "# files to match that branch's newest commit"
   ]
 },
 
@@ -626,11 +680,12 @@ const LAB = [
   title: "Two commits on the branch",
   level: "basics",
   task: [
-    "Add a new file `src/queue.py` and commit it:",
+    "Add a new file `src/queue.py` with this content, and commit it:",
     "| class Queue:",
     "|     def __init__(self):",
     "|         self.items = []",
-    "Then add this method and commit again, making two separate commits:",
+    "Then add this method and commit again, so that you have two separate",
+    "commits:",
     "|     def push(self, item):",
     "|         self.items.append(item)"
   ],
@@ -662,9 +717,11 @@ const LAB = [
     "Start a third change in `src/queue.py`, but do not commit it:",
     "|     def pop(self):",
     "|         return self.items.pop(0)",
-    "Now you need to check something on `main`. Set the unfinished edit aside",
-    "with a label, switch to `main`, switch straight back, and restore the edit.",
-    "Then commit it properly."
+    "Now you need to check something on `main`. Git can save the unfinished edit",
+    "in its *stash*, a list of changes that you set aside. Put the edit there",
+    "with `git stash push`, and use `-m` to add a message that says what the edit",
+    "is. Switch to `main` and back. Then get the edit back with `git stash pop`,",
+    "which also deletes it from the list. Finish by committing it."
   ],
   solution: [
     "cat >> src/queue.py <<'EOF'",
@@ -673,18 +730,18 @@ const LAB = [
     "        return self.items.pop(0)",
     "EOF",
     "",
-    "git switch main                     # refused: the edit is in the way",
+    "git switch main                     # refused: it would overwrite your edit",
     "",
     "git stash push -m \"queue pop method\"   # the stash: git's list of changes set aside",
-    "git status -sb                      # clean, nothing to block the switch",
+    "git status -sb                      # no changes left, so the switch will work",
     "",
     "git switch main",
     "git log --oneline -1                # whatever you needed to check",
-    "git switch -                        # back, without typing the branch name",
+    "git switch -                        # - means the branch you were on before",
     "",
     "git stash list                      # stash@{0}: On feature/queue: queue pop method",
     "# stash@{0} is the newest entry",
-    "git stash pop                       # applied, and dropped from the list",
+    "git stash pop                       # puts the edit back and takes it off the list",
     "",
     "git add src/queue.py && git commit -m \"Add Queue.pop\""
   ]
@@ -694,11 +751,13 @@ const LAB = [
   title: "Merge it back, then delete the branch",
   level: "basics",
   task: [
-    "Return to `main` and merge the branch, which brings its work into the branch",
-    "you are on. Read the word git prints. Is there a merge commit (a commit with",
-    "two *parents*, a parent being the commit before it), and why or why not?",
-    "Then remove the branch label using the form that refuses to delete unmerged",
-    "work, and confirm the commits survived it."
+    "Switch back to `main` and *merge* the branch with `git merge`: a merge",
+    "brings another branch's commits into the branch you are on. In git's output,",
+    "find the word that says how git merged. A commit's *parent* is the commit",
+    "before it, and a *merge commit* has two parents. Did git make a merge commit",
+    "here? Why, or why not? Then delete the branch: `git branch -h` lists a flag",
+    "that deletes a branch only if its commits are merged. Check that the commits",
+    "are still there."
   ],
   solution: [
     "git switch main",
@@ -706,29 +765,30 @@ const LAB = [
     "# \"Fast-forward\"",
     "",
     "git log --oneline --graph -5",
-    "# --graph draws the history as a diagram. Here it is a straight line, with no",
-    "# merge commit: main had not moved since the branch was created, so git just",
-    "# moved main forward",
+    "# --graph draws the history. Here it is a straight line, with no merge commit.",
+    "# main had no new commits since you created the branch, so git only moved the",
+    "# name main forward to the branch's newest commit. Git calls this a fast-forward",
     "",
-    "git branch -d feature/queue     # -d refuses if work is unmerged",
+    "git branch -d feature/queue     # -d refuses if the commits are not merged",
     "git branch                      # only main remains",
     "git log --oneline -3            # the commits are still there",
-    "# a branch is only a label; deleting it removes the label"
+    "# a branch is only a name, so deleting it removes the name and not the commits"
   ]
 },
 
 { act: "IV — divergence and a real conflict" },
 
 {
-  title: "Change one line on a branch",
+  title: "Change two lines on a branch",
   level: "basics",
   task: [
-    "Create and switch to a branch `feature/retry`. Make two changes to",
-    "`src/runner.py`: `QUEUE_DEPTH = 8` becomes `16`, and the overflow error",
-    "further down becomes `raise RuntimeError(\"queue full, try again\")`. With a",
-    "file of your own, any two lines with about ten unchanged lines between them do",
-    "the job. Note which two, because the next step edits the same pair. Commit",
-    "both, staging and committing tracked changes in a single command."
+    "Create a branch `feature/retry` and switch to it. Then change two lines in",
+    "`src/runner.py`: `QUEUE_DEPTH = 8` becomes `QUEUE_DEPTH = 16`, and the error",
+    "in `submit()` becomes `raise RuntimeError(\"queue full, try again\")`. If you",
+    "use a file of your own, change any two lines with about ten unchanged lines",
+    "between them, and write down which lines. The next step changes the same",
+    "two. Stage and commit both changes with one command: `git commit -h` lists",
+    "the flag that commits all changed files."
   ],
   solution: [
     "git switch -c feature/retry",
@@ -738,19 +798,19 @@ const LAB = [
     "#   raise RuntimeError(\"queue full, try again\")",
     "",
     "git commit -am \"Raise the queue depth and soften the overflow error\"",
-    "# -a stages every tracked file that changed; new files still need git add"
+    "# -a stages every tracked file that changed. A new file still needs git add"
   ]
 },
 
 {
-  title: "Change the same line differently on main",
+  title: "Change the same two lines on main",
   level: "basics",
   task: [
-    "Go back to `main` and change those same two places differently:",
-    "`QUEUE_DEPTH = 32`, and the error message becomes",
-    "`f\"queue full at {self.depth}\"`. Commit it. The branches now disagree in two",
-    "spots, far enough apart in the file that git will report them as two separate",
-    "*conflicts*: places where both branches changed the same lines."
+    "Switch back to `main` and change the same two lines in a different way:",
+    "`QUEUE_DEPTH = 32`, and the error message `f\"queue full at {self.depth}\"`.",
+    "Commit this too. Now both branches have changed the same two lines. When you",
+    "merge them, git cannot know which version you want. It stops and shows you",
+    "two *conflicts*, one for each line."
   ],
   solution: [
     "git switch main",
@@ -762,10 +822,11 @@ const LAB = [
     "git commit -am \"Raise the queue depth and name the limit in the error\"",
     "",
     "git log --oneline --graph --all -6",
-    "# --all includes every branch: two lines of development, diverged",
+    "# --all shows every branch. The graph splits in two, because the branches have",
+    "# diverged: each one has a commit that the other does not have",
     "",
-    "# apart on purpose: two disagreements that sit too close together become",
-    "# one conflict block. You will count them when you merge"
+    "# The two lines you changed are far apart on purpose. If they were close",
+    "# together, git would show them as one conflict"
   ]
 },
 
@@ -773,25 +834,28 @@ const LAB = [
   title: "Ask git what the merge would do, before running it",
   level: "intermediate",
   task: [
-    "You know the branches disagree, because you wrote both sides. Ask git as well,",
-    "with a dry run (a trial that changes nothing): `git merge-tree --write-tree`",
-    "works out a merge without touching your files or the index, and reports what",
-    "*would* happen. Then use that command's exit code (the number a command leaves",
-    "behind when it ends, which `echo $?` prints) to prove that a conflict is",
-    "coming, and `status` to prove that your files did not change."
+    "You know that a merge of `feature/retry` into `main` will stop with",
+    "conflicts, because you changed the same lines on both branches. Now let git",
+    "tell you this without merging. `git merge-tree --write-tree` takes two",
+    "branches, calculates the merge, and prints the result. It does not change",
+    "your files or the index. (`--write-tree` needs git 2.38 or newer.) Run it",
+    "for `HEAD` and `feature/retry`. Every command also returns a number when it",
+    "ends, its *exit code*, and `echo $?` prints the exit code of the last",
+    "command. Use the exit code to prove that the real merge would stop. Then use",
+    "`git status` to prove that nothing in your files has changed."
   ],
   solution: [
     "git merge-tree --write-tree HEAD feature/retry",
-    "# the ID of the tree the merge would produce (a tree is git's record of a",
-    "# set of files), then the unmerged file, then",
+    "# First the ID of the tree that the merge would produce (a tree is git's record of",
+    "# what a directory contains), then the file with the conflicts, then",
     "# CONFLICT (content): Merge conflict in src/runner.py",
     "",
-    "echo $?          # 1: the real merge would stop and ask (0 = clean)",
+    "echo $?          # 1: the real merge would stop. 0 means that it would succeed",
     "",
-    "git status -sb   # clean: working tree and index unchanged",
+    "git status -sb   # no changes in your files or in the index",
     "",
-    "# needs git 2.38+. git merge --no-commit is different: it is a real merge",
-    "# paused before the commit"
+    "# --write-tree needs git 2.38 or newer. git merge --no-commit is different: it is a",
+    "# real merge. It changes your files and the index, and stops before the merge commit"
   ]
 },
 
@@ -799,11 +863,13 @@ const LAB = [
   title: "Trigger the conflict and read it",
   level: "basics",
   task: [
-    "Merge `feature/retry` into `main`. It stops at the conflicts you set up.",
-    "Find out which file is in conflict, which git calls unmerged, then open it.",
-    "Git has written *conflict markers* into it: lines of `<`, `=` and `>` around",
-    "each conflict. Count the conflicts, and say which side each version between",
-    "the markers belongs to."
+    "Merge `feature/retry` into `main`. Git stops at the conflicts. Find out with",
+    "`git status` which file they are in: git calls such a file *unmerged*. Then",
+    "open the file. Git has written *conflict markers* into it: lines of `<`, `=`",
+    "and `>` that separate the two versions of the text, the two *sides* of each",
+    "conflict. Count the conflicts, and say which side comes from which branch.",
+    "The merge is still in progress now. Leave it like that, because the next",
+    "steps use it."
   ],
   solution: [
     "git merge feature/retry",
@@ -815,11 +881,11 @@ const LAB = [
     "grep -c '^<<<<<<<' src/runner.py  # -c counts the lines that match: 2 conflicts",
     "",
     "cat src/runner.py",
-    "# <<<<<<< HEAD              ← main's version   (32)",
+    "# <<<<<<< HEAD              ← main's side           (32)",
     "# QUEUE_DEPTH = 32",
     "# =======",
     "# QUEUE_DEPTH = 16",
-    "# >>>>>>> feature/retry     ← the branch's     (16)",
+    "# >>>>>>> feature/retry     ← feature/retry's side  (16)",
     "#   …",
     "# <<<<<<< HEAD",
     "#             raise RuntimeError(f\"queue full at {self.depth}\")",
@@ -827,7 +893,7 @@ const LAB = [
     "#             raise RuntimeError(\"queue full, try again\")",
     "# >>>>>>> feature/retry",
     "#",
-    "# everything between the two conflicts merged cleanly"
+    "# Git merged everything outside the markers by itself"
   ]
 },
 
@@ -835,34 +901,36 @@ const LAB = [
   title: "See what both sides started from",
   level: "basics",
   task: [
-    "Two versions of a line do not tell you which side changed. `git checkout",
-    "--conflict=zdiff3 <file>` redraws the conflict in a style that includes the",
-    "*common ancestor*, meaning the version both branches started from. Do that,",
-    "read what it tells you about each of the two disagreements, and set that style",
-    "for the rest of the lab with `git config`."
+    "The markers show you both sides, but not the version that both branches",
+    "started from. That version is in their *common ancestor*, the newest commit",
+    "that both branches contain. The merge is still in progress, so git can write",
+    "the conflicts into the file again, in another style. `git checkout",
+    "--conflict=zdiff3 <file>` puts the ancestor's version between the two sides.",
+    "Run it, and read the file again. What did each branch change? Then make",
+    "`zdiff3` the default style in this repository, with the setting",
+    "`merge.conflictStyle`."
   ],
   solution: [
     "git checkout --conflict=zdiff3 src/runner.py",
-    "# git checkout is an older command that can also rewrite a file, and zdiff3 is",
-    "# the conflict layout with a base section. A file in conflict has three copies",
-    "# in the index: base (the common ancestor's version), ours (the branch you are",
-    "# on) and theirs (the branch you named). The file is rebuilt from them, so any",
-    "# editing you had already done to it is thrown away",
+    "# git checkout is an older command. When you give it a file name, it overwrites that",
+    "# file, so you lose the edits you made to the file since the merge stopped",
     "",
     "cat src/runner.py",
-    "# <<<<<<< ours",
+    "# <<<<<<< HEAD",
     "# QUEUE_DEPTH = 32",
-    "# ||||||| base",
-    "# QUEUE_DEPTH = 8          ← both sides raised it: a real choice",
+    "# ||||||| 4f1c2ab",
+    "# QUEUE_DEPTH = 8          ← the ancestor's version: both sides raised it",
     "# =======",
     "# QUEUE_DEPTH = 16",
-    "# >>>>>>> theirs",
+    "# >>>>>>> feature/retry",
+    "#",
+    "# The label of the middle section is the short hash of the common ancestor. Git",
+    "# 2.97 and older write other labels here: ours, base and theirs",
     "",
     "git config merge.conflictStyle zdiff3",
-    "# a setting, written to this repository's .git/config, the same way as",
-    "# user.name in act I. From here on every conflict git writes in this",
-    "# repository includes the base section; --global would set that for every",
-    "# repository on the machine"
+    "# This writes the setting into this repository's .git/config, like user.name in",
+    "# act I. From now on, every new conflict in this repository has the third section.",
+    "# With --global, the setting would apply to all your repositories"
   ]
 },
 
@@ -870,29 +938,32 @@ const LAB = [
   title: "Take one whole side, and see what it costs",
   level: "intermediate",
   task: [
-    "Resolve the second conflict, the error message, by taking `main`'s version of",
-    "it, without opening the file. Then look at what that did to the first",
-    "conflict, and put both conflict blocks back into the file."
+    "The merge is still in progress, and you are on `main`. In the second",
+    "conflict, the error message, you want `main`'s side. Without opening the",
+    "file, replace it with `main`'s version of the whole file: `git checkout -h`",
+    "lists the flag for that. Then check what this did to the first conflict.",
+    "Finally, put both conflicts back into the file. The flag `--merge` of `git",
+    "checkout` does this, and `git help checkout` explains the flag."
   ],
   solution: [
     "git checkout --ours src/runner.py",
-    "# a file in conflict exists three times in the index: base, ours, theirs.",
-    "# ours is the branch you were on when you merged (main), theirs the branch",
-    "# you named (feature/retry). This command copies one of the three over",
-    "# the working file",
+    "# During a conflict, the index holds three versions of the file: the common",
+    "# ancestor's, ours and theirs. Ours is from the branch you are on (main), and",
+    "# theirs is from the branch you merge (feature/retry). This command copies ours",
+    "# into your file",
     "",
     "grep -n QUEUE_DEPTH src/runner.py",
-    "# QUEUE_DEPTH = 32: the first conflict was decided too, with no warning.",
-    "# --ours takes the whole FILE, so it decides every conflict in it at once",
+    "# QUEUE_DEPTH = 32: the first conflict has main's side now too, and git did not warn",
+    "# you. --ours always takes the whole file",
     "",
     "git diff",
-    "# during a conflict this is a combined diff: only lines matching neither",
-    "# side. Only a header here, because no line in the file is your own work",
+    "# During a conflict, git diff shows only the lines that match neither side. Here",
+    "# you see only a header, because every line in the file comes from main",
     "",
     "git checkout --merge src/runner.py",
-    "# both conflicts back, ancestor included, thanks to the setting from the",
-    "# last step. --merge rebuilds the marked-up file from the same three index",
-    "# copies, so taking a side is never final"
+    "# Both conflicts are back. --merge builds the file again from the three versions in",
+    "# the index, in the style you set in the previous step. So you can take a side, look",
+    "# at the result, and still change your mind"
   ]
 },
 
@@ -900,24 +971,22 @@ const LAB = [
   title: "Take the other side of the same conflict",
   level: "intermediate",
   task: [
-    "Now do the opposite: take the *branch's* version of the whole file, again",
-    "without opening it. Check both disputed lines, then check `git status`. Has",
-    "picking a side resolved the conflict? Put the markers back when you have your",
-    "answer."
+    "Now take the version of `feature/retry` for the whole file, again without",
+    "opening it. Check the two lines, and then check `git status`. Does git count",
+    "the conflicts in this file as resolved now? When you have the answer, put",
+    "the markers back."
   ],
   solution: [
     "git checkout --theirs src/runner.py",
     "",
     "grep -n 'QUEUE_DEPTH\\|queue full' src/runner.py",
-    "# QUEUE_DEPTH = 16 and \"queue full, try again\": both lines are now the",
-    "# branch's, the depth line as well",
+    "# QUEUE_DEPTH = 16 and \"queue full, try again\": both lines are from feature/retry",
     "",
     "git status",
-    "# still \"both modified\": writing a version into the working tree does not",
-    "# resolve a conflict. Only git add does, however the text got there, so you",
-    "# can keep changing your mind",
+    "# still \"both modified\". The conflicts count as resolved only when you stage the",
+    "# file with git add. Until then, you can change the file as often as you want",
     "",
-    "git checkout --merge src/runner.py    # markers back, next experiment"
+    "git checkout --merge src/runner.py    # the markers are back"
   ]
 },
 
@@ -925,28 +994,29 @@ const LAB = [
   title: "Mix the two sides, then abandon the merge",
   level: "basics",
   task: [
-    "One side does not have to win everywhere. Resolve the two conflicts in",
-    "opposite directions by editing the file: keep `main`'s depth and the",
-    "branch's error message. Then run `git diff` to see which lines of the result",
-    "are your own, and throw the whole merge away."
+    "The merge is still in progress. You do not have to take the same side in",
+    "every conflict. Resolve the two conflicts by editing the file: keep `main`'s",
+    "depth and `feature/retry`'s error message, and delete everything else",
+    "between the markers, and the markers too. Then run `git diff`. During a",
+    "conflict, it shows only the lines that match neither side. Finally, abandon",
+    "the whole merge, so that everything is as it was before you started it. `git",
+    "status` names the command for that."
   ],
   solution: [
     "# edit src/runner.py:",
-    "#   keep  QUEUE_DEPTH = 32                                    ← ours",
-    "#   keep  raise RuntimeError(\"queue full, try again\")         ← theirs",
-    "#   and delete every marker line",
+    "#   keep  QUEUE_DEPTH = 32                               ← main's side",
+    "#   keep  raise RuntimeError(\"queue full, try again\")    ← feature/retry's side",
+    "#   and delete the rest of both conflicts, with every marker line",
     "",
     "git diff",
-    "# only a header: during a conflict git diff lists just the lines that match",
-    "# neither side, and every line you kept came from one of them",
+    "# only a header: every line you kept comes from one of the two sides",
     "",
     "git merge --abort",
-    "git status -sb                       # clean: the merge never happened",
-    "grep -n QUEUE_DEPTH src/runner.py    # 32: main as it was before",
+    "git status -sb                       # no changes, and no merge in progress",
+    "grep -n QUEUE_DEPTH src/runner.py    # 32: main's file, as before the merge",
     "",
-    "# --abort undoes the whole merge: markers, your edits and the cleanly",
-    "# merged parts. git checkout --merge is smaller: it rebuilds one file and",
-    "# leaves the merge in progress. The two branches do not change either way"
+    "# --abort undoes the whole merge: the markers, what you did to resolve them, and the",
+    "# parts that git merged by itself. Both branches stay as they were"
   ]
 },
 
@@ -954,39 +1024,43 @@ const LAB = [
   title: "Decide the winner before the merge starts",
   level: "intermediate",
   task: [
-    "Merge the branch twice more without ever seeing a marker: once telling git in",
-    "advance that `main` wins wherever the two sides conflict, once that the branch",
-    "wins. Check what each merge produced, and undo it with `git reset --hard",
-    "ORIG_HEAD` before going on. Then say how these forms differ from running",
-    "`checkout --ours` after a merge has stopped at a conflict."
+    "Merge `feature/retry` into `main` two more times. Each time, tell git in the",
+    "merge command which side to take wherever the two sides conflict: `main`'s",
+    "side the first time, `feature/retry`'s side the second time. The flag for",
+    "this is `-X`, with `ours` or `theirs` after it. Git then does not stop at",
+    "the conflicts, and you never see a marker. Git opens an editor with the",
+    "message of the merge commit. Save the message and close the editor. (If the",
+    "editor is Vim: type `:wq` and press Enter.) After each merge, check the two",
+    "lines, and undo the merge with `git reset --hard ORIG_HEAD`. This command",
+    "moves `main` back to the commit it was on before the merge, and makes your",
+    "files match that commit. This is all you need to know about `reset` for now.",
+    "The rest is in act VII. How is such a merge different from using `git",
+    "checkout --ours` after a merge has stopped?"
   ],
   solution: [
     "git merge -X ours feature/retry",
-    "# the merge does not stop: git resolved both conflicts in main's favour and",
-    "# made the merge commit. It opens an editor for the message first: save and",
-    "# close it. On a fresh install that is often Vim, where you type :wq and press",
-    "# Enter",
+    "# Git takes main's side in both conflicts. Before it makes the merge commit, it opens",
+    "# an editor with the commit message: save the message and close the editor. On a new",
+    "# computer the editor is often Vim: type :wq and press Enter",
     "",
     "grep -n 'QUEUE_DEPTH\\|queue full' src/runner.py",
-    "# 32 and f\"queue full at {self.depth}\": main's pair",
+    "# 32 and f\"queue full at {self.depth}\": main's two lines",
     "",
     "git reset --hard ORIG_HEAD",
-    "# merge saved the commit you were on in ORIG_HEAD, and reset --hard moves the",
-    "# branch back to it. It also overwrites your files, so any uncommitted edit is",
-    "# lost (act VII covers reset)",
+    "# git merge saves the commit you were on under the name ORIG_HEAD. reset --hard also",
+    "# overwrites your files, so uncommitted edits would be lost. You have none here",
     "",
     "git merge -X theirs feature/retry",
     "grep -n 'QUEUE_DEPTH\\|queue full' src/runner.py",
-    "# 16 and \"queue full, try again\": the branch's pair",
+    "# 16 and \"queue full, try again\": feature/retry's two lines",
     "",
     "git reset --hard ORIG_HEAD",
     "",
-    "# -X ours and -X theirs decide hunk by hunk, only where the sides conflict.",
-    "# The rest of the file still comes from both sides. checkout --ours takes a",
-    "# whole file, after the merge has stopped and shown you the conflict. With -X",
-    "# you never see the conflict: git drops the losing hunks without a word. That",
-    "# suits files a tool generates and is a poor choice for code you would want",
-    "# to read"
+    "# -X takes one side only for the hunks that conflict, and the rest of the file still",
+    "# comes from both sides. git checkout --ours takes the whole file from one side,",
+    "# after the merge has stopped. With -X you never see the conflicts: git leaves out one",
+    "# side of each conflict and does not tell you. That is fine for a file that a tool",
+    "# generates. In code that people write, resolve the conflicts yourself"
   ]
 },
 
@@ -994,23 +1068,25 @@ const LAB = [
   title: "Let git refuse a half-finished resolution",
   level: "intermediate",
   task: [
-    "Git 2.56 gave `git add` a form that checks your work: it stages only the",
-    "files that were in conflict, and refuses while any of them still holds a",
-    "marker. Try it before this act's last merge. First leave an unrelated edit",
-    "uncommitted, a second line in `README.md`:",
+    "From git 2.56, `git add` has a flag that checks for forgotten markers. With",
+    "this flag, git stages only the files that were in conflict, and refuses",
+    "while one of them still contains a marker. Find the flag with `git add -h`.",
+    "(If your git is older, read the solution instead.) First add a second line",
+    "to `README.md`, and do not stage it:",
     "| Runs queued tasks, one at a time.",
-    "Then start the merge, resolve only the depth conflict (keep 16), and stage the",
-    "file with that form of `add`. Read the refusal, and check what got staged.",
-    "Resolve the error-message conflict too, any way you like, stage again, and see",
-    "where each of your two edits ended up. Then abandon the merge and drop the",
-    "README line, so the next step starts clean. Older git has no such option; read",
-    "the solution instead."
+    "Start the merge again. Resolve only the conflict about the depth (keep 16),",
+    "and stage the file with that flag. Read the error, and check that git has",
+    "staged nothing. Then resolve the conflict about the error message too, in",
+    "any way you like, and run the same command again. You have now edited two",
+    "files, `README.md` and `src/runner.py`. Which of them is staged? Finally,",
+    "abandon the merge and remove the line from `README.md`, so that the next",
+    "step starts without changes."
   ],
   solution: [
     "echo \"Runs queued tasks, one at a time.\" >> README.md",
     "git merge feature/retry",
-    "# the uncommitted line does not block it: it is unstaged, and the merge",
-    "# never touches README.md",
+    "# The new line in README.md does not stop the merge: it is not staged, and the merge",
+    "# does not change README.md",
     "",
     "# edit src/runner.py: QUEUE_DEPTH = 16, with that conflict's marker lines",
     "# gone. Leave the error-message conflict exactly as git wrote it",
@@ -1018,28 +1094,25 @@ const LAB = [
     "git add --resolved",
     "# fatal: the following paths still have conflict markers:",
     "#         src/runner.py",
-    "git ls-files -u              # lists each copy of a file in conflict: still three",
-    "# (base, ours, theirs). git add read the whole file, found the second conflict,",
-    "# and staged nothing. A leftover ||||||| line trips it too. That is the fourth",
-    "# marker, which zdiff3 adds and which is easy to miss if you are used to deleting",
-    "# three",
+    "git ls-files -u              # lists the versions of each unmerged file",
+    "# still three versions of src/runner.py, so git has staged nothing. Git also",
+    "# refuses if the only marker left is the ||||||| line, which zdiff3 adds",
     "",
     "# edit src/runner.py: resolve the error-message conflict and delete its markers",
     "",
-    "git add --resolved           # silent this time: staged",
+    "git add --resolved           # prints nothing: the file is staged",
     "git status -sb",
-    "#  M README.md               ← unstaged: it stays out of the merge",
-    "# M  src/runner.py           ← staged: the resolution alone",
+    "#  M README.md               ← not staged, so it is not part of the merge",
+    "# M  src/runner.py           ← staged",
     "",
     "git merge --abort",
-    "git status -sb               # \" M README.md\": the abort left it alone",
-    "git restore README.md",
+    "git status -sb               # \" M README.md\": --abort did not change it",
+    "git restore README.md        # deletes the line that you did not stage",
     "",
-    "# git add -A would have staged the README line into the merge, and the",
-    "# abort would then have wiped it: --abort rewinds everything staged and",
-    "# keeps only edits that were not staged. On git 2.55 and older this step stops",
-    "# at \"error: unknown option `resolved'\" with nothing staged, and the",
-    "# grep in the next step is the check by hand"
+    "# git add -A would have staged the README line too, and --abort would then have",
+    "# deleted it. --abort keeps an edit only if it is not staged. On git 2.55 and older,",
+    "# git add --resolved prints \"error: unknown option `resolved'\" and stages nothing. The",
+    "# next step looks for forgotten markers with grep"
   ]
 },
 
@@ -1047,50 +1120,53 @@ const LAB = [
   title: "Resolve, finish, and inspect the merge commit",
   level: "basics",
   task: [
-    "Start the merge one final time and compare the markers with those of your",
-    "first conflict. You passed no option either time. Then resolve both conflicts",
-    "by hand and for good: keep the branch's `QUEUE_DEPTH = 16`, and write a new",
-    "error message that combines both sides, `f\"queue full at {self.depth}, try",
-    "again\"`. Delete every marker line, check that this message is the only line",
-    "matching neither side, then finish the merge and prove the commit you made has",
-    "two parents. Then delete the branch, as in act III."
+    "Merge `feature/retry` into `main` one last time. Compare the markers with",
+    "those of your first conflict: what is new, and why? Now resolve both",
+    "conflicts by editing the file. Keep `feature/retry`'s `QUEUE_DEPTH = 16`,",
+    "and write an error message that combines both sides: `f\"queue full at",
+    "{self.depth}, try again\"`. Delete every marker line, and check that no",
+    "marker is left. Then check with `git diff` that your error message is the",
+    "only line that matches neither side. Stage the file, and finish the merge:",
+    "`git status` names the command for that. Git opens an editor with a message",
+    "for the merge commit. Save the message and close the editor. (If the editor",
+    "is Vim: type `:wq` and press Enter.) Then prove that the new commit has two",
+    "parents: in the output of `git show`, look for the line that starts with",
+    "`Merge`. At the end, delete `feature/retry`, as in act III."
   ],
   solution: [
     "git merge feature/retry",
-    "# the same two conflicts, however many times you run it: a conflict is",
-    "# computed fresh from each branch's newest commit and their common ancestor,",
-    "# and none of the three has moved. The base section now appears by itself,",
-    "# from the setting you made earlier in this act, and the labels are HEAD and",
-    "# feature/retry again, with the base labelled by its short hash",
+    "# The same two conflicts. Git calculates them from the newest commit of each branch",
+    "# and their common ancestor, and none of the three has changed. The third section is",
+    "# new: it comes from the setting merge.conflictStyle that you made in this act",
     "",
     "# edit src/runner.py: QUEUE_DEPTH = 16, the combined error message,",
     "# and no marker lines left in either conflict",
     "",
     "grep -rn '^<<<<<<<\\|^|||||||\\|^=======\\|^>>>>>>>' src/    # should print nothing",
-    "# all four markers: \\| means or, ^ the start of a line, -r the whole folder",
+    "# This looks for all four markers. \\| means \"or\", ^ is the start of a line, and -r",
+    "# searches the whole directory",
     "",
     "git diff",
-    "# the error message line, and nothing else: the depth line agrees with",
-    "# one side, so git diff has nothing to report about it",
+    "# only the error message: the depth line matches one of the sides, so git diff does",
+    "# not show it",
     "",
     "git add src/runner.py",
-    "# staging a file tells git its conflict is resolved. Plain git add does not look",
-    "# inside the file, which is why the grep came first. From git 2.56, git add",
-    "# --resolved refuses while a marker remains",
+    "# When you stage the file, git counts its conflicts as resolved. It does not check",
+    "# the text, and that is why you searched for markers first. From git 2.56, git add",
+    "# --resolved checks for you",
     "git merge --continue        # or: git commit",
-    "# git opens an editor with the merge message already written: save and close",
-    "# it to finish. On a fresh install that is often Vim, where you type :wq and",
-    "# press Enter",
+    "# Git opens an editor with a message already in it: save the message and close the",
+    "# editor. On a new computer the editor is often Vim: type :wq and press Enter",
     "",
     "git show -s --format='%h  parents: %p' HEAD",
-    "# -s hides the diff, and the format asks for the short hash and the parents.",
-    "# TWO hashes listed: only merge commits have more than one",
+    "# -s hides the diff, and the format asks for the short hash and the parents. You see",
+    "# two parents, and only a merge commit has more than one",
     "",
     "git log --oneline --graph -8",
-    "# the branch splits and rejoins",
+    "# the graph splits into two lines and joins again at the merge commit",
     "",
     "git branch -d feature/retry",
-    "# merged, so the safe delete works"
+    "# the commits of feature/retry are merged, so -d deletes the branch"
   ]
 },
 
@@ -1098,31 +1174,32 @@ const LAB = [
   title: "Trace one line back, and one value that vanished",
   level: "intermediate",
   task: [
-    "Answer two questions about the file you just merged, with a different tool for",
-    "each. First: for the `QUEUE_DEPTH` line as it now stands, find the commit,",
-    "author and date that last touched it, without printing the rest of the file.",
-    "Second: `QUEUE_DEPTH = 32` was on `main` before the merge and is nowhere in",
-    "the file now. Find the commit that introduced it. Finally, `git log` does not",
-    "look at what a merge changed unless you ask. Find the option in `git help log`,",
-    "and make the merge commit itself show where the 32 was dropped."
+    "Answer two questions about the file you just merged. First: which commit",
+    "last changed the `QUEUE_DEPTH` line, who made it, and when? `git blame`",
+    "shows that for every line of a file. Make it print only this line: `git",
+    "blame -h` lists the flag. Second: `QUEUE_DEPTH = 32` was on `main` before",
+    "the merge, and is no longer in the file. Which commit added it? The flag",
+    "`-S` of `git log` finds the commits that added or removed a text. But by",
+    "default, `git log` does not look at what a merge commit changed. In `git",
+    "help log`, find the flag that makes `git log` look at merge commits too. Use",
+    "it to show the merge that removed the 32."
   ],
   solution: [
     "grep -n QUEUE_DEPTH src/runner.py       # note the line number",
     "git blame -L 1,1 src/runner.py          # -L 1,1: only line 1, the number you noted",
-    "# one line: the commit that last set it, its author, its date",
+    "# one line: the commit that last changed it, its author and its date",
     "",
     "git log -S 'QUEUE_DEPTH = 32' --oneline",
-    "# one line: the commit on main that introduced it. The merge dropped the",
-    "# value, but merge commits are not diffed at all without -m",
+    "# -S finds the commits that added or removed this text. One line: the commit on main",
+    "# that added it",
     "",
     "git log -S 'QUEUE_DEPTH = 32' --oneline -m",
-    "# now two lines: the merge, marked (from <its first parent>), and the",
-    "# commit that introduced it. A merge's first parent is the branch you were on",
-    "# when you merged",
+    "# With -m, git log also looks at merge commits. Now you see two lines: the merge that",
+    "# removed the text, marked (from <its first parent>), and the commit that added it.",
+    "# A merge's first parent is the commit that your branch was on before the merge",
     "",
-    "# blame reads the file as it stands, so it cannot see a line that no longer",
-    "# exists. log -S, the pickaxe, reads the diffs, so it can find a value that",
-    "# was later deleted"
+    "# git blame reads the file as it is now, so it cannot find a line that is gone. git",
+    "# log -S reads the changes in the history, so it can"
   ]
 },
 
@@ -1132,13 +1209,14 @@ const LAB = [
   title: "Build a deliberately messy branch",
   level: "basics",
   task: [
-    "Create a branch `feature/logging` and grow a new `src/log.py` one line per",
-    "commit, three commits in all:",
+    "Create a branch `feature/logging`. On it, write a new file, `src/log.py`, in",
+    "three commits, with one new line in each commit:",
     "| import logging",
     "| LOG = logging.getLogger(__name__)",
     "| LEVEL = 'INFO'",
-    "Give the first a proper message, make the second just `wip` (work in",
-    "progress), and put the typo `defualt` into the third's."
+    "Give the first commit a good message. Give the second only the message",
+    "`wip`, which is short for “work in progress”. Put a typo into the message of",
+    "the third: write `defualt`."
   ],
   solution: [
     "git switch -c feature/logging",
@@ -1153,19 +1231,20 @@ const LAB = [
     "git add src/log.py && git commit -m \"Add defualt log level\"",
     "",
     "git log --oneline -3",
-    "# an interactive rebase cleans this up at the intermediate level. At basics the",
-    "# mess stays, and it does no harm"
+    "# At the intermediate level, a later step repairs these messages. At the basics level",
+    "# they stay as they are, and nothing depends on them"
   ]
 },
 
 {
-  title: "Let the trunk move underneath you",
+  title: "Give main a commit that your branch does not have",
   level: "basics",
   task: [
-    "Switch to `main`, the *trunk* (the branch the work ends up on), expand the",
-    "README with a description line, and commit it. Any edit works if your branch",
-    "leaves that file alone. Then go back to your branch. The branch is now",
-    "behind the trunk."
+    "Switch to `main`. This branch is often called the *trunk*, because all",
+    "finished work is merged into it. Add a line of description to the README and",
+    "commit it. (You can also change something else, but not a file that your",
+    "branch changes.) Then switch back to your branch. `main` now has a commit",
+    "that your branch does not have."
   ],
   solution: [
     "git switch main",
@@ -1176,10 +1255,10 @@ const LAB = [
     "git switch feature/logging",
     "",
     "git log --oneline --graph --all -8",
-    "# your branch starts from an older commit on main",
+    "# your branch starts from an older commit of main, and main has a newer one",
     "",
-    "# the branch leaves the README alone, because a conflict here would repeat",
-    "# act IV"
+    "# Your branch does not change the README, so there will be no conflict in the next",
+    "# steps. You practised conflicts in act IV"
   ]
 },
 
@@ -1187,26 +1266,29 @@ const LAB = [
   title: "Preview the rebase before you run it",
   level: "intermediate",
   task: [
-    "A *rebase* replays your branch's commits on top of another branch, and",
-    "`git rebase` has no dry run: each commit's conflicts depend on how you resolved",
-    "the commit before it. Preview what you can: list the commits that would be",
-    "replayed, then reuse act IV's dry-run merge to check whether their content",
-    "conflicts with what the trunk gained."
+    "A *rebase* goes to the newest commit of another branch and *replays* the",
+    "commits of your branch there: it makes them again, one by one. `git rebase`",
+    "has no dry run, a way to show what would happen without doing it. But you",
+    "can find out two things before you rebase `feature/logging` onto `main`.",
+    "First, list the commits that git will replay: `git log A..B` prints the",
+    "commits that B has and A does not. Then use `git merge-tree`, as in act IV,",
+    "to see whether your branch conflicts with `main`."
   ],
   solution: [
-    "git log --oneline main..HEAD     # the replay list: your three commits",
-    "# A..B, a range, lists the commits B has that A lacks",
+    "git log --oneline main..HEAD     # the commits that git will replay: your three",
+    "# A..B is a range: the commits that B has and A does not",
     "",
     "git merge-tree --write-tree main HEAD",
-    "# a tree ID and nothing else: no CONFLICT lines this time",
-    "echo $?      # 0: no conflict, because the two sides changed different files",
+    "# prints one hash, and no line that says CONFLICT",
+    "echo $?      # 0: no conflict, because the two branches changed different files",
     "",
-    "# and if a clean prediction still goes wrong during the rebase:",
-    "#   git rebase --abort            # the same escape merge --abort gave you",
-    "#   git reset --hard ORIG_HEAD    # even after it finished: act VII's tools",
+    "# This checks your branch as a whole. A rebase replays the commits one at a time, so",
+    "# it can still stop with a conflict. You can always go back:",
+    "#   git rebase --abort            # during the rebase, like git merge --abort",
+    "#   git reset --hard ORIG_HEAD    # right after the rebase. Act VII explains reset",
     "#",
-    "# git replay works out a whole replay and moves nothing, but git's manual still",
-    "# marks it experimental: git replay --ref-action=print --onto main main..HEAD"
+    "# git replay can calculate a whole rebase without changing anything, but git's manual",
+    "# calls it experimental: git replay --ref-action=print --onto main main..HEAD"
   ]
 },
 
@@ -1214,32 +1296,32 @@ const LAB = [
   title: "Rebase onto the trunk and watch the hashes change",
   level: "basics",
   task: [
-    "Note your three commit hashes, and the two dates in the newest commit: the",
-    "*author date*, when the change was written, and the *committer date*, when",
-    "the commit itself was made. `git log` has a `fuller` format that shows both.",
-    "*Rebase* the branch: replay its commits on top of the latest `main`. Then",
-    "compare the hashes and the dates, and explain why the README change is now",
-    "in your branch even though it is not one of your commits."
+    "Write down the hashes of your three commits. Then look at the two dates in",
+    "the newest one: the *author date*, when the change was written, and the",
+    "*committer date*, when the commit was made. `git log --format=fuller` shows",
+    "both. Now *rebase* your branch onto `main` with `git rebase`: git goes to",
+    "the newest commit of `main` and makes your three commits there again, one by",
+    "one. Compare the hashes and the dates. Why does your branch now contain the",
+    "README change, although you did not commit it on this branch?"
   ],
   solution: [
     "git log --oneline -3           # write these hashes down",
-    "git log -1 --format=fuller     # and these dates: right now they are equal",
+    "git log -1 --format=fuller     # the two dates are the same",
     "",
     "git rebase main",
     "",
-    "git log --oneline -3           # same messages, DIFFERENT hashes",
-    "git log --oneline -5           # \"Expand README\" now sits below your work",
-    "git log -1 --format=fuller     # same AuthorDate, a new CommitDate",
+    "git log --oneline -3           # the same messages, DIFFERENT hashes",
+    "git log --oneline -5           # \"Expand README\" is now below your commits",
+    "git log -1 --format=fuller     # the same AuthorDate, a new CommitDate",
     "",
-    "# the replayed commits are copies with a new parent (the commit before them).",
-    "# A commit's hash is computed from everything in it, its parent included, so",
-    "# their hashes had to change. main's commit is not yours: it is an ancestor of",
-    "# your branch, meaning a commit further back in its history",
+    "# Your three commits are now copies. The first copy has a new parent: the newest commit",
+    "# of main. Git calculates a commit's hash from everything in the commit, also from its",
+    "# parent, so all three hashes changed. The README commit comes from main. It is now an",
+    "# ancestor of your commits, so your branch contains it too",
     "#",
-    "# a copy keeps the author date, because the change was written when it was,",
-    "# and gets a new committer date, because the copy was made just now. A plain",
-    "# git log shows only the author date, so a rebased branch still looks as old",
-    "# as the work in it"
+    "# A copy keeps the author date, because you wrote the change then. It gets a new",
+    "# committer date, because git made the copy just now. git log shows only the author",
+    "# date, so after the rebase it still shows when you wrote each change"
   ]
 },
 
@@ -1247,28 +1329,35 @@ const LAB = [
   title: "Clean up the branch with an interactive rebase",
   level: "intermediate",
   task: [
-    "In one *interactive rebase* against `main`, where git opens the list of",
-    "commits so you can edit the replay first: fold the `wip` commit into the one",
-    "before it and discard its message, and correct the `defualt` typo in the",
-    "third commit's message. You should end with two commits."
+    "An *interactive rebase* first opens the list of commits in your editor, so",
+    "you can change what git will do with each of them. Run an interactive rebase",
+    "of your branch onto `main`, with `git rebase -i`. Combine the `wip` commit",
+    "with the commit before it, without the `wip` message, and correct `defualt`",
+    "in the message of the third commit. The help text below the list explains",
+    "the words that you can use. (If the editor is Vim: press i to type, then",
+    "press Esc, type :wq and press Enter.) At the end, your branch adds two",
+    "commits to `main`."
   ],
   solution: [
     "git rebase -i main",
     "",
-    "# git opens whatever core.editor names, which on a fresh install is often",
-    "# Vim: press i to start typing, then Esc and :wq to save and quit.",
-    "# git config --global core.editor sets it to something else.",
-    "# It opens with three pick lines above a block of comments. Change them to:",
+    "# Git opens the list in your editor. On a new installation, that is often Vim:",
+    "# press i to type. Then press Esc, type :wq and press Enter to save and close.",
+    "# git config --global core.editor sets another editor.",
+    "# The list has three lines that start with pick, and a help text below them. Change",
+    "# the three lines to:",
     "#",
     "#   pick   xxxxxxx # Add logging module",
     "#   fixup  xxxxxxx # wip",
     "#   reword xxxxxxx # Add defualt log level",
     "#",
-    "# save and close; git then opens the message to reword:",
+    "# fixup puts a commit into the one above it and does not keep its message. reword keeps",
+    "# the commit and lets you change its message. Save and close. Git then opens the",
+    "# message of the third commit. Change it to:",
     "#   Add default log level",
     "",
     "git log --oneline -3",
-    "# two commits on the branch, clean messages"
+    "# your branch adds two commits now, and both have a good message"
   ]
 },
 
@@ -1276,17 +1365,18 @@ const LAB = [
   title: "Merge it with the branch shape preserved",
   level: "basics",
   task: [
-    "`main` could fast-forward, but merge the branch into it with a merge commit",
-    "anyway, so the graph records that this work arrived as a branch.",
-    "Then delete the branch."
+    "Merge `feature/logging` into `main`. Git could fast-forward `main` here.",
+    "Make a merge commit instead, so that the graph shows that this work was done",
+    "on a branch. `git merge -h` lists the flag as `--[no-]ff`. This means that",
+    "the flag has two forms, `--ff` and `--no-ff`. Then delete `feature/logging`."
   ],
   solution: [
     "git switch main",
     "git merge --no-ff feature/logging -m \"Merge logging\"",
-    "# --no-ff forbids the fast-forward, and -m gives the merge commit its message",
+    "# --no-ff means no fast-forward, and -m gives the merge commit its message",
     "",
     "git log --oneline --graph -8",
-    "# the branch visibly forks and rejoins",
+    "# the graph shows where the branch started and where it was merged",
     "",
     "git branch -d feature/logging"
   ]
@@ -1296,26 +1386,27 @@ const LAB = [
   title: "Branch twice from the wrong place",
   level: "intermediate",
   task: [
-    "You are about to start three pieces of work, two of them from the wrong place.",
-    "First create `logging/rotation` from `main` and commit one line into",
-    "`src/log.py`:",
+    "Now make a common mistake twice, so that you can repair it in the next",
+    "steps. First create `logging/rotation` from `main`. Add this line at the end",
+    "of `src/log.py`, and commit it:",
     "| ROTATE_AT = 1_000_000",
-    "Now stay exactly where you are. Without going back to `main`, create",
-    "`queue/drain` and give it two commits, one per method, appended to",
-    "`src/queue.py`:",
+    "Stay on this branch, and create `queue/drain` from here. This is the",
+    "mistake: you do not switch to `main` first. Make two commits on",
+    "`queue/drain`. Each commit adds one method at the end of `src/queue.py`:",
     "|     def drain(self):",
     "|         while self.items:",
     "|             yield self.items.pop(0)",
     "|",
     "|     def is_empty(self):",
     "|         return not self.items",
-    "Then return to `logging/rotation` and make the same slip a second time:",
-    "create `logging/retention` from where you are, and commit one line into",
-    "`src/log.py`:",
+    "Switch back to `logging/rotation` and make the same mistake again: create",
+    "`logging/retention` from there, add this line at the end of `src/log.py`,",
+    "and commit it:",
     "| ROTATE_KEEP = 7",
-    "Both of those branches started from another branch, where they should have",
-    "started from the trunk. The first shares no file with the branch it started",
-    "from. The second adds a line directly beneath the one that branch just added."
+    "You wanted `queue/drain` and `logging/retention` to start from `main`, but",
+    "both started from `logging/rotation`. `queue/drain` changes a different file",
+    "than `logging/rotation`. `logging/retention` changes the same file: its new",
+    "line is directly below the line that `logging/rotation` added."
   ],
   solution: [
     "git switch -c logging/rotation",
@@ -1323,7 +1414,7 @@ const LAB = [
     "git commit -am \"Rotate the log at a million lines\"",
     "",
     "git switch -c queue/drain",
-    "# the slip: -c takes its start point from HEAD, and HEAD is not main",
+    "# the mistake: git switch -c starts the new branch at HEAD, and you are not on main",
     "# append drain() to src/queue.py, then:",
     "git commit -am \"Add Queue.drain\"",
     "# append is_empty() to src/queue.py, then:",
@@ -1336,9 +1427,8 @@ const LAB = [
     "",
     "git branch",
     "# logging/retention, logging/rotation, main, queue/drain",
-    "# three branches at once, one per piece of work. Until now this lab has",
-    "# had one at a time, so it did not matter which branch you started",
-    "# from"
+    "# Three branches at the same time, one for each piece of work. Until now, you had only",
+    "# one branch besides main at a time, and you always started it from main"
   ]
 },
 
@@ -1346,49 +1436,50 @@ const LAB = [
   title: "Count what the branch would add",
   level: "intermediate",
   task: [
-    "Switch to `queue/drain`. Before running anything, say from memory how many",
-    "commits you wrote on it. Now list what it would add to `main`, and compare",
-    "the two numbers. Then try the obvious repair, replaying the branch onto",
-    "`main`, and read the answer closely before believing it. Finish by finding",
-    "where the stray commit came from. Two likely tools cannot tell you: `git",
-    "merge-base` (the newest commit two branches share, act IV's common ancestor)",
-    "and the branch's own reflog (git's private log of where a branch has pointed).",
-    "Run them anyway and read what they say. Then ask HEAD's reflog, which logs",
-    "every switch, and `git branch --contains`, which lists the branches holding a",
-    "commit."
+    "Switch to `queue/drain`. How many commits did you make on it? Answer from",
+    "memory. Then list the commits that it would add to `main`, and compare the",
+    "two numbers. Next, try the repair that seems obvious: rebase the branch onto",
+    "`main`, and read what git answers. Then find out where the extra commit came",
+    "from. Two commands look useful but do not help. `git merge-base` prints the",
+    "newest commit that two branches share, the common ancestor from act IV. The",
+    "*reflog* of a branch is git's own list of where that branch has pointed, and",
+    "`git reflog show <branch>` prints it. Run `git merge-base` on `main` and",
+    "`queue/drain`, print the reflog of `queue/drain`, and read what they say.",
+    "Two other commands do help: `git reflog` alone, which prints the reflog of",
+    "HEAD with a line for every switch, and `git branch --contains <commit>`,",
+    "which lists the branches that contain a commit."
   ],
   solution: [
     "git switch queue/drain",
     "",
-    "git log --oneline main..HEAD      # three of them, and you wrote two",
+    "git log --oneline main..HEAD      # three commits, and you made two",
     "git rev-list --count main..HEAD   # 3",
     "",
     "git rebase main",
     "# Current branch queue/drain is up to date.",
-    "#   main is already an ancestor, so there is nothing to replay: exit 0,",
-    "#   no reflog entry, and the stray commit exactly where it was",
+    "#   The branch already contains the newest commit of main, so git has nothing to",
+    "#   replay. The extra commit is still there",
     "",
-    "git merge-base main HEAD          # main's own tip (its newest commit) ...",
-    "git rev-parse main                # ... the very same hash. No help:",
-    "#   main is the ancestor either way, started correctly or not",
+    "git merge-base main HEAD          # the newest commit of main ...",
+    "git rev-parse main                # ... the same hash. This does not help: you would",
+    "#   see the same if the branch had started from main",
     "",
     "git reflog show queue/drain | tail -1",
     "# ... queue/drain@{2}: branch: Created from HEAD",
-    "#   tail -1 keeps the last line, here the oldest entry. \"from HEAD\": the",
-    "#   branch's own reflog names a start point only when you passed one yourself,",
-    "#   and then you would not have made this mistake",
+    "#   tail -1 shows only the last line, here the oldest entry. It says \"from HEAD\" and",
+    "#   does not name a branch, because you did not name one in git switch -c",
     "",
     "git reflog | grep 'to queue/drain' | tail -1",
     "# ... checkout: moving from logging/rotation to queue/drain",
-    "#   HEAD's reflog logged the switch, and it names the branch. Reflogs stay on",
-    "#   your machine, and their entries expire after about 90 days",
+    "#   This is the reflog of HEAD, and it names the branch that you came from. A reflog",
+    "#   exists only on your computer, and git deletes its entries after one to three months",
     "",
-    "git log --oneline logging/rotation..HEAD   # your own two, and nothing else",
+    "git log --oneline logging/rotation..HEAD   # your two commits, and nothing else",
     "git branch --contains $(git rev-list main..HEAD | tail -1)",
     "# logging/retention, logging/rotation, queue/drain",
-    "#   git rev-list prints the hashes of main..HEAD, newest first, so tail -1 finds",
-    "#   the oldest, your stray commit. $( ) puts that hash into the command.",
-    "#   --contains lists the branches that hold it, logging/rotation among them"
+    "#   git rev-list prints the hashes of main..HEAD, the newest first, so tail -1 keeps",
+    "#   the oldest: the extra commit. $( ) puts that hash into the command. The commit is",
+    "#   also on logging/rotation, the branch where it was made"
   ]
 },
 
@@ -1396,28 +1487,29 @@ const LAB = [
   title: "Move the independent branch onto the trunk",
   level: "intermediate",
   task: [
-    "`queue/drain` shares no file with the branch it started from, so its two",
-    "commits can go onto `main` without a conflict. Replay them there and leave",
-    "`logging/rotation`'s commit behind. One command does it, and it has to be",
-    "told three separate things. Confirm the branch now adds exactly two commits,",
-    "and that `logging/rotation` still holds its own. Then read `src/log.py` and",
-    "explain what is missing."
+    "`queue/drain` and `logging/rotation` change different files, so you can move",
+    "the two commits of `queue/drain` onto `main` without a conflict and without",
+    "the commit of `logging/rotation`. One command does this: `git rebase",
+    "--onto`. It needs three names, in this order: the new base, the branch whose",
+    "commits git should not replay, and the branch to move. Check that",
+    "`queue/drain` now adds exactly two commits to `main`, and that",
+    "`logging/rotation` still has its own commit. Then read `src/log.py` on",
+    "`queue/drain`. Which line is missing, and why?"
   ],
   solution: [
     "git rebase --onto main logging/rotation queue/drain",
-    "#   put them ON main, stop counting AT logging/rotation, move queue/drain",
+    "#   onto main, without the commits of logging/rotation, move queue/drain",
     "",
-    "git log --oneline main..HEAD              # two commits, new hashes",
-    "git log --oneline main..logging/rotation  # its own commit, untouched",
+    "git log --oneline main..HEAD              # two commits, with new hashes",
+    "git log --oneline main..logging/rotation  # its own commit, still there",
     "",
-    "cat src/log.py                            # ROTATE_AT is no longer there",
-    "git diff ORIG_HEAD --stat    # ORIG_HEAD: where the branch stood before the rebase",
+    "cat src/log.py                            # ROTATE_AT is not there any more",
+    "git diff ORIG_HEAD --stat    # ORIG_HEAD: where the branch was before the rebase",
     "#  src/log.py | 1 -",
-    "#   neither of your two commits touched src/log.py. The line was only there",
-    "#   because queue/drain started from the branch that added it, and the",
-    "#   rebase moved queue/drain off that branch. A clean rebase reports",
-    "#   that the changes applied and reports nothing about whether the",
-    "#   result still runs. That part is yours to check"
+    "#   Your two commits never changed src/log.py. The line was there only because",
+    "#   queue/drain started from the branch that added the line. Now it starts from main.",
+    "#   When a rebase has no conflict, you know that git could apply every change. You do",
+    "#   not know whether the program still works, so check that yourself"
   ]
 },
 
@@ -1425,11 +1517,11 @@ const LAB = [
   title: "The replay that stops",
   level: "intermediate",
   task: [
-    "Now the other one. `logging/retention` edits `src/log.py` directly beneath",
-    "the line its base added, so the same command will not go through cleanly.",
-    "Run it anyway. Read the conflict instead of resolving it: say what the empty",
-    "side of the marker means, and prove it against the trunk's own copy of the",
-    "file. Then back out and leave the branch where it was."
+    "Now try the same with `logging/retention`. It adds its line directly below",
+    "the line of `logging/rotation`, so this time `git rebase --onto` stops with",
+    "a conflict. Run the command and read the conflict, but do not resolve it.",
+    "One side is empty: which one, and why? Compare that side with `src/log.py`",
+    "on `main`. Then abort the rebase, so that the branch stays where it was."
   ],
   solution: [
     "git switch logging/retention",
@@ -1437,7 +1529,7 @@ const LAB = [
     "# CONFLICT (content): Merge conflict in src/log.py",
     "# error: could not apply 582d87e... Keep a week of rotated logs",
     "",
-    "git status --short             # UU src/log.py: both sides changed it, unmerged",
+    "git status --short             # UU src/log.py: both sides changed it",
     "",
     "cat src/log.py",
     "# <<<<<<< HEAD",
@@ -1447,32 +1539,31 @@ const LAB = [
     "# ROTATE_AT = 1_000_000",
     "# ROTATE_KEEP = 7",
     "# >>>>>>> 582d87e (Keep a week of rotated logs)",
-    "#   (your hash will differ)",
-    "#   HEAD during a rebase is the branch you are replaying ONTO, so the",
-    "#   empty side is main's: main never had these lines. The middle section",
-    "#   comes from the zdiff3 setting you made in act IV, and it shows the",
-    "#   context the commit was written against",
+    "#   (your hash is different)",
+    "#   In this rebase, HEAD is the newest commit of main. The HEAD side is empty, because",
+    "#   main never had these lines. The middle part shows them as they were before your",
+    "#   commit. It is there because you set merge.conflictStyle to zdiff3 in act IV",
     "",
-    "git show main:src/log.py   # that file on that branch: three lines, no ROTATE_AT",
+    "git show main:src/log.py   # the file as it is on main: three lines, no ROTATE_AT",
     "",
     "git rebase --abort",
-    "#   do not resolve this conflict. This branch depends on logging/rotation,",
-    "#   so it stays there until that branch is merged. Resolving by",
-    "#   hand would have meant pasting logging/rotation's work into your own",
-    "#   commit, under your name"
+    "#   logging/retention builds on logging/rotation, so it was right to start it there.",
+    "#   It has to wait until logging/rotation is merged. If you resolved the conflict now,",
+    "#   you would copy the work of logging/rotation into your own commit"
   ]
 },
 
 {
-  title: "Merge all three, and leave main alone",
+  title: "Merge the three branches, one after the other",
   level: "intermediate",
   task: [
-    "Merge the branches in the order the last two steps showed. `queue/drain` is",
-    "ready now. `logging/rotation` goes next, after a rebase onto the new `main`.",
-    "Only then can `logging/retention`, which depends on it, take a plain rebase.",
-    "Watch what git does with `logging/rotation`'s commit, which",
-    "`logging/retention` still contains. Every merge here should fast-forward, and",
-    "when you are finished `main` should be the only branch left."
+    "Merge the three branches into `main`, in the order that the last two steps",
+    "showed. `queue/drain` is ready. `logging/rotation` is next: rebase it onto",
+    "the new `main`, and then merge it. After that merge, you can also rebase and",
+    "merge `logging/retention`. This time, `git rebase main` without `--onto` is",
+    "enough. Watch what git does with the commit of `logging/rotation` that",
+    "`logging/retention` still contains. Every merge here is a fast-forward. At",
+    "the end, `main` is the only branch."
   ],
   solution: [
     "git switch main",
@@ -1488,16 +1579,16 @@ const LAB = [
     "git switch logging/retention",
     "git rebase main",
     "# warning: skipped previously applied commit ...",
-    "#   logging/rotation's commit is on main now, so the replay drops it and only",
-    "#   the branch's own work survives",
-    "git log --oneline main..HEAD   # one commit: yours",
+    "#   main already has the change of logging/rotation's commit, so git leaves that commit",
+    "#   out and replays only the commit of logging/retention",
+    "git log --oneline main..HEAD   # one commit",
     "",
     "git switch main",
     "git merge logging/retention    # Fast-forward",
     "git branch -d logging/retention",
     "",
     "git branch                     # only main",
-    "git rev-list --merges --count main   # still 2 merges: nothing here needed one"
+    "git rev-list --merges --count main   # 2, the merge commits from before this step"
   ]
 },
 
@@ -1506,76 +1597,83 @@ const LAB = [
 {
   title: "Put a licence into the very first commit",
   task: [
-    "A licence file belongs to this project, and it should have been part of it",
-    "from the beginning. Write one, called `LICENSE`, then get it into the *root*",
-    "commit, the one with no parent, so that every commit in the history contains",
-    "it, without changing any other file. A plain rebase would flatten the two",
-    "merges you built in acts IV and V into a straight line, and `git help rebase`",
-    "names the option that keeps them. Give yourself a way back before you start.",
-    "The replay stops twice on the way. Read git's message at each stop before",
-    "reaching for the solution."
+    "This project needs a licence, and the licence should have been in the",
+    "repository from the start. Before you start, create a second branch on the",
+    "newest commit of `main`. That branch keeps the old history, so you can go",
+    "back. Then write a file called `LICENSE`, and put this file into the *root",
+    "commit*, the commit that has no parent, so that every commit on `main` has",
+    "the file. Do this in two parts. First go to the root commit with `git",
+    "checkout --detach <commit>`. There, add the file and amend the commit. Now",
+    "you have a new root commit. Then rebase all the other commits of `main` onto",
+    "the new root commit, with `--onto` as in act V. A normal rebase would leave",
+    "out the two merge commits from acts IV and V: `git help rebase` names the",
+    "flag that keeps them. The rebase will stop at two problems. Each time, read",
+    "git's message before you look at the solution. At the end, every other file",
+    "that git tracks must be the same as before. So if you see a conflict that",
+    "you have resolved before, resolve it in the same way."
   ],
   solution: [
     "printf 'MIT License\\n\\nCopyright (c) 2026 Your Name\\n' > LICENSE",
-    "git branch before-rewrite      # a label on the old history, just in case",
+    "git branch before-rewrite      # this branch keeps the old history, so you can go back",
     "",
-    "ROOT=$(git rev-list --max-parents=0 HEAD)   # the one commit with no parent",
-    "# git rev-list prints commit hashes. $( ) puts a command's output here, ROOT=",
-    "# keeps it in a shell variable, and $ROOT reads it",
+    "ROOT=$(git rev-list --max-parents=0 HEAD)   # the commit that has no parent",
+    "# git rev-list prints the hashes of commits. $( ) runs it, ROOT= saves the output in a",
+    "# shell variable, and $ROOT reads the variable",
     "git checkout --detach $ROOT",
-    "# --detach puts HEAD on that commit with no branch: a \"detached HEAD\"",
+    "# --detach puts HEAD directly on that commit, not on a branch: a \"detached HEAD\"",
     "git add LICENSE",
-    "git commit --amend --no-edit   # a NEW root commit: same message, new hash",
+    "git commit --amend --no-edit   # a NEW root commit: the same message, a new hash",
     "",
-    "# replay everything that came after the old root onto the new one",
+    "# replay all the other commits on top of the new root commit",
     "git rebase --rebase-merges --onto HEAD $ROOT main",
     "",
-    "# stop one: \"untracked working tree files would be overwritten\". The",
-    "# debug.log kept on disk since act II blocks the replay of the commit",
-    "# that first added it, because at that point in history nothing ignored it",
-    "# yet. You no longer need it:",
+    "# Stop one: \"untracked working tree files would be overwritten\". Git wants to replay the",
+    "# commit that first added debug.log. That file is still in your working tree, and it has",
+    "# been untracked since act II, so git does not overwrite it. No later step needs this",
+    "# file, so delete it:",
     "rm debug.log",
     "git rebase --continue",
     "",
-    "# stop two: act IV's conflict again. --rebase-merges runs each merge again",
-    "# and does not copy its result, so a conflict you resolved by hand is yours",
-    "# to resolve again. git's rerere setting, off by default, records a resolution",
-    "# and replays it. Resolve as before (depth 16, the combined message), since the",
-    "# next step checks nothing drifted. Then:",
+    "# Stop two: the conflict from act IV again. Git does not copy a merge commit. It runs",
+    "# the merge again, so you have to resolve the conflict again. (With the setting",
+    "# rerere.enabled, git would have saved your first resolution and used it here.) Resolve",
+    "# it as you did in act IV: depth 16, and the combined message. The next step checks that",
+    "# the files are the same as before. Then:",
     "git add src/runner.py",
     "git rebase --continue",
     "",
-    "# the rebase leaves you back on main",
-    "# without --rebase-merges, both merges would be flattened away"
+    "# You are on main again. Without --rebase-merges, both merge commits would be gone"
   ]
 },
 
 {
   title: "Confirm every commit contains it",
   task: [
-    "Prove the rewrite did what you wanted and nothing more: every commit",
-    "in `main`'s history contains the licence, the graph still shows both",
-    "merges, the commit count is unchanged, and no other file changed. Then",
-    "delete your backup branch."
+    "Check that the rewrite did what you wanted, and nothing else. There are four",
+    "things to check. Every commit on `main` has the licence: `git cat-file -e",
+    "<commit>:<file>` prints an error if the commit does not have the file, and",
+    "nothing if it does. `git rev-list main` prints the hashes of all commits on",
+    "`main`. The graph still shows both merges. The number of commits is the same",
+    "as on your backup branch. No other file has changed: `git diff` compares two",
+    "branches if you give it both names. Then delete the backup branch."
   ],
   solution: [
     "for c in $(git rev-list main); do",
     "  git cat-file -e $c:LICENSE 2>/dev/null || echo \"missing in $c\"",
-    "done                           # silence means every one of them has it",
-    "# for runs the middle line once per commit, with $c holding the hash. cat-file -e",
-    "# checks that a thing exists, and commit:path names a file in a commit. 2>/dev/null",
-    "# hides the error message, and || runs echo only if the check fails",
+    "done                           # no output means that every commit has it",
+    "# for runs the middle line once for each commit, and $c is the hash of that commit.",
+    "# git cat-file -e checks that something exists, and <commit>:<path> names a file in a",
+    "# commit. 2>/dev/null hides the error message. || runs echo only if the check fails",
     "",
-    "git log --oneline --graph main # both merges still there",
-    "git rev-list --count before-rewrite   # the commits before the rewrite",
+    "git log --oneline --graph main # both merges are still there",
+    "git rev-list --count before-rewrite   # the number of commits before the rewrite",
     "git rev-list --count main             # the same number now",
-    "git diff before-rewrite main -- . ':!LICENSE'   # empty: nothing else moved",
-    "# :! leaves that path out of the diff",
+    "git diff before-rewrite main -- . ':!LICENSE'   # no output: no other file changed",
+    "# :! leaves a path out of the diff",
     "",
-    "git branch -D before-rewrite   # verified, so the backup can go",
-    "# -D deletes even unmerged work, and -d would refuse here, since no other branch",
-    "# holds the old history. Every hash changed, and the reflog still remembers the",
-    "# old ones"
+    "git branch -D before-rewrite   # everything is right, so delete the backup",
+    "# You need -D here. -d refuses, because no other branch has the old commits. Every hash",
+    "# has changed, but the reflog still has the old commits"
   ]
 },
 
@@ -1585,28 +1683,32 @@ const LAB = [
   title: "Stash again, this time with untracked files",
   level: "intermediate",
   task: [
-    "Add a `TIMEOUT = 30` line to `src/runner.py` *and* create a new untracked",
-    "file `src/probe.py`. Stash your work and check your files: one of the two is",
-    "still there. Bring the stash back, find the flag that takes untracked files",
-    "too, and stash again. Preview that stash before bringing it back."
+    "Add the line `TIMEOUT = 30` at the end of `src/runner.py`, and create a new",
+    "file, `src/probe.py`, with any text in it. Do not stage them. Stash your",
+    "work, and look at your files: one of the two changes is still there. Which",
+    "one, and why? Bring the stash back. Then find the flag that also stashes",
+    "untracked files (`git stash -h` lists it), and stash again. Look at what is",
+    "in this stash with `git stash show`, the new file included (`git stash show",
+    "-h` lists the flag). At the end, bring the stash back."
   ],
   solution: [
     "echo \"TIMEOUT = 30\" >> src/runner.py",
     "echo \"# scratch\" > src/probe.py",
     "",
-    "git stash push -m \"timeout spike\"",
-    "git status -sb          # ?? src/probe.py is STILL here",
+    "git stash push -m \"try a timeout\"",
+    "git status -sb          # ?? src/probe.py is still here: git does not track this file,",
+    "                        # so the stash did not take it",
     "",
-    "git stash pop           # take it back and try again",
-    "git stash push -u -m \"timeout spike\"",
-    "git status -sb          # clean this time",
+    "git stash pop           # bring the edit back, and stash again, now with -u",
+    "git stash push -u -m \"try a timeout\"",
+    "git status -sb          # no changes: both are in the stash",
     "",
-    "git stash list          # stash@{0}: On main: timeout spike",
-    "git stash show -p       # the full diff, applying nothing",
+    "git stash list          # stash@{0}: On main: try a timeout",
+    "git stash show -p -u    # the diff of the stash. It changes no file. Without -u, this",
+    "                        # command does not show the untracked file",
     "",
     "git stash pop",
-    "# -u adds untracked files, -a adds ignored ones too;",
-    "# the plain form takes only files git already tracks"
+    "# In git stash push, -u takes untracked files too, and -a also takes ignored files"
   ]
 },
 
@@ -1614,19 +1716,20 @@ const LAB = [
   title: "Discard an uncommitted edit for real",
   level: "intermediate",
   task: [
-    "You have decided the `TIMEOUT` line was a mistake. Throw the edit away, return",
-    "the file to its committed state, and delete `src/probe.py`. Note what makes this",
-    "different from the previous step."
+    "You decide that you do not want the `TIMEOUT` line. Delete the edit with",
+    "`git restore`, so that `src/runner.py` is as it was in the last commit. Then",
+    "delete `src/probe.py` too. In the previous step, `git stash pop` brought",
+    "your edit back. Why can it not do that now?"
   ],
   solution: [
     "git restore src/runner.py",
-    "rm src/probe.py         # untracked: restore does not touch it",
+    "rm src/probe.py         # git does not track this file, so git restore cannot help here",
     "",
-    "git status -sb          # clean",
-    "tail -3 src/runner.py   # TIMEOUT is gone",
+    "git status -sb          # no changes",
+    "tail -3 src/runner.py   # the TIMEOUT line is not there any more",
     "",
-    "# a stash can be undone and restore cannot: restore keeps no copy of the",
-    "# edit, so nothing can bring it back"
+    "# git stash saves your edit before it takes the edit out of the file. git restore saves",
+    "# nothing, so now there is no stash that git stash pop could bring back"
   ]
 },
 
@@ -1634,32 +1737,31 @@ const LAB = [
   title: "Take one file back to an older commit",
   level: "intermediate",
   task: [
-    "You want to read `src/runner.py` as it stood when it was first committed, but",
-    "only that file, with nothing else in the working tree touched. Find that",
-    "commit by reading the history: you want the oldest one that touched the file.",
-    "Bring its version of the file into your working tree with `git restore`. Then",
-    "confirm three things before you undo it: that neither the branch nor HEAD",
-    "moved, that the change arrived *unstaged*, and that the old value is really",
-    "there. Finish with a clean working tree."
+    "You want to read `src/runner.py` as it was when it was first committed,",
+    "without a change to any other file. First find that commit: `git log` with a",
+    "path lists only the commits that changed this file, and the oldest of them",
+    "is the commit that you need. Then use `git restore` to write the file from",
+    "that commit into your working tree. `git restore -h` lists the flag that",
+    "names a commit. Now check three things. Your branch has not moved. The",
+    "change is not staged. The first value of `QUEUE_DEPTH` is back. At the end,",
+    "undo the change, so that you have no uncommitted changes."
   ],
   solution: [
     "git log --oneline -- src/runner.py | tail -1",
-    "# the oldest commit that touched the file: note its hash",
+    "# the oldest commit that changed this file. You need its hash in the next command",
     "",
     "git restore --source=<that-hash> src/runner.py",
-    "# put the hash you noted in place of <that-hash>, brackets included",
+    "# write your hash in place of <that-hash>, without the < and the >",
     "",
-    "git status -sb          # ONE modified file, and the branch line unchanged:",
-    "                        # restore moves no branch, so HEAD is where it was",
-    "git diff --stat         # the change is unstaged: restore writes the",
-    "                        # working tree only, unless you ask for --staged",
-    "head -1 src/runner.py   # QUEUE_DEPTH is back to its original 8",
+    "git status -sb          # one changed file. git restore never moves a branch",
+    "git diff --stat         # git diff shows the change, so it is not staged. git restore",
+    "                        # writes into the index only if you add --staged",
+    "head -1 src/runner.py   # QUEUE_DEPTH = 8, the first value",
     "",
     "git restore src/runner.py",
-    "git status -sb          # clean again, ready for the next step",
+    "git status -sb          # no changes",
     "",
-    "# the index is restore's default source; --source lets a commit stand in",
-    "# for it here"
+    "# Without --source, git restore takes the file from the index"
   ]
 },
 
@@ -1667,18 +1769,18 @@ const LAB = [
   title: "Remove untracked clutter, carefully",
   level: "intermediate",
   task: [
-    "Create two untracked files, `src/scratch.py` and `notes.txt`. Now list what",
-    "a cleanup would delete *without deleting anything*, and only then delete",
-    "them."
+    "Create two untracked files, `src/scratch.py` and `notes.txt`. `git clean`",
+    "deletes untracked files. First let it only list what it would delete, and",
+    "then let it delete the files. `git clean -h` lists the flags that you need."
   ],
   solution: [
-    "touch src/scratch.py notes.txt",
+    "touch src/scratch.py notes.txt     # touch creates an empty file",
     "",
-    "git clean -nd           # -n: report only. -d: folders too. \"Would remove ...\"",
-    "git clean -fd           # -f: really do it. Removes them",
+    "git clean -nd           # -n only lists: \"Would remove ...\". -d: directories too",
+    "git clean -fd           # -f deletes them",
     "",
-    "git status -sb          # clean",
-    "# restore and reset leave untracked files alone; only clean removes them"
+    "git status -sb          # no changes",
+    "# git restore and git reset do not delete untracked files. git clean does"
   ]
 },
 
@@ -1686,9 +1788,14 @@ const LAB = [
   title: "Collapse three commits into one",
   level: "intermediate",
   task: [
-    "Make three trivial commits to a new `notes.md` file. Then combine all three",
-    "into a single commit called `Add release notes`, without an interactive",
-    "rebase and without losing the file contents."
+    "Make three small commits. Each one adds one line to a new file, `notes.md`.",
+    "Then turn the three commits into one, with the message `Add release notes`.",
+    "Use `git reset`, and not an interactive rebase. `git reset <commit>` moves",
+    "your branch to the commit that you name. With `--soft`, it changes nothing",
+    "else. With `--mixed`, the default, it also makes the index match that",
+    "commit, so your changes are not staged any more. With `--hard`, it makes",
+    "both the index and your files match that commit, so uncommitted changes are",
+    "deleted. Which of the three do you need here?"
   ],
   solution: [
     "printf 'A\\n' >> notes.md && git add notes.md && git commit -m \"note A\"",
@@ -1696,15 +1803,14 @@ const LAB = [
     "printf 'C\\n' >> notes.md && git add notes.md && git commit -m \"note C\"",
     "",
     "git reset --soft HEAD~3",
-    "# reset moves the branch to the commit you name. --soft leaves the index and",
-    "# your files as they are. The default also unstages, and --hard also rewrites",
-    "# your files",
+    "# HEAD~3 is the commit from before the first note. Your branch is there now, but the",
+    "# index and your files have not changed",
     "",
-    "git status -sb          # all three changes are STAGED, nothing lost",
-    "cat notes.md            # A B C all present",
+    "git status -sb          # A  notes.md: the changes of all three commits are staged",
+    "cat notes.md            # A, B and C are still there",
     "",
     "git commit -m \"Add release notes\"",
-    "git log --oneline -2"
+    "git log --oneline -2    # one commit for the notes, and below it the commit from before"
   ]
 },
 
@@ -1712,41 +1818,44 @@ const LAB = [
   title: "Undo a commit by adding history, not removing it",
   level: "intermediate",
   task: [
-    "Undo the release-notes commit using the method that is safe on a branch",
-    "other people already have: the one that adds a commit and leaves existing",
-    "commits alone. Confirm afterwards that both the original and the undo are",
-    "visible in the log."
+    "Now pretend that your colleagues already have the commit with the release",
+    "notes. Undo it with `git revert`, which is safe in this case: it makes a new",
+    "commit that undoes the changes, and it does not change any existing commit.",
+    "Then check that `git log` shows both the commit with the release notes and",
+    "the commit that undoes it."
   ],
   solution: [
-    "git revert HEAD --no-edit       # a new commit that reverses the old one",
+    "git revert HEAD --no-edit",
+    "# git writes the message of the new commit. --no-edit uses it and opens no editor",
     "",
     "git log --oneline -3",
-    "# \"Revert \\\"Add release notes\\\"\" sits on top of the original",
+    "# Revert \"Add release notes\" is the newest commit, and \"Add release notes\" is below it",
     "",
     "ls notes.md 2>/dev/null || echo \"notes.md is gone\"",
-    "# 2>/dev/null hides ls's error message, and || runs echo only if ls fails.",
-    "# The file is removed, but the history of it remains"
+    "# 2>/dev/null hides the error message of ls, and || runs echo only if ls fails.",
+    "# The file is not there any more, but the history still has it"
   ]
 },
 
 {
-  title: "Land two features, one of them with no merge commit",
+  title: "Merge two features, one with a merge commit and one without",
   level: "intermediate",
   task: [
-    "The next four steps undo two features on a branch other people already",
-    "have, and then bring them back. So that `main` keeps its history for the",
-    "rest of the lab, cut a branch `shared` from `main` and treat it as the",
-    "trunk your team has pulled. From `shared`, cut two feature branches, each",
-    "growing a new file one line per commit, two commits in all. `feature/cache`",
-    "grows `src/cache.py`:",
+    "This step and the next three belong together: you undo two features on a",
+    "branch that other people already have, and then bring both features back.",
+    "`main` should not change, so create a branch `shared` from `main`. Pretend",
+    "that your whole team works on `shared`, and that everyone has pulled it.",
+    "From `shared`, create two feature branches. Each of them adds one new file",
+    "in two commits, with one line in each commit. `feature/cache` adds",
+    "`src/cache.py`:",
     "| CACHE_SIZE = 128",
     "| CACHE_TTL = 60",
-    "and `feature/progress` grows `src/progress.py`:",
+    "`feature/progress` adds `src/progress.py`:",
     "| BAR_WIDTH = 40",
     "| BAR_FILL = \"#\"",
-    "Land `feature/cache` on `shared` with a merge commit. Then rebase",
-    "`feature/progress` onto `shared` and land it with a fast-forward. Keep both",
-    "branches for now, and read the graph."
+    "Merge `feature/cache` into `shared` with a merge commit. Then rebase",
+    "`feature/progress` onto `shared`, and merge it into `shared` with a",
+    "fast-forward. Do not delete the two feature branches yet. Look at the graph."
   ],
   solution: [
     "git switch -c shared main",
@@ -1767,7 +1876,7 @@ const LAB = [
     "git merge --no-ff feature/cache -m \"Merge feature/cache\"",
     "",
     "git switch feature/progress",
-    "git rebase shared              # onto the merge, so shared can fast-forward",
+    "git rebase shared              # onto the merge commit, so that shared can fast-forward",
     "git switch shared",
     "git merge feature/progress     # Fast-forward",
     "",
@@ -1780,9 +1889,9 @@ const LAB = [
     "# | * dcaa8ae Add cache size",
     "# |/",
     "# * be74056 (main) Revert \"Add release notes\"",
-    "#   (your hashes will differ). The cache is a side line with one commit",
-    "#   that stands for all of it. The progress bar is two commits in a row on",
-    "#   the trunk, and only their messages say where it starts"
+    "#   (your hashes are different). The two cache commits have a merge commit above them.",
+    "#   The two progress commits have no merge commit: they are two normal commits on shared,",
+    "#   and only their messages say that they belong together"
   ]
 },
 
@@ -1790,28 +1899,33 @@ const LAB = [
   title: "Undo a whole feature in one commit",
   level: "intermediate",
   task: [
-    "The cache is broken, and the team has already pulled `shared`. Undo all of",
-    "`feature/cache` with one new commit on `shared`. Name the merge commit alone",
-    "first, and read what git says. Then find out which of the merge's parents",
-    "is `shared`'s own line, and tell git to keep that side."
+    "The cache does not work, and your team has already pulled `shared`. Undo all",
+    "of `feature/cache` with one new commit on `shared`. First run `git revert`",
+    "with the merge commit and no flag, and read the error. A merge commit has",
+    "two parents, and git wants to know which side to keep. To see the parents,",
+    "use `git show -s --format='%h  parents: %p' <commit>`: it prints the short",
+    "hash of a commit and the short hashes of its parents. Which parent is the",
+    "commit where `shared` was before the merge? Then run `git revert` again, and",
+    "tell git to keep the side of that parent. `git revert -h` lists the flag.",
+    "The flag takes the number of the parent: 1 for the first parent that `git",
+    "show` printed, 2 for the second."
   ],
   solution: [
     "git revert --no-edit HEAD~2",
     "# error: commit 0f28fa9… is a merge but no -m option was given.",
-    "#   HEAD~2 is the merge: ~ steps back along first parents, past the two",
-    "#   progress commits. A merge has two parents, and git will not guess which",
-    "#   side to keep",
+    "#   HEAD~2 is the merge commit, because the two progress commits come after it. Git does",
+    "#   not choose a side for you",
     "",
     "git show -s --format='%h  parents: %p' HEAD~2",
     "# 0f28fa9  parents: be74056 292e6b3",
-    "#   the first is main's last commit, where shared stood before the merge.",
-    "#   The second is the tip of feature/cache",
+    "#   -s leaves out the diff. The first parent is the last commit of main, where shared",
+    "#   was before the merge. The second is the newest commit of feature/cache",
     "",
     "git revert --no-edit -m 1 HEAD~2",
     "# [shared c2d85d8] Revert \"Merge feature/cache\"",
     "#  delete mode 100644 src/cache.py",
-    "#   -m 1 keeps parent 1's side and takes out everything parent 2 brought:",
-    "#   both cache commits, undone in one commit",
+    "#   -m 1 keeps the side of the first parent, and undoes everything that came from the",
+    "#   second parent. So one new commit undoes both cache commits",
     "",
     "ls src/cache.py 2>/dev/null || echo \"cache.py is gone\"",
     "git log --oneline --graph -5"
@@ -1822,9 +1936,12 @@ const LAB = [
   title: "Undo a feature that left no merge commit",
   level: "intermediate",
   task: [
-    "The progress bar has to go too. No commit stands for `feature/progress`,",
-    "so find where it starts on `shared`'s own line, and revert all of its",
-    "commits with one command."
+    "Now undo the progress bar too. `feature/progress` has no merge commit, so",
+    "you have to find its first and its last commit yourself. Use `git log",
+    "--oneline --first-parent`: at a merge commit, it follows only the first",
+    "parent, so it leaves out the commits that came in with the merge. Then",
+    "revert the two progress commits with one command. `git revert` also takes a",
+    "range `A..B`: the commits that B has and A does not."
   ],
   solution: [
     "git log --oneline --first-parent -5",
@@ -1833,17 +1950,17 @@ const LAB = [
     "# 7ebeae9 Add progress bar",
     "# 0f28fa9 Merge feature/cache",
     "# be74056 Revert \"Add release notes\"",
-    "#   --first-parent follows only each merge's first parent: the trunk's own",
-    "#   line. The feature is the two commits after the merge",
+    "#   The feature is the two commits after the merge commit",
     "",
     "git revert --no-edit HEAD~3..HEAD~1",
     "# [shared d567eb4] Revert \"Add bar fill\"",
     "# [shared 6920d09] Revert \"Add progress bar\"",
-    "#   a range, as in act V: the commits HEAD~1 has that HEAD~3 lacks. git",
-    "#   reverts a range newest first, so the line goes before the file that",
-    "#   holds it. Named one by one, commits are reverted in the order you type,",
-    "#   and the other order conflicts. With --no-commit and then git commit,",
-    "#   the two reverts would be one commit",
+    "#   A range, as in act V: the commits that HEAD~1 has and HEAD~3 does not. Git reverts",
+    "#   the newest commit first: it removes the second line, and then it removes the file,",
+    "#   which has only the first line now. If you name the commits one by one, git reverts",
+    "#   them in the order that you type. If you type the older commit first, the revert stops",
+    "#   with a conflict here. With --no-commit and then git commit, you would get one new",
+    "#   commit for both",
     "",
     "ls src/progress.py 2>/dev/null || echo \"progress.py is gone\"",
     "git log --oneline --graph -6"
@@ -1854,14 +1971,15 @@ const LAB = [
   title: "Merge the fixed branch, and watch half of it stay gone",
   level: "intermediate",
   task: [
-    "The reviewers want a test before the cache goes back in. Commit it on",
-    "`feature/cache` as `tests/test_cache.py`:",
+    "Your team wants the cache back, with a test. Switch to `feature/cache`, and",
+    "commit the test there as `tests/test_cache.py`:",
     "| from src.cache import CACHE_SIZE",
     "| assert CACHE_SIZE == 128",
-    "Merge the branch into `shared` again and look for `src/cache.py`, then try",
-    "to land `feature/progress` again too. Bring both features back with one",
-    "command that reverts all three reverts. Finish on `main`, with `shared` and",
-    "both feature branches deleted."
+    "Merge `feature/cache` into `shared` again, and look for `src/cache.py`. Then",
+    "try to merge `feature/progress` again too. Which files are missing, and why?",
+    "Now bring both features back: revert the three revert commits with one",
+    "command and a range. At the end, switch to `main`, and delete `shared` and",
+    "both feature branches."
   ],
   solution: [
     "git switch feature/cache",
@@ -1877,78 +1995,90 @@ const LAB = [
     "# Merge made by the 'ort' strategy.",
     "#  tests/test_cache.py | 2 ++",
     "ls src/cache.py 2>/dev/null || echo \"cache.py is gone\"",
-    "#   the test arrived and the code it tests did not. Both cache commits are",
-    "#   in shared's history already, and a merge brings only the commits a",
-    "#   branch lacks, so the revert stays in force. Nothing warned you",
+    "#   The test is there, but the code that it tests is not. A merge brings only commits",
+    "#   that shared does not have yet, and shared already has both cache commits. So the",
+    "#   revert of the cache still undoes them, and git does not warn you",
     "",
     "git merge feature/progress",
     "# Already up to date.",
-    "#   and progress.py stays gone: its commits are on shared already",
+    "#   progress.py is still missing too, because shared already has both progress commits",
     "",
     "git log --oneline --first-parent -5",
-    "#   the new merge, then the three reverts in a row",
+    "#   the new merge commit, and below it the three reverts",
     "git revert --no-edit HEAD~4..HEAD~1",
     "# [shared 7cbb1bc] Reapply \"Add progress bar\"",
     "# [shared 8ea7639] Reapply \"Add bar fill\"",
     "# [shared da8d4ba] Reapply \"Merge feature/cache\"",
-    "#   a revert is an ordinary commit with one parent, so it reverts like any",
-    "#   other, with no -m. Since git 2.43 the message says Reapply",
+    "#   A revert is a normal commit with one parent, so you can revert it without -m. Since",
+    "#   git 2.43, the message then says Reapply",
     "ls src/cache.py src/progress.py tests/test_cache.py",
     "",
-    "#   the safer order is the other way round: revert the revert, then merge.",
-    "#   Had the fix edited src/cache.py, merging first would have conflicted",
-    "#   with the deletion",
+    "#   In your own projects, revert the revert first, and then merge. If the new commit on",
+    "#   feature/cache had changed src/cache.py, the merge would have stopped with a conflict,",
+    "#   because the revert of the cache had deleted that file",
     "",
     "git switch main",
     "git branch -D shared feature/cache feature/progress",
-    "# -D deletes a branch even when no other branch holds its commits. -d",
-    "# refuses here, since main has none of them"
+    "# -d would refuse, because main does not have the commits of these branches. -D deletes",
+    "# the branches anyway"
   ]
 },
 
 {
   title: "Rescue a commit from a deleted branch",
   task: [
-    "Create a branch `spike`, commit a `src/version.py` file on it, then return",
-    "to `main` and force-delete the branch. No branch points at the commit now.",
-    "Find it again and copy just that commit onto `main` with `git cherry-pick`."
+    "Create a branch `experiment`. On it, commit a new file, `src/version.py`,",
+    "with one line: `VERSION = \"0.1.0\"`. Return to `main`, and delete the branch",
+    "with `-D`. No branch points to your commit now. Find the commit again in the",
+    "reflog, git's own list of the commits that HEAD has pointed to (`git reflog`",
+    "prints it). Then use `git cherry-pick` with the hash of the commit. This",
+    "command copies the commit onto the branch that you are on, here `main`. That",
+    "is all you need to know about `cherry-pick` for now. The rest is in act",
+    "VIII."
   ],
   solution: [
-    "git switch -c spike",
+    "git switch -c experiment",
     "printf 'VERSION = \"0.1.0\"\\n' > src/version.py",
     "git add src/version.py && git commit -m \"Add version constant\"",
     "",
     "git switch main",
-    "git branch -D spike   # -D deletes even unmerged work. No branch points at it now",
+    "git branch -D experiment",
+    "# Deleted branch experiment (was 3c1d9ab).",
+    "#   git prints the hash of the last commit of the branch. When you cannot see this line any",
+    "#   more, the reflog still has the hash",
     "",
-    "git reflog                     # where HEAD has been: find \"Add version constant\"",
+    "git reflog                     # find the line with \"commit: Add version constant\"",
     "git cherry-pick <that-hash>",
-    "# the hash on that reflog line. cherry-pick makes a new commit with the same change",
+    "# write the hash from that line in place of <that-hash>",
     "",
     "git log --oneline -2",
-    "cat src/version.py             # the file is back, on main, new hash"
+    "cat src/version.py             # the file is on main now. The copy has a new hash"
   ]
 },
 
 {
   title: "Break the branch, then recover it",
   task: [
-    "Record the current commit hash. Now hard-reset three commits back, and",
-    "confirm the damage in the log. Then put the branch back where it was, using",
-    "the reflog: the local record of every place HEAD has been."
+    "Write down the hash of the newest commit on `main`. Now make a mistake: move",
+    "`main` two commits back with `git reset --hard`, and check in `git log` that",
+    "the two newest commits are missing. Then bring `main` back to where it was.",
+    "Use the reflog of `main` to find the commit: `git reflog main` lists every",
+    "commit that `main` has pointed to, the newest first."
   ],
   solution: [
-    "git rev-parse HEAD             # write this down",
+    "git log --oneline -3           # write down the hash in the first line",
     "",
-    "git reset --hard HEAD~3",
-    "git log --oneline -3           # three commits gone from the branch",
+    "git reset --hard HEAD~2",
+    "git log --oneline -3           # the two newest commits are not on main any more",
     "",
-    "git reflog                     # every HEAD move, most recent first",
-    "git reset --hard HEAD@{1}      # or: git reset --hard <the hash above>",
-    "# HEAD@{1} is where HEAD was one move ago",
+    "git reflog main",
+    "# ... main@{0}: reset: moving to HEAD~2",
+    "# ... main@{1}: the line from before the reset, with the hash that you wrote down",
+    "git reset --hard main@{1}      # or: git reset --hard <your hash>",
+    "# main@{1} is the commit where main was before its last move",
     "",
-    "git log --oneline -3           # restored",
-    "# reset moved the branch; it deleted no commits"
+    "git log --oneline -3           # the same three commits as at the start",
+    "# git reset moved the branch. It did not delete the commits"
   ]
 },
 
@@ -1956,20 +2086,23 @@ const LAB = [
   title: "Final review",
   level: "intermediate",
   task: [
-    "Take stock. Print the full history as a graph across all branches, list",
-    "every branch, and count how many commits the repository holds. Two merges",
-    "should be visible and everything else should be a straight line: every other",
-    "branch in this lab was either rebased before merging or fast-forwarded, and",
-    "neither leaves a fork behind."
+    "Look at the result of your work. Print the whole history of all branches as",
+    "a graph, list all branches, and count the commits. You have merged many",
+    "branches into `main`, but the graph shows only a few merge commits. Why does",
+    "it not show the other merges?"
   ],
   solution: [
-    "git log --oneline --graph --all --decorate",
+    "git log --oneline --graph --all",
+    "# Two merge commits: the conflict from act IV and the logging branch from act V. All",
+    "# other merges into main were fast-forwards, and a fast-forward makes no merge commit. So",
+    "# those commits are in the straight line of main. The branch shared had merge commits",
+    "# too, but you deleted shared, so the graph does not show them",
     "",
     "git branch -a                  # only main",
-    "git rev-list --count HEAD      # total commits",
+    "git rev-list --count HEAD      # the number of commits",
     "",
-    "# the next act goes on in this same repository. When you are done with",
-    "# the lab, the whole exercise is disposable:",
+    "# The next act uses this repository too. When you have finished the whole lab, you can",
+    "# delete it:",
     "#   cd .. && rm -rf taskrunner"
   ]
 },
@@ -1980,11 +2113,11 @@ const LAB = [
   title: "Keep a release branch, and promote main into it",
   level: "intermediate",
   task: [
-    "Some teams keep a second long-lived branch, `release`, that takes in",
-    "`main` only by merge, and only when `main` is ready to ship. It is one",
-    "branching model among several, and this act shows the extra work it brings.",
-    "Put a label named `release` on `main`'s tip without leaving `main`. Then",
-    "add this `src/report.py` to `main` and commit it:",
+    "Some teams have a second branch that they never delete, `release`, with the",
+    "version that their users get. When `main` is ready, they merge `main` into",
+    "`release`. In this act, such a merge is called a *promotion*. Create the",
+    "branch `release` at the newest commit of `main`, but stay on `main`. Then",
+    "add a new file to `main`, `src/report.py`, and commit it:",
     "| def success_rate(results):",
     "|     \"\"\"Share of tasks that returned a true value.\"\"\"",
     "|     return sum(1 for r in results if r) / len(results)",
@@ -1993,11 +2126,11 @@ const LAB = [
     "| def summary(results):",
     "|     \"\"\"One line for the end of a run.\"\"\"",
     "|     return f\"{len(results)} tasks, {success_rate(results):.0%} succeeded\"",
-    "Now promote it: merge `main` into `release` so that the graph records the",
-    "promotion even though a fast-forward would do. Finish back on `main`."
+    "Now promote `main`: merge it into `release` with a merge commit, so that the",
+    "graph shows the promotion. At the end, switch back to `main`."
   ],
   solution: [
-    "git branch release             # a label on main's tip; you stay on main",
+    "git branch release             # a new branch at the newest commit of main. You stay on main",
     "",
     "cat > src/report.py <<'EOF'",
     "def success_rate(results):",
@@ -2020,9 +2153,9 @@ const LAB = [
     "# |\\",
     "# | * 52dd3e8 Add a run summary",
     "# |/",
-    "#   (your hashes will differ.) Act V's --no-ff again: each promotion",
-    "#   stays visible as a merge commit, and release moves only when",
-    "#   something is merged into it"
+    "# * … and two older commits",
+    "#   (your hashes are different). Without --no-ff, git would only move release up to main,",
+    "#   and the graph would not show the promotion"
   ]
 },
 
@@ -2030,11 +2163,13 @@ const LAB = [
   title: "Let main run ahead of the release",
   level: "intermediate",
   task: [
-    "Commit two pieces of work to `main` that are not ready to ship: a new",
-    "`src/export.py`, then a line in `README.md` announcing it.",
+    "Now make two commits on `main` that are not ready for the release. First",
+    "create `src/export.py` with this text, and commit it:",
     "| def to_csv(results):",
     "|     return \",\".join(str(r) for r in results)",
-    "Then ask git which commits the next promotion would bring."
+    "Then add a line about the CSV export at the end of `README.md`, and commit",
+    "that too. Which commits would the next promotion bring to `release`? Ask git",
+    "for the list."
   ],
   solution: [
     "cat > src/export.py <<'EOF'",
@@ -2049,8 +2184,8 @@ const LAB = [
     "git log --oneline release..main",
     "# de3cc06 Announce the CSV export",
     "# a8fd19a Add a CSV export",
-    "#   act V's range: what main has and release lacks, which is exactly",
-    "#   what a merge would bring across"
+    "#   the range from act V: the commits that main has and release does not. A merge would",
+    "#   bring exactly these two"
   ]
 },
 
@@ -2058,19 +2193,25 @@ const LAB = [
   title: "Copy one fix to the release, alone",
   level: "intermediate",
   task: [
-    "A run with no tasks crashes the release: `success_rate([])` divides by zero.",
-    "The rule here is that a fix goes into `main` first, so commit one there, as",
-    "a guard just below the docstring:",
+    "There is a bug in the release: `success_rate([])` divides by zero, so a run",
+    "without tasks stops with an error. In this team, every fix goes into `main`",
+    "first. So correct the bug on `main`: add these two lines to `success_rate`,",
+    "directly below the line in triple quotes, and commit with the message `Guard",
+    "success_rate against an empty run`. (In a later step, you will search for",
+    "this message.)",
     "|     if not results:",
     "|         return 0.0",
-    "`release` needs the fix now, and the two commits from the last step must not",
-    "come with it. A merge cannot do that: it brings a commit together with",
-    "everything behind it. Copy the fix, onto a branch `hotfix/empty-run` started",
-    "from `release`, with `git cherry-pick` and the option that records where the",
-    "copy came from. Read the copy's message. Then merge the branch into",
-    "`release` with a merge commit, the way a pull request (a hosting site's",
-    "request to merge a branch) would, and delete it. Finally, back on `main`, ask",
-    "the last step's question again, and explain the answer."
+    "`release` needs this fix now, but the two commits from the previous step are",
+    "not ready. So you cannot merge `main`, because a merge brings the fix",
+    "together with all commits before it. Copy the fix with `git cherry-pick`",
+    "instead: it makes a new commit with the same change on the branch that you",
+    "are on. Create a branch `hotfix/empty-run` from `release`, and copy the fix",
+    "onto it. Use the flag `-x`, which writes the hash of the original commit",
+    "into the message of the copy. Then read this message. Merge",
+    "`hotfix/empty-run` into `release` with a merge commit, and delete",
+    "`hotfix/empty-run`. At the end, switch to `main`, and ask for the list from",
+    "the previous step again. Why is your fix from `main` in this list, although",
+    "`release` now has the same change?"
   ],
   solution: [
     "# edit src/report.py so that success_rate reads:",
@@ -2079,16 +2220,16 @@ const LAB = [
     "#         return 0.0",
     "#     return sum(1 for r in results if r) / len(results)",
     "git commit -am \"Guard success_rate against an empty run\"",
-    "git log --oneline -1           # note the hash: this is the fix",
+    "git log --oneline -1           # the hash of the fix: you need it for the copy",
     "",
     "git switch -c hotfix/empty-run release",
-    "git cherry-pick -x <the-fix-hash>    # the hash you noted",
+    "git cherry-pick -x <the-fix-hash>    # write your hash in place of <the-fix-hash>",
     "git log -1 --format=%B",
     "# Guard success_rate against an empty run",
     "#",
     "# (cherry picked from commit 9550b19eba7071db57499681339db7eb6fcef120)",
-    "#   -x wrote that line. The copy is a new commit with a hash of its own,",
-    "#   and the line is the only link back to the original",
+    "#   -x added the last line. The copy is a new commit with a new hash, and only this line",
+    "#   says which commit it comes from",
     "",
     "git switch release",
     "git merge --no-ff hotfix/empty-run -m \"Merge hotfix/empty-run\"",
@@ -2099,8 +2240,8 @@ const LAB = [
     "# 9550b19 Guard success_rate against an empty run",
     "# de3cc06 Announce the CSV export",
     "# a8fd19a Add a CSV export",
-    "#   three now, the fix among them: release holds a copy under another",
-    "#   hash, and a range compares commits and ignores what they changed"
+    "#   A range compares commits, and release does not have the commit 9550b19. The same change",
+    "#   is on release, but in another commit: the copy"
   ]
 },
 
@@ -2108,29 +2249,33 @@ const LAB = [
   title: "Ask what the next promotion really brings",
   level: "intermediate",
   task: [
-    "The range lists three commits, and `release` already has the change from one",
-    "of them. `git cherry` compares `main`'s commits with `release` by their",
-    "changes and ignores hashes: ask it. Then compare two diffs. The three-dot",
-    "form, `git diff release...main`, is what a pull request shows. The two-tip",
-    "form, `git diff release main`, compares the branches as they stand. Only one",
-    "of them mentions the fix."
+    "The list from the previous step has three commits, but `release` already has",
+    "the change of one of them. `git cherry release main` shows which commit: it",
+    "lists the commits that `main` has and `release` does not, and it compares",
+    "their changes with the changes on `release`. Run it with `-v`, which adds",
+    "the messages. What do the plus and the minus mean? Then compare two diffs,",
+    "both with `--stat`, which prints only a list of the changed files. `git diff",
+    "release...main`, with three dots, shows what `main` has changed since the",
+    "merge base, the newest commit that both branches have. `git diff release",
+    "main` compares the two branches as they are now. Which of the two diffs",
+    "lists `src/report.py`, the file with the fix, and why?"
   ],
   solution: [
-    "git cherry -v release main     # -v adds each commit's message",
+    "git cherry -v release main     # -v adds the message of each commit",
     "# + a8fd19a… Add a CSV export",
     "# + de3cc06… Announce the CSV export",
     "# - 9550b19… Guard success_rate against an empty run",
-    "#   minus: release already holds this change, under another hash.",
-    "#   Plus: new to release",
+    "#   plus: release does not have this change yet",
+    "#   minus: release already has this change, in another commit",
     "",
     "git diff --stat release...main",
     "#  README.md     | 2 ++",
     "#  src/export.py | 2 ++",
-    "#  src/report.py | 2 ++        ← the fix, measured from the merge base",
+    "#  src/report.py | 2 ++        ← main has added the fix since the merge base",
     "",
     "git diff --stat release main",
     "#  README.md     | 2 ++",
-    "#  src/export.py | 2 ++        ← no src/report.py: both tips agree on it"
+    "#  src/export.py | 2 ++        ← no src/report.py: it is the same on both branches"
   ]
 },
 
@@ -2138,10 +2283,14 @@ const LAB = [
   title: "Promote again, and watch the copy meet its original",
   level: "intermediate",
   task: [
-    "The two commits are ready now. Before you merge, say whether the fix will",
-    "conflict with its own copy. Then promote `main` into `release` as before,",
-    "count the guards in the result, and find both versions of the fix in the",
-    "history."
+    "The two commits for the CSV export are ready now, so you can promote `main`.",
+    "This merge also brings your fix commit from `main`, and `release` already",
+    "has a copy of it. Will there be a conflict? Decide before you merge. Then",
+    "promote `main` into `release`, as in the first step of this act. How many",
+    "lines of `src/report.py` contain `if not results` now? (`grep -c` counts",
+    "these lines.) And how many commits have `empty run` in their message? (`git",
+    "log --all --grep` searches the messages of all branches.) At the end, switch",
+    "back to `main`."
   ],
   solution: [
     "git switch release",
@@ -2149,15 +2298,14 @@ const LAB = [
     "# Merge made by the 'ort' strategy.",
     "#  README.md     | 2 ++",
     "#  src/export.py | 2 ++",
-    "#   no conflict, and no src/report.py: since the merge base, both sides",
-    "#   made the SAME change there, and a three-way merge (comparing both",
-    "#   sides with the merge base) takes an identical change once",
+    "#   There is no conflict, and src/report.py is not in the list. Since the merge base, both",
+    "#   branches have made the same change there, and a merge takes the same change only once",
     "",
     "grep -c 'if not results' src/report.py     # 1",
     "git log --oneline --all --grep='empty run'",
     "# 9550b19 Guard success_rate against an empty run",
     "# d278e37 Guard success_rate against an empty run",
-    "#   one change under two hashes, both in release's history now",
+    "#   two commits with the same change, and both are in the history of release now",
     "",
     "git switch main"
   ]
@@ -2166,22 +2314,25 @@ const LAB = [
 {
   title: "Watch a revert stay behind",
   task: [
-    "A second bug: `summary` reports `1 tasks`. Fix it on `main`, so that the",
-    "function picks the noun first:",
+    "There is a second bug: for one task, `summary` returns `1 tasks`. Correct it",
+    "on `main`: write these two lines in place of the `return` line of `summary`,",
+    "and commit.",
     "|     noun = \"task\" if len(results) == 1 else \"tasks\"",
     "|     return f\"{len(results)} {noun}, {success_rate(results):.0%} succeeded\"",
-    "Copy the fix to `release` the way you copied the last one. Then the team",
-    "changes its mind: another program reads that line, so the wording has",
-    "to stay as it was. Revert the fix on `main` the safe way, and promote.",
-    "Compare `src/report.py` on the two branches, then put `release` right by",
-    "reverting its copy of the fix, and finish on `main`."
+    "Copy this fix to `release` as you copied the first fix, on a branch",
+    "`hotfix/one-task`. Then your team decides against this fix: another program",
+    "reads this text, so the text has to stay as it was before. Switch to `main`,",
+    "revert the fix there, and promote `main` into `release`. Now compare",
+    "`src/report.py` on the two branches. Did the revert reach `release`? Find",
+    "the copy of the fix on `release`, and revert that copy too. At the end,",
+    "switch back to `main`."
   ],
   solution: [
     "# edit src/report.py: those two lines replace summary's return",
     "git commit -am \"Say 1 task, not 1 tasks\"",
     "",
     "git switch -c hotfix/one-task release",
-    "git cherry-pick -x main        # a branch name works: its tip is the fix",
+    "git cherry-pick -x main        # the name of a branch means its newest commit, here the fix",
     "git switch release",
     "git merge --no-ff hotfix/one-task -m \"Merge hotfix/one-task\"",
     "git branch -d hotfix/one-task",
@@ -2192,22 +2343,22 @@ const LAB = [
     "git switch release",
     "git merge --no-ff main -m \"Promote main to release\"",
     "# Merge made by the 'ort' strategy.",
-    "#   and no file list at all. Since the merge base, main's fix and its",
-    "#   revert cancel out, so main changed nothing there, and the merge",
-    "#   keeps the only side that moved: release, with its copy of the fix",
+    "#   There is no list of files, because this merge changed nothing on release. Since the",
+    "#   merge base, main has made the fix and undone it again, so for the merge, main has no",
+    "#   change. Only release has a change, the copy of the fix, and the merge keeps it",
     "",
     "git diff main release -- src/report.py",
     "# -    return f\"{len(results)} tasks, {success_rate(results):.0%} succeeded\"",
     "# +    noun = \"task\" if len(results) == 1 else \"tasks\"",
     "# +    return f\"{len(results)} {noun}, {success_rate(results):.0%} succeeded\"",
-    "#   the revert did not reach the copy, and no conflict warned you",
+    "#   the revert did not reach the copy, and git did not warn you",
     "",
     "git log --oneline --no-merges main..release",
     "# fce0adb Say 1 task, not 1 tasks",
     "# d278e37 Guard success_rate against an empty run",
-    "#   release's own commits, merges aside: the two copies",
-    "git revert --no-edit fce0adb                 # the copy: use your hash",
-    "git diff main release -- src/report.py       # empty: the branches agree",
+    "#   the commits that only release has, without the merge commits: the two copies",
+    "git revert --no-edit fce0adb                 # write your hash in place of fce0adb",
+    "git diff main release -- src/report.py       # no output: the file is the same on both",
     "",
     "git switch main"
   ]
@@ -2216,16 +2367,18 @@ const LAB = [
 {
   title: "Fix once, and merge the fix into both",
   task: [
-    "Both fixes so far were copies. The third reaches both branches as the",
-    "same commit. First let `main` run ahead again, with an unready function",
-    "appended to `src/export.py`:",
+    "You have copied two fixes. The third fix will reach both branches as the",
+    "same commit. First add another function that is not ready for the release,",
+    "at the end of `src/export.py` on `main`, and commit it:",
     "| def to_tsv(results):",
     "|     return \"\\t\".join(str(r) for r in results)",
-    "Now the bug: `summary` rounds 99.6% up to 100%. Start `fix/precision` at the",
-    "newest commit that `main` and `release` both contain, show one decimal place,",
-    "and commit. Merge the branch into `main`, then into `release`, each with a",
-    "merge commit. Delete the branch and go back to `main`. Then ask what the next",
-    "promotion would bring, and which commit is now the newest one both contain."
+    "Now the third bug: `summary` rounds 99.6% to 100%. Create a branch",
+    "`fix/precision` at the merge base of `main` and `release` (`git merge-base",
+    "main release` prints its hash), and switch to it. In `summary`, write `.1%`",
+    "in place of `.0%`, so that the text has one decimal place, and commit. Merge",
+    "`fix/precision` into `main`, and then into `release`, both times with a",
+    "merge commit. Delete `fix/precision`, and switch to `main`. Which commits",
+    "would the next promotion bring? And which commit is the merge base now?"
   ],
   solution: [
     "cat >> src/export.py <<'EOF'",
@@ -2237,8 +2390,8 @@ const LAB = [
     "git commit -am \"Add a TSV export\"",
     "",
     "git switch -c fix/precision $(git merge-base main release)",
-    "#   act V's merge base, put to work: everything up to it is already on",
-    "#   both branches, so this branch brings its own commit and nothing else",
+    "#   Both branches already have everything up to the merge base, so this branch brings only",
+    "#   its own commit",
     "# edit src/report.py: {success_rate(results):.1%} in summary's return",
     "git commit -am \"Show the success rate to one decimal place\"",
     "",
@@ -2252,12 +2405,12 @@ const LAB = [
     "git log --oneline release..main",
     "# ce73b55 Merge fix/precision",
     "# 09d6233 Add a TSV export",
-    "#   no fix in the list: release holds that very commit, not a copy",
+    "#   the fix is not in the list, because release has the same commit",
     "",
     "git log --oneline -1 $(git merge-base main release)",
     "# a558363 Show the success rate to one decimal place",
-    "#   the merge base moved up to the fix. No later promotion can bring it",
-    "#   twice, and a revert of it would travel like any other change"
+    "#   The fix is the merge base now. So no promotion brings it again, and if you revert it on",
+    "#   main, the next promotion brings the revert to release"
   ]
 },
 
@@ -2265,17 +2418,21 @@ const LAB = [
   title: "Move main up without leaving your branch",
   level: "intermediate",
   task: [
-    "A commit lands on whatever branch is checked out. Start a branch",
-    "`docs/guide` for a guide you will write over the next days, and switch to",
-    "it. Before the guide has a commit, two commits that belong on `main` land",
-    "here: a `CONTRIBUTING.md` and an `.editorconfig`, one commit each. List what",
-    "`main` lacks. It is those two and nothing of yours, so `main` can move up to",
-    "them as a fast-forward. Do it without leaving the branch: `git fetch`, the",
-    "command that brings commits in from another repository, also takes this",
-    "repository itself as its source, and a `source:target` pair of branches.",
-    "Confirm that `main` moved and that you are still on `docs/guide`. Then ask",
-    "for two moves it must refuse: `main` to where `release` is, and the branch",
-    "you are on."
+    "Git puts a new commit on the branch that you are on, and sometimes that is",
+    "the wrong branch. Create a branch `docs/guide` from `main`, for a guide that",
+    "you want to write, and switch to it. Before you start the guide, make two",
+    "commits here that belong on `main`: one with a new file `CONTRIBUTING.md`,",
+    "and one with a new file `.editorconfig`, each with any text. List the",
+    "commits that `docs/guide` has and `main` does not. There are only these two,",
+    "and no commit for the guide, so `main` can move up to them with a",
+    "fast-forward. Do this with `git fetch`, without leaving `docs/guide`. `git",
+    "fetch` brings commits from another repository. A dot in place of that",
+    "repository's name means the repository that you are in. After the dot, write",
+    "two branches as `source:target`. Git reads the branch `source`, and moves",
+    "the branch `target` to the same commit. Check that `main` has moved, and",
+    "that you are still on `docs/guide`. Then try two moves that git refuses, and",
+    "read the errors: move `main` to the newest commit of `release`, and move",
+    "`docs/guide` to the newest commit of `main`."
   ],
   solution: [
     "git switch -c docs/guide",
@@ -2291,37 +2448,43 @@ const LAB = [
     "git fetch . docs/guide:main",
     "# From .",
     "#    ce73b55..602b51c  docs/guide -> main",
-    "#   the dot is this repository. The pair says: read docs/guide, write main.",
-    "#   No commit is copied, and your index and files are left alone",
+    "#   Git reads docs/guide and moves main to the same commit. It copies nothing, and your",
+    "#   index and your files do not change",
     "git log --oneline -1 main      # Add an editor config",
     "git status -sb                 # ## docs/guide",
     "",
     "git fetch . release:main",
     "#  ! [rejected] release    -> main  (non-fast-forward)",
-    "#   release lacks the two commits main just gained, so this move would take",
-    "#   them off main. A fetch moves a branch forward only.",
-    "#   git branch -f main release would move it with no question asked",
+    "#   release does not have the two commits that main has just got, so this move would remove",
+    "#   them from main. Without --force, a fetch moves a branch only forward. git branch -f main",
+    "#   release would do this move without a warning",
     "",
     "git fetch . main:docs/guide",
     "# fatal: refusing to fetch into branch 'refs/heads/docs/guide' checked out at ...",
-    "#   your files are that branch's files, so git will not move it under them"
+    "#   you are on docs/guide, and your index and your files come from this branch, so a fetch",
+    "#   cannot move it"
   ]
 },
 
 {
-  title: "Move only the commits that are not yours",
+  title: "Move only the commits that belong on main",
   level: "intermediate",
   task: [
-    "Now the guide gets its first commit: a `docs/guide.md`, on `docs/guide`.",
-    "Then two more commits that belong on `main` land on top of it: a",
-    "`SECURITY.md` and a `CHANGELOG.md`. List what `main` lacks again, and say",
-    "why the last step's move would be wrong now. Name the commit under the two",
-    "by counting back from `HEAD`. Copy the two onto `main` with one",
-    "`git cherry-pick` of a range, then take them off `docs/guide`. Compare the",
-    "newer copy with its original: the hash and both dates. No branch holds the",
-    "original any more, so take it from the branch's reflog. Finish the guide's",
-    "commit the usual way: rebase the branch onto `main`, move `main` up to it",
-    "as in the last step, and delete the branch."
+    "Now start the guide: commit a new file, `docs/guide.md`, on `docs/guide`.",
+    "Then make two more commits here that belong on `main`: one with a new file",
+    "`SECURITY.md`, and one with a new file `CHANGELOG.md`. List again the",
+    "commits that `docs/guide` has and `main` does not. Why would the `git fetch`",
+    "from the previous step be wrong now? In this list, which commit is directly",
+    "below the two commits for `main`? Count back from `HEAD`: `HEAD~1` is the",
+    "commit before `HEAD`. Now switch to `main`, and copy these two commits with",
+    "one `git cherry-pick` and a range. Switch back to `docs/guide`, and remove",
+    "the two original commits from this branch with `git reset --hard`. Then",
+    "compare the newer of the two copies with its original commit: look at the",
+    "hash and at both dates with `git log -1 --format=fuller`. The original",
+    "commit is on no branch any more, so find it in the reflog of `docs/guide`.",
+    "At the end, bring the guide to `main`: rebase `docs/guide` onto `main`, move",
+    "`main` up to `docs/guide` as in the previous step, switch to `main`, and",
+    "delete `docs/guide`."
   ],
   solution: [
     "mkdir docs",
@@ -2336,35 +2499,35 @@ const LAB = [
     "# e219653 Start a changelog",
     "# 8b5a8ff Add a security note",
     "# 34cc6e8 Start the guide",
-    "#   your commit sits under the two. A branch name brings everything behind",
-    "#   its commit, so moving main up would put the unfinished guide on main",
+    "#   The commit for the guide is below the two. A branch contains all commits before the one",
+    "#   that it points to, so with that git fetch, the unfinished guide would be on main too",
     "",
     "git log --oneline -1 HEAD~2    # Start the guide",
-    "#   HEAD is the newer of the two and HEAD~1 the older, so HEAD~2 is the",
-    "#   commit under them: count the commits to move, and that is the number",
+    "#   HEAD is the newer commit of the two, HEAD~1 is the older one, and HEAD~2 is the commit",
+    "#   below them",
     "",
     "git switch main",
     "git cherry-pick docs/guide~2..docs/guide",
-    "#   a range leaves out its first end: the two are copied, older first",
+    "#   A range leaves out its first commit, so git copies only the two, the older one first",
     "git switch docs/guide",
     "git reset --hard HEAD~2        # HEAD is now at 34cc6e8 Start the guide",
     "",
-    "git log --oneline main..docs/guide     # Start the guide, alone",
+    "git log --oneline main..docs/guide     # only \"Start the guide\"",
     "git reflog -2 docs/guide",
     "# 34cc6e8 docs/guide@{0}: reset: moving to HEAD~2",
     "# e219653 docs/guide@{1}: commit: Start a changelog",
+    "#   docs/guide@{1} is the commit where docs/guide was one move ago",
     "git log -1 --format=fuller docs/guide@{1}      # the original",
     "git log -1 --format=fuller main                # its copy",
-    "#   another hash, the same AuthorDate and a newer CommitDate, as after a",
-    "#   rebase. Whatever quoted the old hash now names a commit that only the",
-    "#   reflog still leads to",
+    "#   The copy has a new hash, the same AuthorDate and a newer CommitDate, as after a rebase.",
+    "#   The original is only in the reflog now, so a note that names its hash is out of date",
     "",
     "git rebase main",
     "git fetch . docs/guide:main",
     "git switch main",
     "git branch -d docs/guide",
     "git log --oneline -3",
-    "# the guide on top of the two copies, in one straight line"
+    "# the guide is the newest commit, and the two copies are below it, in one straight line"
   ]
 },
 
@@ -2372,20 +2535,25 @@ const LAB = [
   title: "Reorder a branch so that main can take one commit",
   level: "intermediate",
   task: [
-    "There is a second way to give `main` a commit that landed on your branch:",
-    "reorder the branch so that this commit comes first. Start a branch `docs/faq`",
-    "and make three commits, one file each: `docs/faq.md` and `docs/windows.md` of",
-    "your own, then a `CODE_OF_CONDUCT.md` that belongs on `main`. Add one more",
-    "line to `docs/faq.md` and leave it uncommitted. Open an interactive rebase",
-    "against `main`. By default git refuses to start: read the error, then find the",
-    "option in `git help rebase` that stashes your uncommitted line before the",
-    "rebase and puts it back afterwards. In the list, move the code of conduct",
-    "to the top, then save and close. Its commit is now `HEAD~2`, and `main` can",
-    "fast-forward to it. `git fetch . HEAD~2:main` fails, because fetch wants a",
-    "branch name or a full commit hash before the colon. `git push` accepts",
-    "`HEAD~2` there, so use it instead: the dot and the `source:target` pair work",
-    "as they do for fetch. Check that `main` now lacks only your own two commits",
-    "and that your uncommitted line is still in `docs/faq.md`, then commit it."
+    "There is a second way to get a commit from your branch onto `main`: change",
+    "the order of your commits, so that this commit is the oldest of them. Create",
+    "a branch `docs/faq` from `main`, and make three commits on it, in this",
+    "order, each with one new file: `docs/faq.md`, `docs/windows.md`, and",
+    "`CODE_OF_CONDUCT.md`. The first two are not ready for `main`, but the third",
+    "belongs there now. Then add a line to `docs/faq.md`, and do not commit it.",
+    "Start an interactive rebase onto `main`. Git refuses, because you have an",
+    "uncommitted change. Find the option in `git rebase -h` that stashes this",
+    "change before the rebase and brings it back afterwards, and start again. In",
+    "the list of commits, move the line of the commit with `CODE_OF_CONDUCT.md`",
+    "to the top. Save, and close the editor. The commit with `CODE_OF_CONDUCT.md`",
+    "is `HEAD~2` now, so `main` can move up to this commit with a fast-forward.",
+    "`git fetch . HEAD~2:main` gives an error, because `git fetch` accepts only a",
+    "name or a full hash as the source. `git push` accepts `HEAD~2` too, so use",
+    "`git push` with the same dot and the same `HEAD~2:main`. That is all you",
+    "need to know about `git push` for now. The rest is in act X. Check that",
+    "`docs/faq` now has only two commits that `main` does not have, the first two",
+    "that you made, and that your uncommitted line is still in `docs/faq.md`.",
+    "Then commit this line."
   ],
   solution: [
     "git switch -c docs/faq",
@@ -2399,20 +2567,20 @@ const LAB = [
     "",
     "git rebase -i main",
     "# error: cannot rebase: You have unstaged changes.",
-    "#   if the list opens without this error, your config has rebase.autoStash",
-    "#   on, which adds --autostash to every rebase. Skip the next command and",
-    "#   edit the list as shown below it",
+    "#   If the list opens and you do not see this error, the setting rebase.autoStash is on in",
+    "#   your git config, and it adds --autostash to every rebase. Then do not run the next",
+    "#   command, and edit the list as shown below that command",
     "git rebase -i --autostash main",
-    "# the list starts with the oldest commit, so the code of conduct is the last",
-    "# pick line. Move that line to the top:",
+    "# The list starts with the oldest commit, so the line for the code of conduct is the last",
+    "# pick line. Move this line to the top:",
     "#",
     "#   pick xxxxxxx # Add a code of conduct",
     "#   pick xxxxxxx # Start the FAQ",
     "#   pick xxxxxxx # Add a note for Windows",
     "#",
-    "# save and close. These three commits touch different files, so changing",
-    "# their order causes no conflict. Commits that change the same lines, or",
-    "# lines next to each other, would conflict here",
+    "# Save, and close the editor. The three commits change different files, so the new order",
+    "# causes no conflict. If commits change the same lines, or lines next to each other, git",
+    "# stops with a conflict when you change their order",
     "",
     "git log --oneline main..docs/faq",
     "# 935772a Add a note for Windows",
@@ -2422,23 +2590,24 @@ const LAB = [
     "git push . HEAD~2:main",
     "# To .",
     "#    2f03775..99d09f1  HEAD~2 -> main",
-    "#   like git fetch, git push only moves a branch forward, unless you force it",
+    "#   A push moves a branch only forward too, unless you force it.",
     "#",
-    "#   C1 is where main was, F1 and F2 are your commits, C2 the code of conduct:",
+    "#   In this drawing, main was on C1. F1 and F2 are the two commits that are not ready, and",
+    "#   C2 is the commit with the code of conduct:",
     "#",
     "#   before  C1 ── F1 ── F2 ── C2      ← docs/faq",
     "#           ↑ main",
     "#   after   C1 ── C2' ── F1' ── F2'   ← docs/faq",
     "#                 ↑ main",
     "",
-    "git log --oneline main..docs/faq     # your two commits, nothing else",
-    "git status -sb                       # \" M docs/faq.md\": your line is back",
+    "git log --oneline main..docs/faq     # only the two commits that are not ready",
+    "git status -sb                       # \" M docs/faq.md\": your line is still there",
     "git commit -am \"Answer a second question\"",
     "",
-    "# the cost: git copied your own two commits as well, so F1' and F2' have new",
-    "# hashes. If F1 and F2 are already on a server, do what the previous step did:",
-    "# cherry-pick C2 onto main, then take it off your branch with git reset. That",
-    "# way F1 and F2 keep their hashes"
+    "# Git has copied F1 and F2 too, so F1' and F2' have new hashes. If F1 and F2 are already on a",
+    "# server, do the same as in the previous step: copy C2 onto main with git cherry-pick, and",
+    "# then remove it from your branch with git reset --hard. Then F1 and F2 keep their hashes.",
+    "# Commit or stash your changes before that, because git reset --hard deletes them"
   ]
 },
 
@@ -2446,48 +2615,48 @@ const LAB = [
   title: "Delete a line from the rebase list, then rescue the commit",
   level: "intermediate",
   task: [
-    "You decide that the Windows note was a mistake. Open an interactive rebase",
-    "of `docs/faq` against `main`, delete the line of the note's commit, and",
-    "save. What does git say about the missing commit, and where is",
-    "`docs/windows.md`? Then change your mind. No branch contains the note's",
-    "commit any more, but the reflog of `docs/faq`, git's private log of where",
-    "that branch has pointed, still lists the commit the branch was on before the",
-    "rebase. List the commits that `main` lacks once more, this time with that",
-    "older commit in place of `docs/faq`. Then copy only the note's commit back",
-    "onto the branch. Which command would have undone the whole rebase? Finish",
-    "as before: move `main` up to the branch, and delete the branch."
+    "You decide that the note for Windows was a mistake. Start an interactive",
+    "rebase of `docs/faq` onto `main`, and delete the line of the commit with the",
+    "note for Windows from the list. Save, and close the editor. What does git",
+    "say about the missing commit? Is `docs/windows.md` still there? Then you",
+    "decide that you want the note for Windows back. The commit with the note is",
+    "on no branch any more. But the reflog of `docs/faq` still lists the commit",
+    "where the branch was before the rebase. List the commits in the history of",
+    "that old commit that `main` does not have. Then copy only the commit with",
+    "the note for Windows onto `docs/faq`. Which other command would undo the",
+    "whole rebase instead? At the end, move `main` up to `docs/faq` with `git",
+    "fetch`, as before, switch to `main`, and delete `docs/faq`."
   ],
   solution: [
     "git rebase -i main",
-    "# delete the line \"pick xxxxxxx # Add a note for Windows\", save and close:",
+    "# Delete the line \"pick xxxxxxx # Add a note for Windows\". Save, and close the editor:",
     "# Successfully rebased and updated refs/heads/docs/faq.",
-    "#   git does not mention the missing commit. Deleting a line does the same as",
-    "#   changing its pick to drop. If you want a warning, run",
-    "#   git config rebase.missingCommitsCheck warn: after that, git lists the",
-    "#   commits whose lines you deleted",
+    "#   Git does not mention the missing commit. A deleted line does the same as the word drop",
+    "#   in place of pick: git leaves the commit out. If you want a warning, run git config",
+    "#   rebase.missingCommitsCheck warn. Then git lists the commits whose lines you have deleted",
     "",
     "git log --oneline main..docs/faq",
     "# 8f8ce89 Answer a second question",
     "# 3215965 Start the FAQ",
-    "#   \"Start the FAQ\" kept its hash. \"Answer a second question\" came after the",
+    "#   \"Start the FAQ\" still has its old hash. \"Answer a second question\" came after the",
     "#   deleted commit, so git copied it, and the copy has a new hash",
-    "ls docs                              # faq.md  guide.md: windows.md is gone",
+    "ls docs                              # faq.md  guide.md: there is no windows.md",
     "",
     "git reflog -2 docs/faq",
     "# 8f8ce89 docs/faq@{0}: rebase (finish): refs/heads/docs/faq onto 99d09f1...",
     "# 7c1475f docs/faq@{1}: commit: Answer a second question",
-    "#   the whole rebase is one entry in this reflog, so docs/faq@{1} is the",
-    "#   commit the branch was on before the rebase",
+    "#   The whole rebase is one line in this reflog, so docs/faq@{1} is the commit where the",
+    "#   branch was before the rebase",
     "git log --oneline main..docs/faq@{1}",
     "# 7c1475f Answer a second question",
     "# 935772a Add a note for Windows",
     "# 3215965 Start the FAQ",
     "",
-    "git cherry-pick docs/faq@{1}~1       # the parent of that commit: the note",
+    "git cherry-pick docs/faq@{1}~1       # the parent of that commit: the note for Windows",
     "ls docs                              # faq.md  guide.md  windows.md",
-    "#   git reset --hard docs/faq@{1}, run instead of the cherry-pick, would have",
-    "#   undone the whole rebase. To run it now, write docs/faq@{2}: the",
-    "#   cherry-pick added an entry, so the older ones moved up by one",
+    "#   In place of the cherry-pick, git reset --hard docs/faq@{1} would have undone the whole",
+    "#   rebase. Now you would write docs/faq@{2}, because the cherry-pick has added a line to",
+    "#   the reflog, and the number of each older line is one higher",
     "",
     "git fetch . docs/faq:main",
     "git switch main",
@@ -2501,32 +2670,36 @@ const LAB = [
   title: "Read a branch straight off the disk",
   level: "intermediate",
   task: [
-    "A branch name is a *ref*: a name stored under `.git` that holds one",
-    "commit hash. Print the file that says which branch you are on and the",
-    "file that holds `main`'s hash. Then ask git for `main`'s hash the usual",
-    "way and compare the two."
+    "A branch is only a name for a commit, and git usually saves each name in a",
+    "small file. Such a name is called a *ref*. Print the file `.git/HEAD`, which",
+    "says on which branch you are. Then print the file of `main`, in the",
+    "directory `.git/refs/heads`. Compare the content of this file with the hash",
+    "that `git rev-parse main` prints."
   ],
   solution: [
     "cat .git/HEAD                 # ref: refs/heads/main",
-    "cat .git/refs/heads/main      # forty hex characters: main's commit",
-    "git rev-parse main            # the same forty",
-    "ls .git/refs/heads            # main  release: one file per branch",
+    "cat .git/refs/heads/main      # 40 characters: the hash of the newest commit on main",
+    "git rev-parse main            # the same hash",
+    "ls .git/refs/heads            # main  release: one file for each branch",
     "",
-    "# no file there? git gc, git's clean-up command, packs refs into one file,",
-    "# .git/packed-refs. A repository in the newer reftable format keeps none as",
-    "# files at all. Both are normal; git rev-parse --show-ref-format names yours"
+    "# If your repository has no such file, this is normal. git gc, the clean-up command of git, may",
+    "# have moved the refs into one file, .git/packed-refs. Or your repository uses the newer format",
+    "# reftable, which never saves one file for each ref. In such a repository, .git/HEAD always",
+    "# contains ref: refs/heads/.invalid. git rev-parse --show-ref-format prints the format of your",
+    "# repository"
   ]
 },
 
 {
   title: "Make a branch by writing its ref",
   task: [
-    "If a branch is only a ref, writing the ref should be enough to make one.",
-    "Create a branch called `scratch` at your current commit with the",
-    "low-level command that writes refs, not with `git branch` or",
-    "`git switch`, and check that `git branch` lists it. Then delete it the",
-    "same way. `git help -a` lists the low-level commands: the small ones the",
-    "everyday commands are built from."
+    "If a branch is only a ref, you can create a branch without `git branch` and",
+    "`git switch`. Git has *low-level commands*, small commands that the everyday",
+    "commands are built from. One of them is `git update-ref`. You give it the",
+    "full name of a ref and a commit, and it writes the ref. The full name of a",
+    "branch starts with `refs/heads/`. Create a branch `scratch` at your current",
+    "commit in this way, and check that `git branch` lists it. Then delete",
+    "`scratch` with `git update-ref` too (`git update-ref -h` lists the options)."
   ],
   solution: [
     "git update-ref refs/heads/scratch HEAD",
@@ -2536,8 +2709,8 @@ const LAB = [
     "git update-ref -d refs/heads/scratch",
     "git branch                    # main, release",
     "",
-    "# update-ref asks no questions. Pointed at refs/heads/main it would move",
-    "# main without a word, but git branch main refuses:",
+    "# A low-level command does not stop you when you make a mistake. git update-ref refs/heads/main",
+    "# <commit> moves main immediately. git branch main <commit> refuses:",
     "# fatal: a branch named 'main' already exists"
   ]
 },
@@ -2545,100 +2718,118 @@ const LAB = [
 {
   title: "Leave commits where no branch command looks",
   task: [
-    "Some AI agents in code editors save a checkpoint after each chat turn: a",
-    "commit made without moving any branch. Git eventually deletes commits that",
-    "no ref leads to, so each checkpoint gets a ref in the agent's own folder,",
-    "such as `refs/agents/<session>/checkpoints/turn/<n>`. Make two of your own.",
-    "Write a commit with HEAD's tree (git's record of its files, as in act IV) and",
-    "HEAD as its parent, and point `refs/agents/demo/checkpoints/turn/0` at it;",
-    "then a second commit on top of that one, under `turn/1`. No `git commit` and",
-    "no `git switch`: the low-level commands again. Then compare what `git branch`,",
-    "`git status`, the `--all` graph and `git for-each-ref` each report."
+    "Some AI agents in code editors save a commit after each chat turn (one",
+    "question and its answer). Such a commit is a *checkpoint*, and it is on no",
+    "branch. Git deletes commits that no ref leads to, so the agent creates a ref",
+    "for each checkpoint, in a directory of its own. Make two such checkpoints,",
+    "without `git commit` and `git switch`. The low-level command `git",
+    "commit-tree` makes a commit from a tree (git's record of the files, see act",
+    "IV), a parent (`-p`) and a message (`-m`), and prints the hash of the new",
+    "commit. It does not create a ref, so write each ref with `git update-ref`,",
+    "as in the previous step. The first checkpoint has the tree of HEAD, which",
+    "you write as `\"HEAD^{tree}\"`, and HEAD as its parent. Its ref is",
+    "`refs/agents/demo/checkpoints/turn/0`. The second checkpoint has the same",
+    "tree, and the first checkpoint as its parent. Its ref is",
+    "`refs/agents/demo/checkpoints/turn/1`. Which of these commands show the",
+    "checkpoints: `git branch`, `git status`, `git log --oneline --graph --all`",
+    "and `git for-each-ref`?"
   ],
   solution: [
     "C0=$(git commit-tree -p HEAD -m \"checkpoint turn 0\" \"HEAD^{tree}\")",
     "git update-ref refs/agents/demo/checkpoints/turn/0 $C0",
     "C1=$(git commit-tree -p $C0 -m \"checkpoint turn 1\" \"HEAD^{tree}\")",
     "git update-ref refs/agents/demo/checkpoints/turn/1 $C1",
-    "#   commit-tree writes a commit and prints its hash, and moves nothing. C0=",
-    "#   keeps that hash in a shell variable, and $C0 reads it. \"HEAD^{tree}\" names",
-    "#   HEAD's tree, quoted so the shell leaves the ^ and the braces alone",
+    "#   C0=$(...) saves the hash that the command prints in a shell variable, and $C0 reads the",
+    "#   variable. The quotes stop the shell from changing the ^ and the braces",
     "",
     "git branch                    # main, release: nothing new",
-    "git status -sb                # ## main: nothing changed anywhere",
+    "git status -sb                # ## main: nothing new",
     "git log --oneline --graph --all -3",
     "# * d4103d8 checkpoint turn 1",
     "# * 5f7e4d2 checkpoint turn 0",
-    "#   no label on either, since no branch points there. (your hashes will",
-    "#   differ.)",
+    "#   The graph shows the checkpoints, but no name beside them, because no branch points to them.",
+    "#   (Your hashes are different.)",
     "git for-each-ref --format='%(refname)'",
     "# refs/agents/demo/checkpoints/turn/0",
     "# refs/agents/demo/checkpoints/turn/1",
     "# refs/heads/main",
     "# refs/heads/release",
     "",
-    "# --all starts at every ref under refs/, so the graph finds them;",
-    "# git branch reads only refs/heads/. Decorations are the names git prints in",
-    "# brackets beside a commit: add --clear-decorations to the log to see the",
-    "# refs' names on the two commits"
+    "# --all starts at every ref, so the graph shows the checkpoints. git branch lists only the refs",
+    "# in refs/heads/. The names in brackets beside a commit are called decorations. If you add",
+    "# --clear-decorations, git log also prints the names of the two new refs"
   ]
 },
 
 {
   title: "Hide them from the graph, two ways",
   task: [
-    "Draw the `--all` graph again without the checkpoints: once by naming the",
-    "folder to leave out, once by naming only what you want to see. Then find",
-    "out what happens when the exclusion comes after `--all`, and when it",
-    "names the folder without a wildcard (`*`, which stands for any text)."
+    "Draw the graph again, but without the checkpoints. There are two ways. You",
+    "can leave out their directory with `--exclude='refs/agents/*'`, where `*`",
+    "means any text. Or you can replace `--all` with the refs that you want to",
+    "see: `--branches`, `--remotes`, `--tags` and `HEAD`. `--remotes` means the",
+    "branches of a server, and `--tags` means fixed names for commits. You do not",
+    "have any of them yet. Try both ways. Then make two mistakes on purpose:",
+    "write `--exclude` after `--all`, and write `--exclude=refs/agents`, without",
+    "`/*`. What does the graph show each time?"
   ],
   solution: [
     "git log --oneline --graph --exclude='refs/agents/*' --all -3",
     "git log --oneline --graph --branches --remotes --tags HEAD -3",
-    "#   neither shows the checkpoints: both start at your newest commit on a",
-    "#   branch. --remotes (branches on a server) and --tags (fixed names on commits)",
-    "#   match nothing yet: the lab has neither",
+    "#   Neither graph shows the checkpoints. --remotes and --tags find nothing in this repository,",
+    "#   and git prints no error",
     "",
     "git log --oneline --graph --all --exclude='refs/agents/*' -3",
-    "#   the checkpoints are back: --exclude applies only to the next --all,",
-    "#   --branches, --tags or --remotes",
+    "#   The checkpoints are back. --exclude has an effect only on an option that comes after it,",
+    "#   such as --all or --branches",
     "git log --oneline --graph --exclude=refs/agents --all -3",
-    "#   back again: without a wildcard the pattern must match a whole ref",
-    "#   name, and no ref is called refs/agents",
+    "#   The checkpoints are back again. Without the *, you name one ref, and there is no ref with",
+    "#   the name refs/agents",
     "",
-    "# zsh needs the quotes: it stops at an unquoted * with \"no matches found\"",
-    "# (other shells pass the * through to git)"
+    "# In zsh, you need the quotes. Without them, zsh stops with \"no matches found\". Other shells",
+    "# give the * to git"
   ]
 },
 
 {
   title: "Delete the folder, and watch the commits outlive it",
   task: [
-    "Keep the hash of `turn/0` in a shell variable. Then delete every ref",
-    "under `refs/agents/` in one command, without typing their names. Show",
-    "that git still has the commit, then make git throw it away for good and",
-    "show that it is gone."
+    "`git rev-parse refs/agents/demo/checkpoints/turn/0` prints the hash of the",
+    "first checkpoint. Save this hash in a shell variable, with",
+    "`KEEP=$(<command>)`. Then delete all refs in `refs/agents/` with one",
+    "command, and do not type their names. `git for-each-ref refs/agents/` lists",
+    "only these refs. Do not leave out `refs/agents/`: without it, the list also",
+    "has your branches, and you would delete them too. With `--format`, `git",
+    "for-each-ref` can print lines such as `delete <ref>`. In the text after",
+    "`--format`, `%(refname)` means the name of each ref. `git update-ref",
+    "--stdin` reads such lines and deletes the refs. With `|`, you send the",
+    "output of one command to another command. Check with `git cat-file -t $KEEP`",
+    "that git still has the first checkpoint. The command prints `commit`, or an",
+    "error if there is no such commit. Close your editor and every other program",
+    "that could write to this repository. Then delete the checkpoint from the",
+    "repository with `git gc --prune=now`, and check again."
   ],
   solution: [
     "KEEP=$(git rev-parse refs/agents/demo/checkpoints/turn/0)",
     "",
     "git for-each-ref --format='delete %(refname)' refs/agents | git update-ref --stdin",
-    "#   the format prints one \"delete <ref>\" line per ref, | passes them on, and",
-    "#   --stdin makes update-ref read them",
-    "git for-each-ref refs/agents  # prints nothing: the refs are gone",
-    "git cat-file -t $KEEP   # -t prints its kind: commit. No ref, but still stored",
+    "#   git for-each-ref prints one line \"delete <ref>\" for each ref, and | sends the lines to",
+    "#   git update-ref. refs/agents at the end limits the list to these refs. Without it, the",
+    "#   command would delete main and release too",
+    "git for-each-ref refs/agents  # no output: the refs are deleted",
+    "git cat-file -t $KEEP         # commit: git still has it, although no ref leads to it",
     "",
-    "# git gc deletes commits that no ref or reflog entry leads to, once they are two",
-    "# weeks old. --prune=now skips the wait. Use it only when no other program is",
-    "# writing to the repository: close any editor that has it open",
+    "# git gc deletes commits that no ref and no reflog leads to, when they are older than two weeks.",
+    "# With --prune=now, it does not wait. Run this only when no other program is writing to the",
+    "# repository, so close your editor first",
     "git gc --prune=now",
     "git cat-file -t $KEEP",
     "# fatal: git cat-file: could not get object info",
     "",
-    "# no reflog entry kept them longer: they did not move HEAD, and a ref in a",
-    "# program's own folder gets no reflog by default. gc packed your branch",
-    "# files too: cat .git/refs/heads/main now fails, the case the first step",
-    "# of this act warned about"
+    "# No reflog had these commits, because HEAD never pointed to them, and git writes no reflog for",
+    "# refs in a directory such as refs/agents/. git gc has also moved your branches into the file",
+    "# .git/packed-refs, so cat .git/refs/heads/main now prints an error. The first step of this act",
+    "# explains why"
   ]
 },
 
@@ -2648,21 +2839,22 @@ const LAB = [
   title: "Make a \"server\" on your own machine",
   level: "basics",
   task: [
-    "Everything so far has been on one machine. A *remote* is another copy of a",
-    "repository that yours can send commits to and receive them from. To practise",
-    "without an account anywhere, create a *bare* repository called",
-    "`taskrunner-origin.git` next to your project, with `main` as its first branch.",
-    "A bare repository has no working tree, so commits sent to it have no files to",
-    "update."
+    "Until now, you have worked in one repository. A *remote* is another copy of",
+    "your repository, usually on a server. You can send commits to it and get",
+    "commits from it. To practise, you do not need a server or an account: a",
+    "directory on your own computer works in the same way. Next to your project,",
+    "create a repository called `taskrunner-origin.git`, with `main` as its first",
+    "branch. Make it *bare*: `git init -h` lists the flag. A bare repository has",
+    "no working tree, only git's own data. That is right for a server, because",
+    "nobody edits files there."
   ],
   solution: [
-    "cd ..                                  # step out of taskrunner",
+    "cd ..                                  # leave taskrunner",
     "git init --bare -b main taskrunner-origin.git",
-    "# -b main again: this names the branch a future copy of this repository",
-    "# starts on. Left unset, the copy you make two steps from here can end up on a",
-    "# branch that does not exist on the server",
+    "# -b main sets the branch that a copy of this repository will start on. Without it,",
+    "# the copy that you make two steps later could start on a branch that does not exist",
     "",
-    "ls taskrunner-origin.git                # HEAD, config, objects/, refs/: no src/",
+    "ls taskrunner-origin.git                # HEAD, config, objects/, refs/, but no src/",
     "cd taskrunner"
   ]
 },
@@ -2671,24 +2863,31 @@ const LAB = [
   title: "Connect and make the first push",
   level: "basics",
   task: [
-    "Register that bare repository under the conventional name `origin`, then",
-    "*push* `main` to it (send your commits and move the branch there to match).",
-    "In the same command, pair your `main` with the server's, so that later pushes",
-    "need no arguments. Confirm the server received it."
+    "In `taskrunner`, save the address of the bare repository with `git remote",
+    "add`, under the usual name `origin`. The address is the path of its",
+    "directory. From now on, the lab calls that repository *the server*. Then",
+    "*push* `main` with `git push`: this sends your commits to the server and",
+    "creates the branch there. In the same command, pair your `main` with the",
+    "server's `main`, so that later you can push, and *pull* (get the server's",
+    "commits), without naming a branch. The server's `main` is then the",
+    "*upstream* of your `main`. `git push -h` lists the flag that sets the",
+    "upstream. Finally, ask the server with `git ls-remote` which branches it",
+    "has."
   ],
   solution: [
     "git remote add origin ../taskrunner-origin.git",
-    "git remote -v                  # -v shows each remote's address",
+    "git remote -v                  # lists each remote with its address",
     "",
     "git push -u origin main",
-    "# -u pairs your main with the server's main, which becomes its upstream. Git",
-    "# calls this tracking, a different sense from tracked files.",
-    "# origin/main is your own record of where the server's main stood when you last",
-    "# talked to the server. Git calls that record a remote-tracking branch.",
-    "# Downloading from the server, which comes shortly, updates it",
+    "# -u pairs your main with the server's main, which is now your main's upstream. Git",
+    "# also says that your main tracks it. (A tracked file is something else.)",
+    "# The push created origin/main in your repository: your own record of where the",
+    "# server's main was at your last push or fetch. Git calls such a record a",
+    "# remote-tracking branch. To fetch means to download commits, and you do it for the",
+    "# first time later in this act",
     "",
-    "git ls-remote origin           # asks the server what refs it holds",
-    "                               # (refs: the names it holds, such as its branches)",
+    "git ls-remote origin           # asks the server for its refs",
+    "                               # (a ref is a name for a commit, such as a branch)",
     "git status -sb                 # \"## main...origin/main\""
   ]
 },
@@ -2697,10 +2896,12 @@ const LAB = [
   title: "Clone it as if you were someone else",
   level: "basics",
   task: [
-    "Clone the bare repository into a second directory to stand in for a",
-    "colleague. One command does the work of `init`, `remote add` and downloading",
-    "the commits. A clone does not copy settings, so the identity you set in act I",
-    "stayed behind. Give the clone a name and email of its own."
+    "Now pretend that you are a colleague. Use `git clone` to make a new copy of",
+    "the server's repository, in a directory called `colleague` next to the other",
+    "two. The lab calls this copy *the clone*. This one command creates the",
+    "repository, saves the server's address as `origin`, and downloads all the",
+    "commits. A clone does not get your settings, so the name and email that you",
+    "set in act I are missing. Give the clone a different name and email."
   ],
   solution: [
     "cd ..",
@@ -2709,12 +2910,12 @@ const LAB = [
     "",
     "git config user.name \"A Colleague\"",
     "git config user.email \"colleague@example.com\"",
-    "# with no identity set, git guesses one from your username and your machine's",
-    "# name, or on some machines refuses to commit",
+    "# Without these two settings, git uses your --global name and email. If you have none,",
+    "# git guesses them from your user name and your computer's name, or refuses to commit",
     "",
-    "git log --oneline -5           # the full history came with it",
-    "git remote -v                  # origin is already set up",
-    "git status -sb                 # already paired with origin/main"
+    "git log --oneline -5           # the whole history is here",
+    "git remote -v                  # origin is already set",
+    "git status -sb                 # main already has its upstream, origin/main"
   ]
 },
 
@@ -2722,8 +2923,8 @@ const LAB = [
   title: "Push a change from the clone",
   level: "basics",
   task: [
-    "From the clone, add a line to the README and push it. The server now has a",
-    "commit your original repository lacks."
+    "In the clone, add a line to `README.md`, commit it and push it. The server",
+    "then has a commit that `taskrunner` does not have."
   ],
   solution: [
     "printf '\\nRun with: python -m taskrunner\\n' >> README.md",
@@ -2738,17 +2939,20 @@ const LAB = [
   title: "See what is incoming before you take it",
   level: "basics",
   task: [
-    "Back in `taskrunner`, download the new state *without* changing your branch.",
-    "Read exactly what is about to arrive, and only then integrate it."
+    "Go back to `taskrunner`. Download the new commit with `git fetch`, which",
+    "does not change your branch or your files. It only updates `origin/main`,",
+    "your record of the server's `main`. List the commits that your `main` does",
+    "not have yet: `git log A..B` prints the commits that B has and A does not.",
+    "Then add them to your `main` with `git pull`, which fetches and then merges."
   ],
   solution: [
     "cd ../taskrunner",
     "",
-    "git fetch                             # downloads commits, changes no local branch",
+    "git fetch                             # downloads commits to origin/main, not to main",
     "git status -sb                        # \"behind 1\"",
-    "git log HEAD..origin/main --oneline   # A..B: the commits B has that A lacks",
+    "git log HEAD..origin/main --oneline   # one commit: the change from the clone",
     "",
-    "git pull                              # a fetch, then a merge into your branch",
+    "git pull                              # fetches, then merges into your branch",
     "git log --oneline -2"
   ]
 },
@@ -2757,10 +2961,12 @@ const LAB = [
   title: "Push a new branch without retyping its name",
   level: "basics",
   task: [
-    "Create a branch with a long name, `Component/feature/queue-metrics`, commit a",
-    "line `METRICS = True` at the end of `src/runner.py` on it, and try a plain",
-    "`git push`. It will refuse. Fix it in a way that does not require typing the",
-    "branch name again."
+    "Create a branch with a long name, `Component/feature/queue-metrics`, and",
+    "switch to it. Add the line `METRICS = True` at the end of `src/runner.py`,",
+    "commit it, and run `git push`. Git refuses, because the new branch has no",
+    "*upstream*: it is not paired with a branch on the server. Push the branch",
+    "again, with the flag from your first push that sets the upstream. Do not",
+    "type the long name again: `HEAD` means the branch you are on."
   ],
   solution: [
     "git switch -c Component/feature/queue-metrics",
@@ -2770,8 +2976,8 @@ const LAB = [
     "git push",
     "# fatal: The current branch ... has no upstream branch.",
     "",
-    "git push -u origin HEAD        # HEAD = the branch you are on",
-    "git push                       # every time after"
+    "git push -u origin HEAD        # HEAD means the branch you are on",
+    "git push                       # from now on, this is enough"
   ]
 },
 
@@ -2779,11 +2985,13 @@ const LAB = [
   title: "Collide on the trunk, then recover",
   level: "basics",
   task: [
-    "In the clone, commit to `main` and push. In `taskrunner`, commit to `main`",
-    "too, without pulling first, and change a different file from the one the",
-    "clone changed. Try to push. Read the rejection, then bring the clone's",
-    "commit in by replaying yours on top of it, and push properly. Plain `git pull`",
-    "stops and asks how; `--rebase` is the answer here."
+    "In the clone, commit a new file, `AUTHORS.md`, on `main` and push it. Then",
+    "go to `taskrunner`. Do not pull. Change a different file there, and commit",
+    "it on `main`. Try to push, and read the error. To get the clone's commit",
+    "from the server, use `git pull`. Without a flag, it would stop and ask how",
+    "to combine your `main` with the server's `main`. Use `git pull -h` to find",
+    "the flag that rebases your commit onto the clone's commit, as in act V. Then",
+    "push again."
   ],
   solution: [
     "cd ../colleague",
@@ -2798,13 +3006,13 @@ const LAB = [
     "",
     "git push",
     "# ! [rejected]  main -> main (fetch first)",
-    "#   the remote has commits your copy lacks",
+    "#   the server has a commit that you do not have",
     "",
-    "git pull --rebase              # replay your commit on top of theirs",
+    "git pull --rebase              # fetches, then puts your commit after the clone's",
     "git push",
     "",
-    "# different files on the two sides, on purpose: this rejection comes from",
-    "# diverged history. Conflicts in file content were act IV"
+    "# Your commit and the clone's commit changed different files, so there was no conflict.",
+    "# The server refused the push only because your main and its main had diverged"
   ]
 },
 
@@ -2812,23 +3020,24 @@ const LAB = [
   title: "Rebase a pushed branch and push it again",
   level: "basics",
   task: [
-    "Return to your feature branch, rebase it onto the updated `main`, and push.",
-    "The plain push will be refused because the hashes changed. A *force-push*",
-    "overwrites the server's branch: use the safe form, and say why plain",
-    "`--force` is a bad idea."
+    "Switch back to `Component/feature/queue-metrics` and rebase it onto your",
+    "`main`, which has the new commits from the previous step. Then push it. The",
+    "push is refused, because the hash of your commit has changed. So you need a",
+    "*force-push*, which replaces the server's branch with yours. Use the safe",
+    "form, `--force-with-lease`. What is dangerous about `--force`?"
   ],
   solution: [
     "git switch Component/feature/queue-metrics",
-    "git rebase main                # commits replayed, new hashes",
+    "git rebase main                # replays your commit, which gets a new hash",
     "",
     "git push",
     "# ! [rejected] ... (non-fast-forward)",
-    "#   the server's branch would lose its old commits, which a plain push refuses",
+    "#   the push would remove the old commit from the server's branch, so git refuses it",
     "",
     "git push --force-with-lease",
-    "# the lease check: this overwrites ONLY if the server matches your last fetch;",
-    "# aborts with \"stale info\" if someone pushed meanwhile.",
-    "# plain --force skips that check and can delete their work."
+    "# This replaces the server's branch only if it is still where your record of it says.",
+    "# If someone has pushed since your last fetch or push, git refuses with \"stale info\".",
+    "# --force does not check this, so it can delete the commits of a colleague"
   ]
 },
 
@@ -2836,45 +3045,47 @@ const LAB = [
   title: "Follow the bad hint, and watch what it builds",
   level: "intermediate",
   task: [
-    "Let the trunk move again: in the clone, pull, extend `AUTHORS.md` on `main` and",
-    "push. Back in `taskrunner`, on the feature branch: fetch, rebase onto the",
-    "moved trunk, and push. Read the rejection's hint closely this time: it says",
-    "you are *behind* and suggests a pull. Follow the suggestion with a",
-    "rebase-pull, push again, then list the commits your branch would add to",
-    "`main`. One of them should not be there."
+    "First, the server's `main` needs one more commit. In the clone, on `main`,",
+    "run `git pull`. Then add a line to `AUTHORS.md`, commit it, and push. In",
+    "`taskrunner`, on the feature branch, fetch, rebase onto `origin/main`, and",
+    "push. The push is rejected. Read the hint: it says that your branch is",
+    "*behind*, and it suggests `git pull`. This time, do what the hint says, with",
+    "`git pull --rebase`, and push again. Then list the commits that your branch",
+    "has and `origin/main` does not. One of these commits does not belong on your",
+    "branch."
   ],
   solution: [
     "cd ../colleague",
-    "git pull                       # the trunk moved in the collision step and",
-    "                               # this clone did not fetch it. Catch up, or",
-    "                               # the push below is rejected (fetch first)",
+    "git pull                       # gets the last commit that you pushed from taskrunner.",
+    "                               # Without this pull, the push below is rejected",
+    "                               # (fetch first)",
     "printf 'A Second Colleague\\n' >> AUTHORS.md",
     "git commit -am \"Add a second author\"",
     "git push",
     "",
     "cd ../taskrunner",
     "git fetch",
-    "git rebase origin/main         # your commit replayed, new hash again",
+    "git rebase origin/main         # replays your commit, which gets a new hash again",
     "",
     "git push",
     "# ! [rejected] ... (non-fast-forward)",
     "# hint: Updates were rejected because the tip of your current branch is behind",
     "# hint: its remote counterpart. If you want to integrate the remote changes,",
     "# hint: use 'git pull' before pushing again.",
-    "#   \"behind\" is wrong: you rewrote. git only sees two diverged tips and",
-    "#   names the common cause; it cannot know this one was deliberate",
+    "#   This hint is wrong here. Git only sees that your branch and the server's branch",
+    "#   have different commits. It cannot know that you rewrote yours",
     "",
-    "git pull --rebase              # the trap, on purpose",
+    "git pull --rebase              # a mistake, made on purpose",
     "# warning: skipped previously applied commit ...",
-    "#   that was YOUR rebased commit, dropped in favour of the old copy:",
-    "#   the pull replays your branch onto the old remote tip, and all that",
-    "#   tip lacks is the trunk's new commit",
+    "#   The pull replays your branch on top of the old commit on the server's branch. That",
+    "#   commit already has the change of your rebased commit, so git leaves your commit",
+    "#   out. Git replays only the new commit from main",
     "",
-    "git push                       # ...and this one succeeds",
+    "git push                       # the server accepts this one",
     "",
     "git log --oneline origin/main..HEAD",
-    "# the clone's authors commit is in the list, under a new hash, so someone",
-    "# else's commit is now on your branch"
+    "# The list has the clone's commit, \"Add a second author\", with a new hash. So a copy of",
+    "# a commit from main is now on your branch"
   ]
 },
 
@@ -2882,26 +3093,25 @@ const LAB = [
   title: "Take the stray commit back out",
   level: "intermediate",
   task: [
-    "Rebase the branch onto `origin/main` once more and watch what git does with",
-    "the copied commit. Confirm the branch now adds one commit, yours, then push,",
-    "answering this rejection the way the last one should have been answered."
+    "Rebase the branch onto `origin/main` once more, and watch what git does with",
+    "the copied commit. Check that the branch now adds only one commit to",
+    "`origin/main`, your own. Then push. The push is rejected again, for the same",
+    "reason as in the previous step. This time, give the right answer."
   ],
   solution: [
     "git rebase origin/main",
     "# warning: skipped previously applied commit ...",
-    "#   the same check as in the last step. Rebase compares changes as well as",
-    "#   hashes, and the authors change is already in origin/main, so this time the",
-    "#   replay drops the copy and keeps only your own commit",
+    "#   A rebase also compares what the commits change. origin/main already has the change",
+    "#   to AUTHORS.md, so git leaves the copy out and replays only your own commit",
     "",
     "git log --oneline origin/main..HEAD    # one commit: yours",
     "",
     "git push",
-    "# ! [rejected]: the same words as before, caused again by your own rewrite",
+    "# ! [rejected]: the same words as before, and again because you rewrote your commit",
     "git push --force-with-lease",
     "",
-    "# pull answers a rejection when the server holds someone else's new work.",
-    "# After a rebase of your own, use force-with-lease, and do not pull a",
-    "# branch you have just rewritten"
+    "# Use git pull after a rejected push when someone else has pushed new commits to the",
+    "# same branch. After your own rebase, use --force-with-lease, and do not pull the branch"
   ]
 },
 
@@ -2909,19 +3119,19 @@ const LAB = [
   title: "Watch the force-push arrive",
   level: "intermediate",
   task: [
-    "In the clone, fetch, then switch to the feature branch by its name alone,",
-    "with no `-c` and no `origin/` prefix. Back in `taskrunner`, reword the",
-    "metrics commit and force-push the rewrite. In the clone again, fetch once",
-    "more: read the one-character marker in front of the branch line, then ask",
-    "`git status` where you are. You changed nothing on this side. Read what it",
-    "claims anyway."
+    "In the clone, fetch, and then switch to the feature branch. Use only its",
+    "name, without `-c` and without `origin/`. Go back to `taskrunner`, change",
+    "the message of the metrics commit, and force-push the branch. In the clone,",
+    "fetch again. Look at the character in front of the line that git prints for",
+    "this branch. Then run `git status`. You changed nothing in the clone. What",
+    "does git say about the clone's branch?"
   ],
   solution: [
     "cd ../colleague",
-    "git fetch                # brings your record of the feature branch up to date",
+    "git fetch                # gets the server's version of the feature branch",
     "git switch Component/feature/queue-metrics",
-    "# exactly one remote has a branch of this name, so git creates the",
-    "# local copy and pairs it with the remote one in a single step",
+    "# Exactly one remote has a branch with this name. So git creates the local branch and",
+    "# pairs it with the server's branch",
     "",
     "cd ../taskrunner",
     "git commit --amend -m \"Add a metrics toggle\"",
@@ -2930,13 +3140,13 @@ const LAB = [
     "cd ../colleague",
     "git fetch",
     "# + 4ed890d...9c1e07f Component/… -> origin/Component/…  (forced update)",
-    "#   the + marks an update that was not a fast-forward: the branch was rewritten",
+    "#   the + means that the update was not a fast-forward: someone rewrote the branch",
     "",
     "git status",
     "# \"Your branch and 'origin/Component/feature/queue-metrics' have",
-    "#  diverged, and have 1 and 1 different commits each\", though you did",
-    "#  nothing here. The hint offers git pull again, and by now you know what",
-    "#  that would build"
+    "#  diverged, and have 1 and 1 different commits each\", although you did",
+    "#  nothing here. Git suggests git pull again. After the step \"Follow the bad",
+    "#  hint\", you know what that does"
   ]
 },
 
@@ -2944,21 +3154,23 @@ const LAB = [
   title: "Sort your copy, then follow the rewrite",
   level: "intermediate",
   task: [
-    "Before changing anything, sort the commits on your copy of the branch: which",
-    "hold changes the rewritten branch already has, and which are yours",
-    "alone? `git cherry`, from act VIII, answers this commit by commit. Read its",
-    "answer, then bring your copy level with the server without losing work."
+    "The clone's branch still has the old commit. Before you change anything,",
+    "find out which commits on that branch are old versions of commits on the",
+    "server, and which exist only in the clone. `git cherry`, from act VIII,",
+    "tells you this for each commit. Then move the clone's branch to the server's",
+    "version without losing work."
   ],
   solution: [
     "git cherry -v origin/Component/feature/queue-metrics",
     "# - 4ed890d… Add metrics flag",
-    "#   minus: this change is already on the rewritten branch under a new hash,",
-    "#   so this is an old copy, safe to drop. A plus would mean a commit of your",
-    "#   own, and you would then run git rebase with that same branch name instead,",
-    "#   which keeps the + commits and drops the - ones by itself",
+    "#   The minus means that the rewritten branch already has this change, under a new",
+    "#   hash. So this is an old version, and you do not need it. A plus would mean that",
+    "#   only this clone has the change. Then you would run",
+    "#   git rebase origin/Component/feature/queue-metrics, which keeps the + commits and",
+    "#   leaves out the - commits",
     "",
     "git reset --hard origin/Component/feature/queue-metrics",
-    "git status -sb           # level with the server again, nothing lost"
+    "git status -sb           # the same as the server's branch again, and nothing is lost"
   ]
 },
 
@@ -2966,14 +3178,19 @@ const LAB = [
   title: "Force-push after a background fetch",
   level: "intermediate",
   task: [
-    "In the clone, push one commit to `main` and one to the feature branch. Back in",
-    "`taskrunner`, fetch, as some code editors do by themselves, then rebase the",
-    "feature branch onto the new trunk. Use a dry run to see whether a force-push",
-    "with `--force-with-lease` alone would go through. Then push with",
-    "`--force-with-lease` and the option that also checks your reflog (git's",
-    "private log of where your branch has pointed), read why git refuses, redo the",
-    "rebase starting from the server's version of the branch, and push the same",
-    "way. Finally, bring your own `main` up to date with the server's."
+    "In the clone, make one commit on `main` and one on the feature branch. On",
+    "`main`, add a line at the end of `README.md`. On the feature branch, add a",
+    "line at the end of `src/runner.py`. Then push both branches. In",
+    "`taskrunner`, fetch, as some code editors do by themselves, and rebase the",
+    "feature branch onto the new `origin/main`. Now ask git whether a force-push",
+    "with only `--force-with-lease` would succeed. Use `--dry-run`, which shows",
+    "what a push would do and pushes nothing. Add `--no-force-if-includes`, in",
+    "case your config turns on the second check, `--force-if-includes`. Then push",
+    "with both checks on: `--force-with-lease` and `--force-if-includes`. The",
+    "second check also reads your reflog, git's own list of where your branch has",
+    "pointed. Read why git refuses. Move your feature branch to the newest commit",
+    "of the server's feature branch, rebase again, and repeat the push. At the",
+    "end, update the local `main` in `taskrunner` too."
   ],
   solution: [
     "cd ../colleague",
@@ -2987,37 +3204,35 @@ const LAB = [
     "git push",
     "",
     "cd ../taskrunner",
-    "git fetch                      # stands in for a code editor's own fetch",
-    "git rebase origin/main         # onto the new trunk, a new hash again",
+    "git fetch                      # here you do what an editor may do by itself",
+    "git rebase origin/main         # onto the new main, with a new hash again",
     "",
     "git push --dry-run --force-with-lease --no-force-if-includes",
-    "# --dry-run reports what would happen and pushes nothing. --no-force-if-includes",
-    "# switches the reflog check off, in case your config turns it on",
+    "# --no-force-if-includes turns the reflog check off, in case your config turns it on",
     "# + 6f265f6...89a09f1 Component/… -> Component/…  (forced update)",
-    "#   the lease check passes: it compares the server with your record of the",
-    "#   branch, and the fetch moved that record to the clone's commit. Without",
-    "#   --dry-run, that commit would now be gone from the server",
+    "#   The lease passes. It compares the server's branch with your record of it, and the",
+    "#   fetch has moved that record to the clone's commit. Without --dry-run, that commit",
+    "#   would now be gone from the server",
     "",
     "git push --force-with-lease --force-if-includes",
     "# ! [rejected] ... (remote ref updated since checkout)",
-    "#   the reflog shows the server's commit was never in your branch:",
-    "#   it only arrived with the fetch. The hint suggests",
-    "#   git pull again, and after your own rebase that builds the same mess",
-    "#   as in \"Follow the bad hint\"",
+    "#   The reflog shows that the clone's commit was never in your branch: the fetch only",
+    "#   updated your record. The hint suggests git pull again, and after your own rebase",
+    "#   that would be the same mistake as in \"Follow the bad hint\"",
     "",
     "git log --oneline HEAD..origin/Component/feature/queue-metrics",
     "# 6f265f6 Sample metrics every minute    the clone's commit",
     "# e581bcb Add a metrics toggle           yours, before this rebase",
-    "#   the two commits the lease-only push would have deleted",
+    "#   the two commits that a push with only the lease would have deleted",
     "",
     "git reset --hard origin/Component/feature/queue-metrics",
-    "git rebase origin/main         # the same rebase, now with their commit",
+    "git rebase origin/main         # the same rebase, now with the clone's commit",
     "git push --force-with-lease --force-if-includes",
-    "# + ... (forced update): after the reset, their commit is in your reflog",
+    "# + ... (forced update): after the reset, the clone's commit is in your reflog",
     "",
     "git switch main",
-    "git pull                       # main was two commits behind: the clone's",
-    "                               # authors change and its README line"
+    "git pull                       # two commits from the clone: the second author and the",
+    "                               # README line"
   ]
 },
 
@@ -3025,18 +3240,23 @@ const LAB = [
   title: "The fetch that fails over an unrelated branch",
   level: "intermediate",
   task: [
-    "Give the server a short-lived branch: in `taskrunner`, put a label named",
-    "`hotfix` on `main`'s tip, without leaving the branch you are on, and push",
-    "it. Fetch once in the clone, so it learns the name. Back in `taskrunner`:",
-    "delete `hotfix` from the server, rename it to `hotfix/typo`, and push that.",
-    "Fetch in the clone, with pruning (deleting your local records of branches",
-    "the server has removed) switched off for this one command. Read the error,",
-    "say which branch it trips on and why, and fix it by hand. Clean up the",
-    "server before moving on."
+    "Give the server a branch that exists only for a short time. In `taskrunner`,",
+    "create a branch `hotfix` at the newest commit of `main`, without switching",
+    "to it, and push it. In the clone, fetch once, so that the clone has a record",
+    "of it. In `taskrunner`, delete `hotfix` from the server, rename your local",
+    "`hotfix` to `hotfix/typo`, and push `hotfix/typo`. (`git push -h` lists the",
+    "flag that deletes, and `git branch -h` lists the flag that renames.) In the",
+    "clone, fetch again, but turn *pruning* off for this one command, with `-c",
+    "fetch.prune=false` before `fetch`. (Pruning deletes your records of branches",
+    "that the server does not have any more.) Read the error. Which of the",
+    "clone's records stops the fetch, and why? Delete that record by hand, with",
+    "`git update-ref -d`. This command needs the full name of the record, which",
+    "starts with `refs/remotes/`. Then fetch again. At the end, delete",
+    "`hotfix/typo` from the server and from `taskrunner`."
   ],
   solution: [
     "cd ../taskrunner",
-    "git branch hotfix main         # a label on main's tip; no switch needed",
+    "git branch hotfix main         # creates the branch and does not switch to it",
     "git push -u origin hotfix",
     "",
     "cd ../colleague",
@@ -3045,8 +3265,9 @@ const LAB = [
     "cd ../taskrunner",
     "git push origin --delete hotfix",
     "git branch -m hotfix hotfix/typo",
-    "# renamed and not recreated: git keeps branch names as paths, so hotfix and",
-    "# hotfix/typo cannot both exist. One would be a file and a folder at once",
+    "# You have to rename the branch, because hotfix and hotfix/typo cannot exist at the same",
+    "# time. Git can store a branch as a file with the branch's name, and then hotfix would",
+    "# have to be a file and a directory",
     "git push -u origin hotfix/typo",
     "",
     "cd ../colleague",
@@ -3054,20 +3275,21 @@ const LAB = [
     "# error: some local refs could not be updated; try running",
     "#  'git remote prune origin' to remove any old, conflicting branches",
     "#  ! [new branch] hotfix/typo -> origin/hotfix/typo (unable to update local ref)",
-    "# your old origin/hotfix blocks the new name, and one blocked ref fails the",
-    "# whole fetch, so an unrelated branch can stop it",
+    "# The clone's old record origin/hotfix is in the way of the new name. Git still updates",
+    "# its other records. But the fetch ends with an error, so git pull stops here too, even",
+    "# if you do not need that branch",
     "",
     "git update-ref -d refs/remotes/origin/hotfix",
-    "# update-ref -d deletes one ref by its full name",
-    "git fetch                      # * [new branch]  hotfix/typo: fixed",
-    "# git fetch --prune does both in one command; pruning was off above because",
-    "# with it on this error does not happen. The next step makes pruning permanent",
+    "# git update-ref -d deletes one ref. It needs the full name",
+    "git fetch                      # * [new branch]  hotfix/typo: this works now",
+    "# git fetch --prune deletes the old record and fetches in one command. With pruning on,",
+    "# this error does not happen, so you turned it off above. The next step shows how to",
+    "# turn it on for every fetch",
     "",
     "cd ../taskrunner",
     "git push origin --delete hotfix/typo",
     "git branch -D hotfix/typo",
-    "# this deletes the label only: the commit it points at is main's tip and",
-    "# stays where it is"
+    "# This deletes only the name. The commit is still there, because main points to it"
   ]
 },
 
@@ -3075,16 +3297,21 @@ const LAB = [
   title: "Tidy up the server",
   level: "basics",
   task: [
-    "Fetch in the clone first, to be sure it knows about the feature branch. Then,",
-    "back in `taskrunner`, merge that branch into `main`, push `main`, and delete",
-    "the branch there and on the server. Finally, make the clone drop its records",
-    "of branches the server has removed."
+    "First run `git fetch` in the clone, so that the clone has a record of",
+    "`Component/feature/queue-metrics`, the feature branch. Then go to",
+    "`taskrunner`, merge the feature branch into `main` with a merge commit, as",
+    "in act V, and push `main`. Delete the feature branch in `taskrunner` and on",
+    "the server. `git push -h` lists the flag that deletes a branch on the",
+    "server. The help text says `delete refs`: a branch is one kind of *ref*. The",
+    "clone still has its record of the deleted branch. Fetch there once more,",
+    "with the flag that also removes such records. `git fetch -h` lists the flag,",
+    "and calls the records *remote-tracking branches*."
   ],
   solution: [
     "cd ../colleague",
     "git fetch",
-    "git branch -r                  # -r lists your records of the server's branches:",
-    "                               # origin/Component/feature/queue-metrics is there",
+    "git branch -r                  # lists the clone's records of the server's branches. One is",
+    "                               # origin/Component/feature/queue-metrics",
     "",
     "cd ../taskrunner",
     "git switch main",
@@ -3095,11 +3322,12 @@ const LAB = [
     "git push origin --delete Component/feature/queue-metrics",
     "",
     "cd ../colleague",
-    "git fetch --prune              # drop the records of branches the server removed",
-    "git branch -r                  # origin/main and origin/HEAD (the clone's",
-    "                               # record of the server's default), nothing else",
+    "git fetch --prune              # also removes the records of branches that the",
+    "                               # server does not have any more",
+    "git branch -r                  # only origin/main and origin/HEAD are left.",
+    "                               # origin/HEAD records the server's default branch",
     "",
-    "git config --global fetch.prune true   # optional: do that always, on this machine"
+    "git config --global fetch.prune true   # optional: every fetch then does this"
   ]
 },
 
@@ -3107,16 +3335,19 @@ const LAB = [
   title: "Lose a merge to a pull, then put it back",
   level: "intermediate",
   task: [
-    "Back in `taskrunner`, start a branch `docs/usage` from `main` and give it two",
-    "commits, a `USAGE.md` and a `FAQ.md`. Merge it into `main` with `--no-ff`",
-    "and a message that sums up the branch, and look at the graph. Do not push",
-    "yet. Run `git pull --rebase`: a plain pull does the same when `pull.rebase`",
-    "is set to `true`, and so does an editor's sync button, which then pushes.",
-    "Nobody has pushed anything, so the pull has nothing to bring. Push, look at",
-    "the graph again and say what is missing. Find it in the reflog of `main`,",
-    "check that the server has no commit it lacks, and put `main` back on it.",
-    "Before you push, pull once more, this time in the form that keeps merge",
-    "commits. The push needs no force. Delete the branch at the end."
+    "Go back to `taskrunner`, create a branch `docs/usage` from `main`, and",
+    "switch to it. Make two commits on it, each with one new file: `USAGE.md` and",
+    "`FAQ.md`. Merge the branch into `main` with a merge commit, and write a",
+    "message that describes the branch. Look at the graph, but do not push yet.",
+    "Now run `git pull --rebase`. A `git pull` without a flag does the same when",
+    "the setting `pull.rebase` is `true`, and so does the sync button in some",
+    "editors. The server has nothing new for you. Push, and look at the graph",
+    "again: what is missing? Find the missing commit in the reflog of `main`.",
+    "Check that this commit has all commits of `origin/main` in its history, and",
+    "then move your `main` back to it with `git reset --hard`. Before you push",
+    "again, pull once more, this time with the value of `--rebase` that keeps",
+    "merge commits (`git pull -h` lists the values). Then push, without force. At",
+    "the end, delete `docs/usage`."
   ],
   solution: [
     "cd ../taskrunner",
@@ -3132,63 +3363,67 @@ const LAB = [
     "",
     "git pull --rebase",
     "# Successfully rebased and updated refs/heads/main.",
-    "#   nothing arrived, and git ran a rebase all the same. Had your unpushed",
-    "#   commits formed a straight line, it would have printed \"Current branch",
-    "#   main is up to date.\" With a merge commit among them it replays them, and",
-    "#   a rebase leaves merge commits out",
-    "git push                       # accepted, with no warning",
+    "#   The server had nothing new, but git ran a rebase, because there is a merge commit among",
+    "#   the commits that you have not pushed. A rebase replays the commits one by one and leaves",
+    "#   out merge commits. Without a merge commit, git would print \"Current branch main is up",
+    "#   to date.\" and change nothing",
+    "git push                       # the server accepts the push, and git does not warn you",
     "git log --oneline --graph -4",
-    "#   the merge of docs/usage is gone. The merge of the metrics branch is still",
-    "#   there: the server already had it, so the pull did not replay it",
+    "#   The merge commit of docs/usage is missing. The merge commit of the metrics branch is",
+    "#   still there, because the server already had it, so the pull did not replay it",
     "",
     "git reflog -2 main",
     "# 5d1c0fe main@{0}: pull --rebase (finish): refs/heads/main onto ...",
     "# 83b7a2c main@{1}: merge docs/usage: Merge made by the 'ort' strategy.",
     "git log --oneline main@{1}..origin/main",
-    "#   prints nothing, so the lost merge holds all the server has. Its second",
-    "#   parent is the tip of docs/usage, and the server's main stands there now",
+    "#   No output: main@{1}, your main before the pull, has all commits of origin/main. So the",
+    "#   server can accept main@{1} as a fast-forward",
     "",
     "git reset --hard main@{1}",
-    "git status -sb                 # ahead 1: the push will be a fast-forward",
-    "git pull --rebase=merges       # git pull --rebase would drop it again",
+    "git status -sb                 # ahead 1: only the merge commit is not on the server",
+    "git pull --rebase=merges       # git pull --rebase would leave the merge commit out again",
     "git log --oneline --graph -4   # the merge is still there",
     "git push",
     "",
     "git branch -d docs/usage",
     "",
-    "# git config --global pull.rebase merges makes every plain pull, and the",
-    "# sync button, keep merge commits"
+    "# With git config --global pull.rebase merges, every git pull without a flag keeps merge",
+    "# commits"
   ]
 },
 
 {
-  title: "Cut a release the server knows about",
+  title: "Tag a release, and send the tag to the server",
   level: "intermediate",
   task: [
-    "In `taskrunner`, mark the current `main` as version 0.1.0 with a *tag*",
-    "(a fixed name on one commit), in the form that records who cut it and when.",
-    "Push, then check what the server holds, and read the result carefully before",
-    "making the server hold the tag too. Finally add one small commit on top and",
-    "ask git where you now are relative to the release."
+    "In `taskrunner`, mark the newest commit of `main` as version 0.1.0 with a",
+    "*tag*. A tag is a name for one commit. A branch moves when you commit on it,",
+    "but a tag stays on its commit. Create an *annotated* tag with the name",
+    "`v0.1.0` (`git tag -a`). An annotated tag also saves who created it, the",
+    "date and a message. Then run `git push`, and list the branches and tags on",
+    "the server with `git ls-remote origin`. Is your tag there? Now send the tag",
+    "to the server too: `git push` takes the name of a tag in the same place as",
+    "the name of a branch. Check again. At the end, make one more small commit,",
+    "and run `git describe`. What do the three parts of its output mean?"
   ],
   solution: [
     "cd ../taskrunner",
     "",
-    "git tag -a v0.1.0 -m \"First working cut\"",
+    "git tag -a v0.1.0 -m \"First usable version\"",
     "git push",
-    "# \"Everything up-to-date\", but the tag did not go:",
-    "git ls-remote origin           # no refs/tags/ line: push ignored the tag",
+    "# Everything up-to-date",
+    "git ls-remote origin           # no line with refs/tags: git push does not send tags",
     "",
-    "git push origin v0.1.0",
-    "git ls-remote origin           # refs/tags/v0.1.0: now the server has it",
+    "git push origin v0.1.0         # push the tag by its name",
+    "git ls-remote origin           # refs/tags/v0.1.0: now the server has the tag",
     "",
     "printf '\\n## Ideas\\n' >> README.md",
     "git commit -am \"Start an ideas section\"",
-    "git describe                   # v0.1.0-1-g…: one commit past the release",
+    "git describe                   # v0.1.0-1-g…: the last tag, one commit after it, and the",
+    "                               # short hash of your commit after the letter g",
     "",
-    "# the annotation from -a records who cut the release and why, and plain git",
-    "# describe looks at annotated tags only. A lightweight v0.1.0 (only a name)",
-    "# would need git describe --tags to be seen at all"
+    "# git describe uses only annotated tags. git tag v0.1.0, without -a and -m, makes a",
+    "# lightweight tag, which is only a name. git describe uses such a tag only with --tags"
   ]
 },
 
@@ -3196,16 +3431,19 @@ const LAB = [
   title: "Clean up everything",
   level: "basics",
   task: [
-    "The whole exercise is disposable: three directories and nothing else. Remove",
-    "them."
+    "The lab used three directories: `taskrunner`, `colleague` and",
+    "`taskrunner-origin.git`. Go to the directory that contains them, and delete",
+    "all three with `rm -rf`. This command deletes a directory and everything in",
+    "it, and does not ask first. You cannot undo it, so check the three names",
+    "before you press Enter."
   ],
   solution: [
     "cd ..",
     "rm -rf taskrunner colleague taskrunner-origin.git",
-    "# rm -rf deletes folders and everything in them, with no undo",
+    "# rm -rf deletes the directories and everything in them, and you cannot undo it",
     "",
-    "# nothing was installed and nothing lives outside these",
-    "# directories, except any --global config you chose to set:",
+    "# The lab installed nothing. Outside these directories, it changed only your --global",
+    "# config, if you chose to set something there. To look at that config:",
     "#   git config --global --edit"
   ]
 }

@@ -1,135 +1,130 @@
 # git drill
 
-A flashcard deck and a hands-on lab for learning git, in one page, served at
+Flashcards and a lab for learning git, on one page:
 [adonnen.github.io/git-basics-drill](https://adonnen.github.io/git-basics-drill/).
-You can also clone the repository and open the page from your disk: it holds
-everything it needs, and it works offline and with no account.
+You do not need an account, and you can also use the page offline.
 
-- **A deck of flashcards**, grouped into stages that run from your first `init`
-  to cutting a release
-- **A multi-step lab** you run in a terminal, against a real repository
-- Every card links into the matching section of *Pro Git*, and into Wiegley's
-  *Git from the Bottom Up* where that book goes deeper. A few cards cover
-  features newer than both books and also link into git's manual
+- **Flashcards** in groups, called stages, from your first commit to a release
+- **A lab** with exercises, called steps, that you do in your own terminal
+- **Links to the sources.** Every card links to a section of the book *Pro Git*.
+  Many cards also link to the book *Git from the Bottom Up*, to git's manual, or
+  to OpenSSH's manual
 
 ---
 
 ## Start in thirty seconds
 
-Open [adonnen.github.io/git-basics-drill](https://adonnen.github.io/git-basics-drill/).
-There is nothing to install and no account to create. The page keeps your
-session in the browser and writes a file to your machine only when you save
-your progress.
+Open
+[adonnen.github.io/git-basics-drill](https://adonnen.github.io/git-basics-drill/).
+There is nothing to install. The page saves your progress in your browser, and
+writes a file to your computer only when you choose to save one.
 
-Clone it when you want the deck offline, or when you are ready for the lab,
-whose steps you run in a terminal against a repository on your machine:
+If you are new to git, set the third switch at the top right to **basics**. Then
+you see only the cards and steps that you need first, see [Levels](#levels).
+
+For the lab, you need git and a terminal: Terminal on macOS or Linux, **Git
+Bash** on Windows.
+
+To use the page offline, copy this repository to your computer:
 
 ```bash
 git clone https://github.com/adonnen/git-basics-drill.git
-cd git-basics-drill
 ```
 
-Then open `index.html` by double-clicking it or dragging it into a browser
-window.
+Then open the file `index.html` in your browser, for example with a double
+click. Without git, press **Code → Download ZIP** on GitHub and unpack the ZIP
+file. Keep `index.html` in the same place as the directories beside it, because
+the page loads its styles and its texts from them.
 
-You can also use **Code → Download ZIP** on GitHub and unzip it. Either way you
-need the whole folder: `index.html` loads the stylesheet and the data files from
-the directories beside it, so that one file on its own shows a blank page.
-
-The page is static, so any host will serve it as it stands. The URL above is
-this repository published through GitHub Pages by
-[`.github/workflows/static.yml`](.github/workflows/static.yml). The workflow
-runs [`tools/check.js`](tools/check.js) first, so a deck that fails the checks
-never deploys. It then stamps the release tag into `data/version.js`, and the
-hosted page shows that version. A fork can do the same under
-*Settings → Pages → Source: GitHub Actions*.
-
-The page works in Chrome, Edge and Firefox, and in Safari with the storage
-limits described under [Saving progress](#saving-progress).
+The page works in Chrome, Edge, Firefox and Safari. Safari cannot always save
+your progress in the browser. [Saving progress](#saving-progress) explains when.
 
 ---
 
 ## The two views
 
-A switch in the top right moves between them.
+With the first switch at the top right, you choose between the cards and the
+lab.
 
 ### Cards
 
 ![The cards view](docs/ui-cards.svg)
 
-Read the question, answer it in your head, then flip the card and grade
-yourself honestly. Cards you mark **again** come back for a second pass at the
-end; cards you mark **got it** do not. A card the lab practises says so at the
-foot of its answer, naming the act and the step; click the note to go there.
+Read the question and answer it in your head. Then flip the card, compare your
+answer with the card, and grade yourself honestly: **got it** or **again**.
+After the last card, the page says how many cards you have to repeat, and a
+button shows you only these cards.
 
-Two filters sit above the card. The **keyword box** keeps any card containing
-at least one of your terms, so `rebase stash` shows cards about either, which
-helps when you know the word but not the stage.
-The **stage chips** narrow the deck to one stage, so you can drill just merging,
-or just the undo family. Use both to search within a stage; the count beside the
-box tells you how many cards are left. Both also work with the [level
-switch](#levels), and a stage with no cards at the current level says so.
+If a lab step practises what the card asks, the answer ends with a note that
+names the step. Click the note to open the step in the lab. To return, press
+**back to the card** on the step, or the Back button of your browser.
 
-The row of dots at the bottom has one dot per card: green for solid, rust for
-revisit, and an amber ring for where you are. It follows the filters, so it
-always shows the set you are working through. Click any dot to jump there.
+There are two filters above the card, and you can use them together:
 
-**Keyboard**
+- **The keyword box** shows the cards that contain at least one of your words.
+  For example, `rebase stash` shows the cards about rebase and the cards about
+  stash. The number beside the box says how many cards you see now.
+- **The stage buttons** show the cards of one stage, for example only the cards
+  about merging, or the cards of all stages.
 
-| key | does |
+Below the card, there is one dot for each card that the filters show. A dot is
+green for **got it** and red for **again**, and an orange ring marks the card
+that you see now. Click a dot to go to its card.
+
+**Keyboard**, in the cards view:
+
+| key | what it does |
 |---|---|
 | `space` | flip the card |
-| `←` `→` | previous / next |
-| `g` | grade "got it" |
-| `a` | grade "again" |
-| `d` | open the details pop-up |
-| `/` | jump to the keyword box (`esc` clears it) |
+| `←` `→` | go to the previous or next card |
+| `g` | mark the card "got it" |
+| `a` | mark the card "again" |
+| `d` | open the details |
+| `/` | go to the keyword box (`esc` empties it) |
 | `s` | shuffle the deck |
-| `l` | cycle the level: basics, intermediate, all |
-| `t` | cycle the theme |
-| `⌘/ctrl-s` | save progress |
+| `l` | change the level: basics, intermediate, all |
+| `t` | change the theme |
+| `⌘/ctrl-s` | save your progress, also in the lab |
 
 ### The details pop-up
 
 ![The details pop-up](docs/ui-details.svg)
 
-Once a card is flipped, a **details** button appears. It opens a paragraph with
-the caveats and reasons behind the answer, and on many cards the paragraph
-also shows the commit graph after each command. Below it come an ASCII figure
-and a link to the matching section of *Pro Git*, plus links to *Git from the
-Bottom Up* or git's manual where the card cites them.
+After you flip a card, press **details**. The pop-up explains the reasons for
+the answer, and the exceptions. On many cards, it also draws the commits after
+each command. Below the text, there is often a list of commands or a drawing,
+and then the links to the sources.
 
 ### Lab
 
 ![A lab step](docs/ui-lab.svg)
 
-The lab is a multi-step exercise you run in a real terminal, against a directory
-on your machine. Each step states a requirement and leaves the command to
-you, so you have to know the tool to get there. The solution sits underneath,
-blurred and unselectable, until you press **show solution** or click the
-blurred block itself.
+In the lab, you do exercises in your own terminal, in a directory on your
+computer. Each step has a task, which says what the result must be. You find the
+commands that lead to this result. If you need a command that is new to you, the
+task names it or says where git lists it. The solution is below the task, and is
+blurred until you press **show solution** or click on the blurred text. When you
+have finished a step, tick its **done** box.
 
-Acts I–IX build a single repository from nothing. Acts VI, IX and X are marked
-**optional**, and skipping them leaves the acts after them working. Act X has
-you create a bare repository next door to act as the "server", so you practise
-working with a remote on your own machine, with no account anywhere.
+You build one repository from nothing, in ten parts that are called acts. Acts
+VI, IX and X are marked **optional**. If you skip them, the other acts still
+work. In act X, a second repository on your computer is the server, so you can
+practise `git push` and `git pull` without an account.
 
-The steps grow a small Python module, but the code is only a prop, and your own
-files work too. Wherever the git lesson needs an edit of a particular shape, such
-as two changes far apart in one file or a line both branches will fight over,
-the task names that condition explicitly and the solution explains the reasons behind it.
+The files in the lab are a small Python program. No step runs the program, so
+you do not need Python. You can also use files of your own. Some steps need
+changes of a special kind, for example two changes that are far apart in one
+file. In these steps, the task says so, and the solution explains why.
 
-The round button at the right end of an act's divider folds the act away and
-opens it again. The count beside the button shows ticked steps over the act's
-total, and you can still read it while the act is folded. An act whose steps
-are all ticked comes back folded when you resume a session after a reload or
-load a progress file. Ticking the last box yourself leaves the act open, since
-you are still working in it.
+The round button at the right end of an act's heading hides the steps of the
+act, and shows them again. The heading always says how many steps of the act you
+have ticked. When you open the page again and continue, the steps of every
+finished act are hidden.
 
-Everything the lab creates lives in two or three directories; the last step of
-act VII says how to delete them, and the last step of act X does it.
-
-You need git and a shell: Terminal on macOS or Linux, **Git Bash** on Windows.
+In the lab, you create the directory `taskrunner`. In act X, you create two more
+directories beside it: `taskrunner-origin.git` and `colleague`. In the last step
+of act X, you delete all three. If you stop before that step, delete the
+directories yourself.
 
 ---
 
@@ -137,36 +132,26 @@ You need git and a shell: Terminal on macOS or Linux, **Git Bash** on Windows.
 
 ![The level switch](docs/ui-levels.svg)
 
-The full deck suits someone coming back to git and is too big for someone
-starting. The third switch in the top right cuts the deck and the lab down to a
-first pass: **basics** is 49 cards and 31 steps, **intermediate** adds the rest
-of the everyday material, and **all** is everything. The switch sits with the
-view and theme switches because it governs the lab too, and the card filters
-are hidden in the lab view.
+There are three levels, and the third switch at the top right changes the level
+of the cards and of the lab. When you open the page for the first time, the
+level is **all**. It is for people who already know some git. If you are new to
+git, start with **basics**.
 
-The levels nest, so choosing intermediate shows the basics cards as well. That
-way each level works on its own: an intermediate card that leans on a basics
-idea would be no use with the basics card hidden. Under that rule an *advanced*
-position would select the same cards as *all*, so the switch has three
-positions.
+- **basics** is the minimum that you need to work with git: create a repository,
+  stage, commit, read the status, branch, merge, rebase, push and pull, and
+  resolve one real conflict. It has 49 cards and 31 steps.
+- **intermediate** has the basics, and what you need for everyday work.
+- **all** has everything.
 
-Basics is the minimum you need to work with git: making a repository, staging,
-committing, reading status, branching, merging, rebasing, pushing and pulling
-against a remote, and resolving one real conflict by hand.
+Every level also contains the lower levels.
 
-The lab is harder to cut down than the deck, because its steps run in order
-against a single repository: the steps a level keeps must still work as a
-sequence, each one finding the state it expects. So basics keeps some steps
-only for the state they set up. *Add the first real source file* is one: it
-writes the two lines act IV later puts in conflict, far enough apart that git
-reports two separate conflicts. Acts VI to IX keep nothing at basics and are
-not drawn at all, and the numerals keep their gaps (I, II, III, IV, V, X), so
-you can see that some acts are hidden.
+Acts VI to IX have no basics steps, so the page hides them at that level. The
+other acts keep their numbers: I, II, III, IV, V and X. Act X is marked
+optional, but do it at the basics level too, because you learn to push and pull
+there.
 
-The level is remembered with the rest of your session and travels in progress
-files. A file saved at one level opens at another with everything kept: ticks
-and grades for hidden material stay in the file and reappear when you widen the
-switch.
+If you change the level, you lose nothing. The grades and ticks of hidden cards
+and steps come back when you choose a higher level again.
 
 ---
 
@@ -174,261 +159,252 @@ switch.
 
 ![The control block and the progress file](docs/ui-progress.svg)
 
-Your browser keeps the session as you go. Grade a card, tick a lab step, or
-change the theme or the level, and the browser stores it straight away, so you
-can close the tab at any time. When you open the page again, it asks what to do
-with the stored session:
+Your browser saves your session all the time: each grade, each tick in the lab,
+the theme and the level. So you can close the tab whenever you want. (There is
+one exception for Safari, at the end of this section.) When you open the page
+again, a panel asks what to do with the saved session:
 
 ![The session panel](docs/ui-session.svg)
 
-- **resume**: takes the session back and puts you at your first ungraded card
-- **new session**: starts clean and discards the stored session
+- **resume** opens the saved session, at the first card without a grade. The key
+  `enter` does the same.
+- **new session** deletes the saved session and starts with an empty one.
 
-Until you choose, everything behind that panel is dimmed and out of reach. The
-panel says how much it is holding, so you know what a new session would
-discard. `enter` resumes.
+The panel says how many cards and steps are in the saved session. You cannot use
+the page behind the panel until you choose.
 
-The browser store covers one browser on one machine. To move progress between
-machines, or to keep a backup, save it to a JSON file, for example on a USB
-stick or next to your notes. One file holds every card you graded, every
-lab step you ticked, and your theme and level.
+The session stays in this one browser. To use it in another browser or on
+another computer, or to keep a copy, save it into a file:
 
-- **save progress**: writes to the file you last chose, or asks for one
-- **save as…**: picks a different file and leaves the bound one alone
-- **load progress…**: reads a file back and makes it the live session
+- **save progress** writes to the file that you used last. The first time, it
+  asks you for a file.
+- **save as…** writes to another file. The old file does not change.
+- **load progress…** reads a file. The session in this file replaces your
+  current session.
 
-In Chrome and Edge, saving overwrites the same file every time. Firefox and
-Safari download a new copy each time, to wherever the browser saves downloads,
-because they do not yet support the File System Access API that the overwrite
-uses. The content is the same either way.
+In Chrome and Edge, the page writes to the same file every time. Firefox and
+Safari do not allow this, so they download a new file each time. The content of
+the file is the same in all browsers.
 
-Both stores identify a card by its *stage* and *question*, and a lab step by its
-*title*, so progress keeps working when answers are polished or the deck is
-reordered. Renaming a stage or moving a card to another stage loses its grade,
-like rewording its question. Anything that no longer matches is reported as
-unmatched. A file that matches nothing at all, such as one saved before its
-questions were reworded, is refused, so it cannot wipe what you have on screen.
+The page finds a card by its *stage* and its *question*, and a lab step by its
+*title*. If a new version of the deck changes the stage or the question of a
+card, you lose the grade of this card. If it changes the title of a step, you
+lose the tick. All other changes keep your progress. After you load a file, the
+page says how many grades are lost. If the page can use nothing in the file, it
+does not load the file, and your current session stays.
 
-Safari refuses browser storage to pages opened from disk, so there the session
-lasts as long as the tab, and the file is the only store. On the hosted page
-Safari keeps a session like any other browser, though it clears a site's storage
-after about a week without a visit. A progress file survives that. Chrome puts
-every local file under one origin, so two copies of this page on the same
-machine share one session.
+Safari does not save anything in the browser for a page that you opened from
+your disk. In that case, the session ends when you close the tab, so save the
+session into a file. On the page at github.io, Safari saves the session. But if
+you use Safari for about a week without a visit to the page, Safari deletes the
+session. In Chrome, two copies of git drill that you open from your disk share
+one session.
 
 ## Themes
 
-The theme has three settings: **auto**, **light** and **dark**. Auto follows
-your operating system, so a machine that switches at sunset switches the page
-with it. Press `t` to cycle. The choice is kept with the session and travels in
-your progress file, so the page opens in the theme you left it in.
+There are three themes: **auto**, **light** and **dark**. Auto follows the
+setting of your system. If your system changes to dark in the evening, the page
+changes too. Press `t` to go to the next theme.
 
 ---
 
 ## Example aliases and settings
 
-[`examples/gitconfig`](examples/gitconfig) collects the aliases and settings the
-cards refer to, ready to paste. Open your own config with
-`git config --global --edit` and take whichever parts you want. Every line has
-a comment saying what it does and why.
+An *alias* is a short name for a git command. Some cards use an alias, such as
+`git lg`, `git fixit` or `git nuke`, and the page shows it as a green button.
+Click the button to see what the alias means and how to add it to your settings.
+You can use every card without the aliases.
 
-When a card mentions one of these shorthands, such as `git lg`, `git s` or
-`git nuke`, the name is a green chip. Click it and a pop-up shows what it
-expands to, what it is for, and the one command that installs it. Every
-card also makes sense without them.
-
-Start with these on day one:
+All aliases and settings that the cards mention are in
+[`examples/gitconfig`](examples/gitconfig). Each of them has a comment that
+explains it. To use some of them, open your own settings with `git config
+--global --edit` and copy the lines that you want. These are good for a start:
 
 ```ini
 [alias]
-    lg  = log --all --oneline --graph --decorate   # the graph, every branch
-    lgb = log --oneline --graph --decorate         # ...this branch only
-    s   = status -sb                               # status without the tutorial
+    lg  = log --all --oneline --graph --decorate   # the graph of all branches
+    lgb = log --oneline --graph --decorate         # the graph of your branch
+    s   = status -sb                               # a short status
     staged = diff --cached                         # what you are about to commit
-    fixit  = commit --amend --no-edit              # fold a forgotten file in
+    fixit  = commit --amend --no-edit              # add to the last commit
 
 [pull]
-    rebase = merges        # replay your commits on top, keep your own merges
+    rebase = merges        # put your commits after the new ones from the server
 [merge]
-    conflictStyle = zdiff3 # show the ancestor inside a conflict (git 2.35+)
+    conflictStyle = zdiff3 # also show the old text in a conflict (git 2.35+)
 [rerere]
-    enabled = true         # reuse a conflict fix you made before
+    enabled = true         # resolve the same conflict only once
 [fetch]
-    prune = true           # forget remote branches that no longer exist
+    prune = true           # forget origin/… branches that the server has deleted
 [push]
-    autoSetupRemote = true # a new branch pushes without needing -u (git 2.37+)
+    autoSetupRemote = true # push a new branch without -u (git 2.37+)
 ```
 
-Of these, `rerere` and `push.autoSetupRemote` save the most work, and both are
-safe to turn on everywhere.
+Of these, `rerere` and `push.autoSetupRemote` save the most work, and you can
+use both in every repository.
 
-The file also has a guarded `nuke` alias that asks before discarding
-uncommitted work, and a commented submodule block to uncomment if you need it.
+The file also has the alias `nuke`. This alias asks you first, and then deletes
+everything that you have not committed, new files too. The settings for
+submodules are in the file as comments. To use one, remove the `#` in front of
+the setting and in front of its heading, such as `[submodule]`.
+
+---
 
 ## Contributing
 
-Cards and lab steps live in `data/`, so you can add them without touching the
-engine in `js/`.
+The cards and the lab steps are in the directory `data/`. To add a card or a
+step, you do not have to change the program in `js/`.
 
 ```
 git-basics-drill/
-├── index.html          the page, markup only
-├── css/drill.css       every style, in ten commented sections
-├── js/drill.js         the engine; you should not need to edit it
+├── index.html          the page
+├── css/drill.css       the styles
+├── js/drill.js         the program
 ├── data/
-│   ├── references.js   the sources' sections and the aliases cards link to
 │   ├── cards.js        the flashcards        ← add cards here
 │   ├── lab.js          the lab steps         ← add steps here
-│   │                   these three are plain lists of text, see below
-│   └── version.js      "dev" in the repo; the deploy stamps the release tag
-├── examples/gitconfig  the aliases and settings the cards refer to
-├── tools/check.js      verifies a change without opening a browser
-├── docs/               the sketches in this README
-└── .github/            the Pages workflow: check first, then stamp and deploy
+│   ├── references.js   the sources and aliases that cards link to
+│   └── version.js      "dev" here; the published page has the release tag
+├── examples/gitconfig  the aliases and settings that the cards mention
+├── tools/check.js      checks a change without a browser
+├── docs/               the drawings in this README
+└── .github/            the workflow that checks and publishes the page
 ```
 
 ### Adding a card
 
 ![Adding a card](docs/add-card.svg)
 
-Open [`data/cards.js`](data/cards.js), find the stage you want, and copy an
-existing card. A card is a block of plain text, so you do not need to know HTML
-or JavaScript:
+Open [`data/cards.js`](data/cards.js), find the stage, and copy a card. A card
+is a block of text, so you do not need to know HTML or JavaScript:
 
 ```js
 {
   stage:    "02 branching",
   level:    "intermediate",
-  question: "How do you rename the branch you are on?",
+  question: "How do you rename the branch that you are on?",
   answer: [
-    "Renames your local label only.",
-    "$ git branch -m new-name",
-    "| before:  old-name",
-    "| after :  new-name"
+    "$ git branch -m <new-name>",
+    "Git changes only the name in your repository."
   ],
   detail: [
-    "A branch already pushed needs the remote told separately: delete the old",
-    "name there and push the new one."
+    "If you have already pushed the branch, the server still has the old name.",
+    "Push the new name, and then delete the old name on the server."
   ],
   figure: [
-    "before:  old-name",
-    "after :  new-name"
+    "git push -u origin <new-name>",
+    "git push origin --delete <old-name>"
   ],
-  proGit:   "Git-Branching-Branch-Management",
-  bottomUp: "the-beauty-of-commits"
+  proGit:   "Git-Branching-Branch-Management"
 },
 ```
 
-`level` is optional and takes `"basics"` or `"intermediate"`; see
-[Levels](#levels). An untagged card appears only in the full deck, so leaving
-`level` off is a decision too. That errs on the safe side: if someone forgets to
-classify a card, it stays out of a beginner's first pass. A card belongs in
-basics only when someone in their first month would meet it *and* every idea it
-leans on is basics too. People most often miss the second condition.
-
-Every line goes in `"double quotes"`, separated by commas. Five marks work in
-`question`, `answer`, `detail` and lab tasks:
+**The text.** Write every line in `"double quotes"`, with a comma between two
+lines. If you need a `"` inside a line, write `\"`. You can use five marks in
+`question`, `answer`, `detail` and the tasks of the lab:
 
 | you write | you get |
 |---|---|
-| `` `git status` `` | code, in the accent colour |
-| `*text*` | *italic* |
+| `` `git status` `` | code |
+| `*text*` | *italic*, for a new term where you explain it |
 | `**text**` | **bold** |
 | `$ git status` | a terminal block |
-| `\| A ── B ── C` | a small drawing, shown exactly as typed |
+| `\| A ── B ── C` | a small drawing, shown exactly as you type it |
 
-Several `$` lines in a row become one block, and so do several `|` lines, so a
-two-command answer is two lines and a four-line diagram is four. Everything else
-is plain text: write `<` and `&` normally and ignore HTML entirely.
+Several `$` lines after each other become one block. The same is true for `|`
+lines. All other text is normal text. You can write `<` and `&` as they are.
 
-A `|` drawing appears where it is written. In `answer` it shows on the card
-itself; in `detail` it shows inside the pop-up's paragraph, between the
-sentences it illustrates. The separate `figure` field sits below the paragraph,
-above the links. Use a drawing in the answer for a quick sketch, one in the
-detail to show a history step by step, and the figure for the fuller version.
+**The drawings.** A drawing in `answer` is on the card. A drawing in `detail` is
+between the sentences that explain it. The `figure` is below the text of the
+pop-up. Draw at most 58 characters in a line of `detail`, and at most 75 in a
+line of `figure`. A wider drawing gets a scrollbar.
 
-Write `` `git lg` ``, or any other name from the alias table at the foot of
-[`data/references.js`](data/references.js), and it becomes the green chip that
-opens what that alias expands to. Names outside that table, `git status` among
-them, stay ordinary code. To make a new alias clickable, add it there with its
-definition copied from [`examples/gitconfig`](examples/gitconfig);
-[`tools/check.js`](tools/check.js) compares the two and fails if they ever
-disagree.
+**The stage.** Use the name of an existing stage, or write a new name. The page
+then creates the new stage and its button.
 
-Reuse an existing `stage` to add to that stage. Write a new one and a new stage
-appears by itself, with its own filter chip and its own gap in the row of dots.
-There is nothing to register.
+**The level.** `level` is optional and can be `"basics"` or `"intermediate"`. A
+card without a level is only in the full deck. So if you forget the level, a
+beginner does not get a card that is too difficult. Two things must be true for
+a basics card. People need it in their first month with git. And every term on
+it is explained, on this card or on an earlier basics card. People often forget
+to check the second one.
 
-`proGit` is required, and `bottomUp` and `manual` are optional; all three are
-keys into `data/references.js`. `manual` is for features newer than both books,
-and its key names a page of git's documentation on git-scm.com plus the
-anchor of the option. If the section you want is not in `data/references.js`,
-add it there first.
+**The sources.** `proGit` is required. `bottomUp` and `manual` are optional. All
+three contain a key, which is a short name for a section, and
+[`data/references.js`](data/references.js) lists all the keys. Use `manual` for
+a fact that is in neither book. Its key names a page of git's manual or of
+OpenSSH's manual, and a place on that page. If the section that you need is not
+in `data/references.js` yet, add it there first.
 
-`lab` is optional too: the title of the lab step that practises the card,
-copied exactly from [`data/lab.js`](data/lab.js). The answer side then ends in a
-small footnote naming the act and the step, and clicking it opens the lab at
-that step. The console reports a title that matches no step, and a step above
-the card's level, since a reader at that level would be sent to a step the
-switch hides.
+**The lab note.** `lab` is optional. It is the title of the lab step that
+practises what the card asks, copied from [`data/lab.js`](data/lab.js). The step
+must not have a higher level than the card, because a reader at the level of the
+card would not see the step.
 
-Reload the page when you are done. **Open the browser console** (F12): every
-load checks the data and reports problems in plain language, naming the file and
-the card:
+**An alias.** The list of aliases is at the end of
+[`data/references.js`](data/references.js). If you write `` `git lg` `` or
+another alias from this list, the page shows the alias as a button. To add an
+alias to this list, copy its definition from
+[`examples/gitconfig`](examples/gitconfig). [`tools/check.js`](tools/check.js)
+fails when the two definitions are different.
+
+When you are done, reload the page and **open the browser console** (F12, or
+Cmd+Option+I on a Mac). Each time the page loads, it checks its data. The
+console then says which card or step has a problem:
 
 ```
 git drill found 2 problem(s) in the data files:
-  cards.js, card 47 (05 conflicts): "detail" should be a list of lines in [ ]
-  cards.js, card 47 (05 conflicts): "Git-Basics-Typo" is not in references.js
+  cards.js, card 47 (06 conflicts): "detail" should be a list of lines in [ ]
+  cards.js, card 47 (06 conflicts): "Git-Basics-Typo" is not in references.js
 ```
 
-A blank page almost always means a missing comma or quote; the console names the
-line.
+If the page shows no cards, a comma or a quote is usually missing. The console
+says in which line.
 
 ### Adding a lab step
 
-A lab step is the same kind of block, in [`data/lab.js`](data/lab.js):
+A lab step in [`data/lab.js`](data/lab.js) looks like a card:
 
 ```js
 {
   title: "Delete the merged branch",
   level: "basics",
   task: [
-    "Remove the branch label using the form that refuses to delete unmerged",
-    "work. Confirm the commits survived it."
+    "Delete the branch `feature/queue`. Use the flag of `git branch` that refuses",
+    "to delete a branch that is not merged. Then check that its commits are still",
+    "in `main`."
   ],
   solution: [
     "git branch -d feature/queue",
-    "git branch              # only main remains"
+    "git log --oneline       # the commits of the branch are still there"
   ]
 },
 ```
 
-Write each task as a requirement, so the reader has to know the tool to find
-the command. `solution` lines are shown exactly as typed, so comments and
-indentation line up.
+The task says what the result must be, and does not show the complete command.
+But it gives everything else that the reader needs, such as the names of
+branches and files. If the step needs a command or a flag that no earlier step
+has used, the task names it or says where git lists it. The page shows the
+`solution` lines exactly as you type them.
 
-`level` works as it does on a card, with one extra obligation. The lab's steps
-run in order against one repository, so before you move a step down a level,
-check what its solution *produces* as well as what it teaches. A level's steps
-have to remain a sequence that works: every step finds the state it expects,
-and none of them destroys state a later one needs. `node tools/check.js` will
-tell you if an act has been emptied, but it cannot tell you that step 14 now
-expects a branch step 9 used to make.
+People do the steps in order and in one repository. So before you add, move or
+delete a step, look at the later steps of every level. Each of them must still
+find the files, branches and commits that it needs. This is why some basics
+steps only prepare a later step. For example, *Add the first real source file*
+writes the two lines that have a conflict in act IV. `node tools/check.js`
+cannot find a mistake of this kind. To find it, do the lab again.
 
-Act dividers are entries with an `act` field and no task, and `optional: true`
-gives the act its OPTIONAL badge:
+The heading of an act is an entry with `act` and without a task. `optional:
+true` marks the act as optional:
 
 ```js
 { act: "IV — divergence and a real conflict" },
 { act: "X — optional: working with a remote", optional: true },
 ```
 
-Steps are numbered automatically, so inserting one renumbers the rest. An act's
-fold count is the number of steps between its divider and the next, so moving a
-step across a divider updates both counts. A reader's ticked steps are
-remembered by the step *title*, so you can reorder steps freely, but
-**renaming** one loses its tick in progress files people have already saved.
+The page numbers the steps itself, so you can insert or move a step. But do not
+change the *title* of a step without a good reason: every reader loses the tick
+for this step.
 
 ### Checking a change
 
@@ -436,110 +412,117 @@ remembered by the step *title*, so you can reorder steps freely, but
 node tools/check.js
 ```
 
-It needs only node. It boots the engine against a stand-in for the browser and
-checks the data files, the five text marks, the alias chips against
-`examples/gitconfig`, both filters, view switching, the save/load round trip
-and the session the browser keeps. It exits with code 1 if anything fails.
+The script needs only Node.js, and loads the page without a browser. It checks
+the data files, the five marks, the aliases, the filters and the levels. It also
+checks that progress is saved and loaded, and that the numbers of cards and
+steps in this README are right. If something is wrong, it ends with the exit
+code 1. The workflow that publishes the page runs the same script, so a version
+that fails the check is never published.
 
-The deploy workflow runs the same script before publishing, so a change that
-fails it never reaches the hosted page. Running it locally gives you the answer
-sooner.
+To check the layout, the themes or the blurred solutions, open the page in a
+browser.
 
-To check anything visual, such as layout, themes or the blur on lab solutions,
-open the page.
+### Style
 
-### House style for cards
+All cards and steps should read as if one person had written them:
 
-Keep these consistent, since a deck that reads in two voices is harder to
-drill:
+- **Simple English.** Many readers learn git in a second language. Write short
+  sentences with common words, and put one idea into each sentence. Do not use
+  idioms. Write the name of the branch, the commit or the file in place of "it"
+  or "this one".
+- **One question for each card.** If the answer needs two parts, make two cards.
+- **A question from practice.** "You rebased, and the server rejects your push.
+  Why?" is better than "What does `--force-with-lease` do?".
+- **A short answer.** The reasons and the exceptions belong in the pop-up.
+- **Known terms only.** A card uses only terms that an earlier card at the same
+  or a lower level has explained. If there is no such card, the new card
+  explains the term. The same is true for the steps of the lab. If a card needs
+  something from a later stage, it says in one sentence what the reader needs to
+  know now, and names the stage.
+- **A figure with new information.** Show a graph, the states before and after a
+  command, or a table. Do not repeat the answer.
+- **The same symbols everywhere.** `C1` is a commit on `main`, `F1` a commit on
+  a feature branch, `D1` on `dev`, `T1` from a teammate, and `M` is a merge
+  commit. `F1'` is a copy of `F1`. `← main` is beside the commit that `main`
+  points to, and `(HEAD)` is beside the name of the branch that you are on. Draw
+  one picture for each command.
+- **Real output.** Run every command before you write down what it prints.
 
-- Ask one thing per card. If the answer needs "and", it is two cards.
-- Build on what came before. A card may use only terms that an earlier card at
-  its own level has explained, or that it explains itself where the term first
-  appears. The same holds for the lab, whose steps are read in order too.
-- Phrase questions as tasks, or as failures met in practice: "you rebased and
-  push is rejected, why" is better than "what does `--force-with-lease` do".
-- The answer is the short version; the pop-up holds the details.
-- A figure should show a shape: a graph, a before-and-after, a table of what
-  each flag touches. A figure that only repeats the answer is cut.
-- Draw a history the way the details pop-ups do. `C` is a trunk commit, `F`
-  yours, `T` a teammate's, and a prime marks a copy. `← name` sits on the
-  commit a name points at, and `(HEAD)` on the branch HEAD is attached to. Draw
-  one picture per command, `──┐ │ ┘` for a merge, and no line wider than 58
-  columns, since that is what the pop-up shows without a scrollbar.
+**Write in your own words, and draw your own figures.** You may link to all the
+sources, but you may not copy from them:
 
-Write cards in your own words. Linking to a book creates no obligation, but
-copying from it does. Pro Git
-([progit/progit2](https://github.com/progit/progit2)) is CC BY-NC-SA 3.0, which
-cannot be redistributed under this repository's MIT licence, so neither its
-prose nor its diagrams may be adapted into a card. Git from the Bottom Up
-([jwiegley/git-from-the-bottom-up](https://github.com/jwiegley/git-from-the-bottom-up))
-is CC BY 4.0 and would allow it with credit, but every fork would then have to
-carry that credit beside the MIT notice. It is simpler to describe what git does
-and draw the figure yourself. git's manual is GPL-2.0 like the rest
-of git ([git/git](https://github.com/git/git)), so the Pro Git rule holds there
-too: quote what git prints and leave the manual's sentences where they are.
-The licences are in those repositories if you want to check them yourself.
+- *Pro Git* ([progit/progit2](https://github.com/progit/progit2)) has the
+  licence CC BY-NC-SA 3.0. This licence is not compatible with the MIT licence
+  of this repository. So do not copy or change the text or the figures of the
+  book.
+- *Git from the Bottom Up*
+  ([jwiegley/git-from-the-bottom-up](https://github.com/jwiegley/git-from-the-bottom-up))
+  has the licence CC BY 4.0. This licence allows a copy if you name the author.
+  But then every fork would have to name the author too, so do not copy from
+  this book either.
+- git's manual ([git/git](https://github.com/git/git)) has the licence GPL-2.0,
+  and OpenSSH's manual has licences of its own. Do not copy their sentences.
+
+You may quote what git and SSH print.
 
 ---
 
-## Notes for the curious
+## How it works
 
-The data files are scripts because browsers refuse to `fetch` a file from disk
-but will load a script that sits beside the page, so a double-click on
-`index.html` works. The contents are still plain lists of text.
-The repository also has no build step: the committed files are the files the
-browser runs. Edit a file, reload the page. The one exception is
-[`data/version.js`](data/version.js): the repository commits a `dev`
-placeholder, and the deploy workflow rewrites it with the output of
-`git describe --tags`. That is how the hosted page can say *release v0.0.3*, or
-*v0.0.3+* when there are commits after that tag, while a local copy says `dev`.
-The release tag is the only version anyone maintains.
+There is no build step: the browser loads the files as they are in this
+repository. After you change a file, reload the page. The data files are scripts
+for a reason. A browser does not let a page from your disk read other files on
+its own, but the page can load scripts.
 
-To serve the page instead of opening it from disk, any static server works:
+[`js/drill.js`](js/drill.js) has twelve sections, and the comment at its top
+lists them. The cards, the stages and the steps are only in `data/`.
+
+You can also show the page with a small web server:
 
 ```bash
 python3 -m http.server 8000     # then open http://localhost:8000
 ```
 
-`js/drill.js` is organised into twelve commented sections; the header block
-lists them. The engine contains no card, stage or step of its own; they all
-come from `data/`.
+### Publishing a copy
+
+Every web server can show the page. This repository uses GitHub Pages. When
+there is a push to `main`, the workflow
+[`static.yml`](.github/workflows/static.yml) runs `tools/check.js`, writes the
+name of the last release tag into [`data/version.js`](data/version.js), and
+publishes the page. So the published page shows its version, for example
+*release v1.2.0*, or *release v1.2.0+* when there are commits after the tag. To
+publish a fork, choose *Settings → Pages → Source: GitHub Actions* in the fork.
 
 ---
 
 ## Credits
 
-The cards point at two books, both free to read online:
+The cards link to these sources. All of them are free to read:
 
-- **Pro Git**, Chacon & Straub: <https://git-scm.com/book/en/v2>
-- **Git from the Bottom Up**, John Wiegley: <https://jwiegley.github.io/git-from-the-bottom-up/>
+- **Pro Git** by Scott Chacon and Ben Straub: <https://git-scm.com/book/en/v2>
+- **Git from the Bottom Up** by John Wiegley:
+  <https://jwiegley.github.io/git-from-the-bottom-up/>
+- **git's manual**: <https://git-scm.com/docs>
+- **OpenSSH's manual**: <https://man.openbsd.org/ssh>
 
-For features newer than both books, a few cards link to git's manual:
-<https://git-scm.com/docs>.
+Read the books to learn git, and use the cards to find out what you remember. No
+text and no figure in this repository is copied from these sources.
 
-Use the deck to find out what you have retained from the books, and the books to
-learn it. The links are a bibliography: no text or figure from any of these
-sources is reproduced here.
+Many answers on Stack Overflow explain git with a small graph that is drawn
+again after every command, for example [this answer about
+rebase](https://stackoverflow.com/questions/44795166/git-rebase-strange-behavior).
+The drawings in the pop-ups follow this idea. Thank you to everyone who has
+explained git in this way. The examples in the drawings are new.
 
-The commit graphs drawn step by step in the details pop-up use a style common in
-git answers on Stack Overflow: the graph is redrawn after every command, with
-each branch name next to the commit it points at. [This answer on
-rebase](https://stackoverflow.com/questions/44795166/git-rebase-strange-behavior)
-is a good example. Many Stack Overflow contributors have explained git this way
-for years, and their answers inspired the drawings in this deck. A hat tip to
-all of them. The histories drawn here are the deck's own.
-
-The author built this repository to learn the git basics it drills, and
-vibe-coded it with Claude, as the commit trailers show. Every output a lab step
-quotes was reproduced against a real git before it was committed. The outputs
-quoted on cards were checked by hand, which is less reliable, so please report
-any that look wrong.
+The author built this repository to learn the basics of git, and vibe-coded it
+with Claude. The commit messages say so too. Every output in a lab step comes
+from a real run of git. The outputs on the cards were checked by hand, so
+mistakes are possible. If you find one, please open an issue.
 
 ---
 
 ## License
 
-MIT, see [LICENSE](LICENSE). You can use and adapt it for any purpose,
-commercial included, as long as every copy keeps the copyright notice and the
-licence text.
+MIT, see [LICENSE](LICENSE). You can use and change git drill for any purpose,
+including a commercial one. Every copy must keep the copyright notice and the
+text of the licence.

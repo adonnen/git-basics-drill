@@ -1,194 +1,201 @@
 # =============================================================================
-# Example git configuration: the aliases and settings the deck refers to.
+# Example git configuration: the aliases and settings that the cards mention.
 #
-# Nothing here is required to use git drill. It is the config the cards keep
-# pointing at, collected in one place so you can try it without retyping it.
+# You do not need this file to use git drill. It has the aliases and settings in
+# one place, so that you can try them without typing them.
 #
-# Every line has its own explanation. Read the comment before you paste the
-# line, so that nothing in your config surprises you later.
+# Every line has a comment that explains it. Read the comment before you copy
+# the line.
 #
-# HOW TO USE
-#   Open your own config and paste in the parts you want:
+# HOW TO USE IT
+#   Open your own configuration, and copy the parts that you want into it:
 #
 #       git config --global --edit
 #
-#   That opens the right file on any OS. Paste under the matching [section]
-#   heading, or paste whole sections if you have none yet.
+#   This command opens the right file on every system. Put each line under the
+#   same heading as here, for example [alias]. If your file does not have the
+#   heading yet, copy the heading too.
 #
-#   To try a single alias without editing anything:
+#   To add one alias without an editor:
 #
 #       git config --global alias.lg "log --all --oneline --graph --decorate"
 #
-#   To read back everything that is currently set, and from which file:
+#   To see your settings:
 #
-#       git config --list --show-origin      # the file each setting came from
-#       git config --list --show-scope       # system / global / local instead
-#       git config --global --list           # only your own, ignoring the repo
+#       git config --list --show-origin      # with the file of each setting
+#       git config --list --show-scope       # with system, global or local
+#       git config --global --list           # only your global file
 #
-#   Note that git lower-cases key names when it reads them back, so a setting
-#   you wrote as `excludesFile` prints as `excludesfile`. Both spellings work
-#   on the way in; the mixed case is for you, not for git.
+#   Git prints the names of settings in small letters. So `excludesFile` in this
+#   file becomes `excludesfile` in the output. Git accepts both.
 #
-# Take what you like and leave the rest. Anything you regret is one line to
-# delete. None of this changes your repositories, only how git behaves.
+# You can delete every line again at any time. A line here does not change your
+# repositories. It changes what git does when you run a command.
 # =============================================================================
 
 
 [user]
 
-    # The name and address stamped into every commit you make. Git will not
-    # commit without them, and both are permanent and public the moment you
-    # push, so choose an address you are willing to have scraped.
+    # Git writes this name and this address into every commit that you make. You
+    # cannot change them in a commit without rewriting the commit. After a push
+    # to a public repository, everyone can read them, so choose an address that
+    # everyone is allowed to see.
     name  = Your Name
     email = you@example.com
 
-    # If you want a different address on work repositories, leave the global
-    # one alone and override it inside that repository:
+    # If you want another address in one repository, for example at work, set it
+    # in that repository. The global address does not change:
     #     git -C ~/work/project config user.email you@employer.example
-    # Or set no global address at all and let git refuse to commit until you
-    # have chosen per repository:
+    # You can also leave out the global address. With the next setting, git then
+    # refuses to commit in a repository until you have set an address in it:
     #     git config --global user.useConfigOnly true
 
 
 [alias]
 
-# --- looking at history ------------------------------------------------------
+# --- looking at the history --------------------------------------------------
 
-    # The graph, decorated, across every branch. The one to learn first: you
-    # debug history far faster when you can see its shape.
-    #   --all       every ref, not just the branch you are on: branches, tags,
-    #               remote branches, the stash, and refs other programs keep
-    #   --oneline   one line per commit: short hash and subject
-    #   --graph     the ASCII rails on the left showing branch and merge
-    #   --decorate  the (HEAD -> main, origin/main) labels on the tips
+    # Draw the history of all branches as a graph. Learn this alias first. Many
+    # problems are easier to understand when you see the graph.
+    #   --all       start at every ref. A ref is a name for a commit: your
+    #               branches, the branches of a server, the tags, the stash, and
+    #               refs that other programs create
+    #   --oneline   one line for each commit: the short hash and the subject,
+    #               which is the first line of the message
+    #   --graph     draw lines that connect the commits
+    #   --decorate  print names such as (HEAD -> main, origin/main) beside the
+    #               commits
     lg  = log --all --oneline --graph --decorate
 
-    # The same, but only your current branch. Unmerged work on other branches
-    # does not appear here, because this form leaves out --all.
+    # The same graph, but only for the branch that you are on, because this
+    # alias does not have --all.
     lgb = log --oneline --graph --decorate
 
-    # A richer variant, if you would rather spell the format out than accept
-    # what --oneline gives you. The placeholders, in the order they appear:
-    #   %C(auto)   colour what follows the way git colours it by default
-    #   %h         abbreviated commit hash
-    #   %d         ref names on this commit: (HEAD -> main, tag: v1.0)
-    #   %s         the subject line of the message
-    #   %C(dim)    dim everything after this point
-    #   %cr        committer date, relative: "3 days ago"
-    #   %an        author name
-    #   %C(reset)  back to the terminal's normal colour
-    # Everything else inside the quotes (the space, the parentheses, the
-    # angle brackets) is printed literally.
+    # The graph with more information. The text in quotes says what git prints
+    # for each commit, in this order:
+    #   %C(auto)   git's normal colors for the next parts
+    #   %h         the short hash
+    #   %d         the names that point to the commit: (HEAD -> main, tag: v1.0)
+    #   %s         the subject
+    #   %C(dim)    pale text for the next parts
+    #   %cr        the age of the commit: "3 days ago"
+    #   %an        the name of the author
+    #   %C(reset)  the normal color of the terminal
+    # Git prints the other characters, such as spaces and brackets, as they are.
     lgv = log --graph --all --pretty=format:'%C(auto)%h%d %s %C(dim)(%cr) <%an>%C(reset)'
 
-    # The same format with the date and author dropped, for when the terminal
-    # is narrow or the graph is wide.
+    # The same without the age and the author, for a narrow terminal.
     lgs = log --graph --all --pretty=format:'%C(auto)%h%d %s'
 
-    # The same format restricted to the branches you care about. Naming refs
-    # explicitly is the middle ground between one branch and all of them; add
-    # or remove names to match how your repositories are laid out.
+    # The same as lgv, but only for main, dev and the branch that you are on.
+    # Replace the names with your own branches. If a branch does not exist, git
+    # stops with an error.
     lgw = log --graph --pretty=format:'%C(auto)%h%d %s %C(dim)(%cr) <%an>%C(reset)' main dev HEAD
 
-    # Branch tips and tags only, interiors dropped. On a repository with
-    # thousands of commits this is the "shape of the project" view.
-    #   --simplify-by-decoration  keep a commit only if a ref points at it
+    # Only the commits that a branch or a tag points to. Use it to get an
+    # overview of a repository with thousands of commits.
+    #   --simplify-by-decoration  leave out the commits without a name. Git can
+    #                             keep a few of them to connect the commits that
+    #                             have a name
     skel = log --graph --simplify-by-decoration --oneline --all
 
-    # A busy trunk read as a list of merges, one entry each.
-    # Replace `main` with whichever branch you integrate into.
-    #   --first-parent  at each merge follow only the branch being merged
-    #                   into, so the feature's internal commits stay hidden
+    # The history of main as a short list: one line for each merged branch,
+    # without the commits inside it, and one line for each commit that someone
+    # made on main itself. Replace main with the branch that you merge into.
+    #   --first-parent  follow only the first parent of each merge commit
     landed = log --first-parent main --oneline
 
-    # With a dev/main pair, one list per trunk. landed-main is landed under a
-    # name that says which trunk it reads.
+    # For a project with the branches main and dev: the same list for each of
+    # them. landed-main does the same as landed.
     landed-main = log --first-parent main --oneline
     landed-dev  = log --first-parent dev --oneline
 
-    # Status without the tutorial.
-    #   -s  short format: two columns of status letters, one line per path
-    #   -b  keep the branch and tracking line at the top, which -s drops
+    # A short status.
+    #   -s  one line for each changed or new file, with two letters for its
+    #       state
+    #   -b  also print your branch, and how many commits it is ahead of the
+    #       server's branch or behind it
     s = status -sb
 
-    # The last commit, with which files it touched.
-    #   -1     stop after one commit
-    #   HEAD   start from where you are
-    #   --stat a per-file summary of insertions and deletions
+    # The last commit, and the files that it changed.
+    #   -1      print only one commit
+    #   HEAD    start at your current commit
+    #   --stat  list each changed file with its number of changed lines
     last = log -1 HEAD --stat
 
-    # Word-level diff instead of line-level. Better for prose and docs, where
-    # a one-word change otherwise reports the whole paragraph as rewritten.
+    # Show the changed words. A normal diff shows the whole line when only one
+    # word has changed, so this alias is better for long lines of text.
     wdiff = diff --word-diff=color
 
-    # The full history of one line in one file.
-    #   git blame-line 42 src/runner.py
-    # The `!` makes git run this through the shell, and the function wrapper
-    # exists because git appends your arguments to the end of an alias. A
-    # function lets you use them in the middle.
-    #   -L <start>,<end>:<file>   trace that line range through history
+    # The history of one line in one file:
+    #     git blame-line 42 src/runner.py
+    # The ! means that your shell runs this alias. Git puts your arguments at
+    # the end of an alias. The function f takes them from there, so the alias
+    # can put them where git log needs them.
+    #   -L <start>,<end>:<file>  follow these lines through the history
     blame-line = "!f() { git log -L $1,$1:$2; }; f"
 
 
 # --- staging and committing --------------------------------------------------
 
-    # What the next commit will contain: the changes in the index compared with
-    # the last commit. Reading `git staged` before each commit is a quick way to
-    # keep a commit to what you meant.
+    # The changes that your next commit will contain: the index compared with
+    # your last commit. Read them before each commit.
     staged   = diff --cached
 
-    # What the next commit would leave out: the changes in your working tree
-    # that are not in the index. Plain `git diff`, with a name that says which
-    # half you are looking at.
+    # The changes that your next commit will not contain: your files compared
+    # with the index. Untracked files are not in this list.
     unstaged = diff
 
-    # Fold a forgotten file into the last commit, keeping its message.
-    # Stage the file and run this, and you need no "fix typo" commit.
-    #   --amend    replace the last commit instead of adding one
-    #   --no-edit  reuse its message rather than opening the editor
-    # Only for commits you have not pushed: it rewrites history.
+    # Add the staged changes to your last commit, for example when you forgot a
+    # file.
+    #   --amend    replace the last commit
+    #   --no-edit  keep the message, and do not open the editor
+    # Your last commit gets a new hash, so use this alias only for a commit that
+    # you have not pushed.
     fixit = commit --amend --no-edit
 
-    # Mark a fix for an OLDER commit now; fold it in later with `cleanup`.
-    #   git fixup <hash-of-the-commit-it-belongs-to>
-    # This writes a commit whose subject is `fixup! <that commit's subject>`,
-    # which is the marker the rebase below looks for.
+    # Commit a correction for an older commit:
+    #     git fixup <hash of the older commit>
+    # The new commit gets the message "fixup! <subject of the older commit>".
+    # The next alias, cleanup, needs this message.
     fixup = commit --fixup
 
-    # Use those markers: git reorders and squashes them for you.
-    # Change `main` to whichever branch you branched from.
-    #   -i           interactive rebase, so you see the todo list first
-    #   --autosquash move each fixup! next to its target and mark it squashed
+    # Combine each fixup! commit with the commit that it corrects. Replace main
+    # with the branch that your branch started from.
+    #   -i            show you the list of the commits before the rebase starts
+    #   --autosquash  move each fixup! commit to the right place in the list
     cleanup = rebase -i --autosquash main
 
 
 # --- branches ----------------------------------------------------------------
 
-    # Your branches, most recently worked on first. Answers "what was I doing
-    # last week" without opening a tracker.
-    #   --sort=-committerdate   newest commit first; the minus reverses it
-    #   %(HEAD)                 an asterisk on the branch you are on
-    #   %(refname:short)        the branch name without refs/heads/
-    #   %(committerdate:relative)  "4 days ago", with no timestamp
-    #   %(color:...)/%(color:reset) open and close a colour; close every one
+    # Your branches. The branch with the newest commit comes first, so you see
+    # what you worked on last week.
+    #   --sort=-committerdate      the newest first, because of the minus
+    #   %(HEAD)                    a * beside the branch that you are on
+    #   %(refname:short)           the name of the branch
+    #   %(committerdate:relative)  the age of its newest commit: "4 days ago"
+    #   %(color:...)               a color for the next parts, until
+    #                              %(color:reset)
     recent = branch --sort=-committerdate --format='%(HEAD) %(color:yellow)%(refname:short)%(color:reset) - %(color:dim)%(committerdate:relative)%(color:reset)'
 
-    # What your current branch adds that the trunk does not: what a reviewer reads.
-    # `main..HEAD` means "reachable from HEAD, not reachable from main".
+    # The commits that your branch has and main does not. A reviewer of your
+    # branch reads these commits.
     ahead = log main..HEAD --oneline
 
-    # With a dev/main pair, the same question asked of each trunk. ahead-dev
-    # is the review set for a branch cut from dev; ahead-main also counts what
-    # dev holds that main does not have yet.
+    # For a project with the branches main and dev: one alias compares your
+    # branch with main, and the other with dev. If your branch started from dev,
+    # use ahead-dev, because ahead-main also lists the commits of dev that main
+    # does not have yet.
     ahead-main = log main..HEAD --oneline
     ahead-dev  = log dev..HEAD --oneline
 
-    # The first commit this branch added: the oldest line of `ahead`, since
-    # log prints newest first and tail keeps the last line. On main that range
-    # is empty, so the alias prints the root commit, the only one with no
-    # parent (--max-parents=0). A fresh branch with no commits of its own
-    # prints nothing. Replace `main` in both places if your trunk is named
-    # something else.
+    # The first commit that your branch has and main does not. git log prints
+    # the newest commit first, and tail -1 takes the last line. If your branch
+    # does not have a commit of its own yet, the alias prints nothing. On main,
+    # it prints the root commit, the first commit of the repository, which has
+    # no parent (--max-parents=0). If your main branch has another name, replace
+    # `main` in both places.
     first = "!f() { \
         if [ \"$(git symbolic-ref --short -q HEAD)\" = main ]; then \
             git log --oneline --max-parents=0 HEAD; \
@@ -197,79 +204,85 @@
         fi \
     }; f"
 
-    # Everything queued for the next release, if you use a dev/main pair.
+    # For a project with the branches main and dev: the commits on dev that the
+    # next release will bring to main.
     pending = log main..dev --oneline
 
-    # The same list, under a name that says what it is queued for.
+    # The same list with a longer name.
     pending-release = log main..dev --oneline
 
-    # Delete every local branch already merged into main.
-    #   --merged main   list only branches whose tip is an ancestor of main
-    #   grep -v -E      drop the lines you never want to feed to the delete:
-    #                   `^\*` is the branch you are on, then main and dev
-    #   xargs -r        run the delete once with the surviving names; -r
-    #                   suppresses the run entirely when nothing survived
-    #   branch -d       refuse to delete anything unmerged, so the grep is only
-    #                   a convenience
-    # Run it occasionally to stay tidy.
-    merged-clean = "!git branch --merged main | grep -v -E '^\\*|main|dev' | xargs -r git branch -d"
+    # Delete all your branches that are merged into main. Switch to main first.
+    #   --merged main  list the branches whose commits are all in main
+    #   grep -v -E     leave out the branch that you are on (the line with a *),
+    #                  a branch in another worktree (+), and every branch with
+    #                  main or dev in its name
+    #   xargs -r       give the names to git branch -d. If there is no name, run
+    #                  nothing
+    #   branch -d      refuse to delete a branch that is not merged. Git
+    #                  compares the branch with its upstream. Without an
+    #                  upstream, git uses the branch that you are on
+    merged-clean = "!git branch --merged main | grep -v -E '^[*+]|main|dev' | xargs -r git branch -d"
 
-    # Force your local trunk branches to match the remote, discarding any
-    # local commits on them. Useful when main and dev are read-only to
-    # you and drift only through pulls; dangerous everywhere else.
-    #   fetch --all --prune  update every remote, drop deleted branch refs
-    #   branch -f <a> <b>    move branch <a> to point at <b>, no questions
-    # Two things to know before you paste this:
-    #   - `branch -f` refuses to move the branch you currently have checked
-    #     out, so run it from a feature branch, not from main.
-    #   - any commit on local main or dev that you have not pushed is gone,
-    #     recoverable only through the reflog.
+    # Move your main and your dev to the commits that they have on the server.
+    # Use this only if you never commit on these two branches yourself.
+    #   fetch --all --prune  update your records of the branches on all servers
+    #   branch -f <a> <b>    move the branch <a> to <b>, without a question
+    # Two things to know before you copy this alias:
+    #   - If you are on main or dev, git cannot move this branch, and the alias
+    #     stops with an error. So switch to another branch first.
+    #   - If you have commits on main or dev that you have not pushed, no branch
+    #     points to them afterwards. You can only find them in the reflog.
     sync = "!git fetch --all --prune && git branch -f main origin/main && git branch -f dev origin/dev"
 
-    # A force-push with a check. It refuses if the remote branch moved since
-    # your last fetch; plain --force does not check. Prefer this to --force, and
-    # see push.useForceIfIncludes below for the second half of the check.
+    # A push with force that first compares the server's branch with your record
+    # of it. If someone has pushed since your last fetch, git refuses to push. A
+    # normal --force does not compare anything. The setting
+    # push.useForceIfIncludes below adds a second check.
     pushf = push --force-with-lease
 
 
 # --- submodules --------------------------------------------------------------
 
-    # Clone or update every submodule to the commit the parent records.
-    #   --init       set up submodules that have never been checked out
-    #   --recursive  do the same inside submodules of submodules
-    # The command to run after a fresh clone that lacked --recurse-submodules.
+    # A submodule is a repository inside another repository. The outer
+    # repository saves one commit for each submodule, and this alias checks out
+    # these commits. Run it after a clone without --recurse-submodules.
+    #   --init       also get the submodules that you do not have yet
+    #   --recursive  do the same for submodules inside submodules
     sub-sync = submodule update --init --recursive
 
-    # A short status inside each submodule, so you can see which of them you
-    # have left dirty. `foreach` runs the command once per submodule, from
-    # that submodule's own root.
+    # A short status for each submodule, so you see where you have uncommitted
+    # changes. foreach runs the command once in each submodule.
     sub-status = submodule foreach --recursive 'git status -sb'
 
-    # Pull each submodule's own default branch. Note this moves them off the
-    # commit the parent records, which is a change the parent must then commit.
-    # That is the intent here.
+    # Run git pull in each submodule. This works only when each submodule is on
+    # a branch. After a clone, a submodule is on a commit and not on a branch,
+    # so switch to a branch in each of them first. After the pull, a submodule
+    # can be on a newer commit than the outer repository has saved. Commit this
+    # change in the outer repository if you want to keep it.
     sub-pull = submodule foreach --recursive 'git pull'
 
-    # Run any command in every submodule:
-    #   git sub-each 'git log -1 --oneline'
-    # Same function trick as blame-line above: git appends arguments to the
-    # end of an alias, and "$1" needs to sit inside the quotes.
+    # Run a command of your choice in each submodule:
+    #     git sub-each 'git log -1 --oneline'
+    # The function f is there for the same reason as in blame-line.
     sub-each = "!f() { git submodule foreach --recursive \"$1\"; }; f"
 
 
-# --- destructive, with a guard -----------------------------------------------
+# --- commands that delete ----------------------------------------------------
 
-    # Show exactly what a full reset would destroy, without destroying it.
-    # Run this first, every time.
-    #   diff --stat  tracked files with uncommitted changes
-    #   clean -nd    -n dry run, -d include directories: what would be removed
-    nuke-preview = "!echo '── tracked changes that would be reset ──' && git diff --stat && echo '── untracked files that would be removed ──' && git clean -nd"
+    # Show what `git nuke` would delete, and delete nothing. Run this every time
+    # before `git nuke`.
+    #   diff HEAD --stat  the files with uncommitted changes, staged or not
+    #   clean -nd         the untracked files and directories. -n means: only
+    #                     print them
+    nuke-preview = "!echo '── tracked changes that would be reset ──' && git diff HEAD --stat && echo '── untracked files that would be removed ──' && git clean -nd"
 
-    # Working tree back to HEAD, untracked files gone. Asks first, because
-    # neither half can be recovered: git never stored uncommitted work, so no
-    # reflog can return it.
-    #   reset --hard HEAD  discard changes to tracked files
-    #   clean -fd          -f actually delete, -d directories too
+    # Make all tracked files the same as in your last commit, and delete the
+    # untracked files, but not the ignored files. The alias asks you first,
+    # because you usually cannot get the deleted changes and files back: you
+    # have never committed them.
+    #   reset --hard HEAD  delete the uncommitted changes
+    #   clean -fd          delete the untracked files. Git deletes them only
+    #                      with -f (force), and directories only with -d
     nuke = "!f() { \
         echo 'This discards ALL uncommitted changes AND untracked files.'; \
         printf 'Are you sure? (y/N) '; \
@@ -282,164 +295,169 @@
     }; f"
 
 
-# --- housekeeping ------------------------------------------------------------
+# --- other -------------------------------------------------------------------
 
-    # List these aliases again when you have forgotten what you named
-    # something. The regexp anchors at `alias.` so nothing else matches.
+    # List all your aliases.
     aliases = config --get-regexp ^alias\\.
 
 
 # =============================================================================
 # SETTINGS
-# The aliases above save typing. The settings change how git behaves.
+# The aliases above are shorter names for commands. The settings below change
+# what git's own commands do.
 # =============================================================================
 
 [init]
-    # Name the first branch of every new repository `main`. Affects only
-    # repositories created from now on; existing ones keep whatever they have.
+    # The name of the first branch in every new repository. The repositories
+    # that you already have do not change.
     defaultBranch = main
 
 [pull]
-    # Replay your local commits on top of what arrives, instead of building a
-    # merge commit for every pull. Keeps history readable on a shared trunk.
-    # `merges` also keeps a merge commit you made and have not pushed yet;
-    # `true` drops it with no warning. Where a server accepts straight history
-    # only, set `true` in that one repository:
+    # When you pull, put your own commits after the new commits from the server.
+    # So git does not make a merge commit for each pull. If there is a merge
+    # commit among your own commits, `merges` makes this merge again. But `true`
+    # leaves the merge out, without a warning. If a server accepts only a
+    # straight history, set `true` in that one repository:
     #     git config pull.rebase true
     rebase = merges
 
 [rebase]
-    # Start a rebase even with a dirty working tree: git stashes your changes,
-    # rebases, and puts them back. One less interruption.
+    # Allow a rebase when you have uncommitted changes. Git stashes the changes,
+    # runs the rebase, and brings the changes back.
     autoStash = true
 
-    # Recognise `fixup!` and `squash!` markers automatically, so `git fixup`
-    # above needs no manual reordering in the todo list.
+    # Use --autosquash in every interactive rebase. Then git moves the commits
+    # that `git fixup` made (see above) to the right place in the list.
     autoSquash = true
 
 [merge]
-    # Write the common ancestor into every conflict, between ||||||| and
-    # =======, instead of showing only the two sides. Two versions of a line
-    # do not tell you which side changed. The ancestor does, and without it you
-    # can undo somebody's fix without noticing. It also removes the parts both
-    # sides changed identically from the conflict, so only the real disagreement
-    # is left between the markers. Needs git 2.35 or newer; older versions
-    # understand `diff3`, which is the same idea without the tidying.
+    # In a conflict, also show the old text, as it was before both sides changed
+    # it. The old text is between ||||||| and =======. With only the two new
+    # versions, you do not see which side has changed what, and you can delete
+    # someone's correction by mistake. If both sides start or end with the same
+    # lines, `zdiff3` moves these lines out of the conflict. It needs git 2.35
+    # or newer. On an older git, use `diff3`, which leaves the lines in the
+    # conflict.
     conflictStyle = zdiff3
 
-    # Which program `git mergetool` opens. Ask your own machine what it has with
-    # `git mergetool --tool-help`, since the list depends on what is installed.
-    # Left commented because the answer is personal:
+    # The program that `git mergetool` opens. `git mergetool --tool-help` lists
+    # the programs that you can use on your computer. Choose one, and delete the
+    # # in front of it:
     #   tool = vscode
-    #   tool = opendiff        # FileMerge, ships with Xcode
+    #   tool = opendiff        # FileMerge, a part of Xcode
     #   tool = vimdiff
 
 [mergetool]
-    # Do not leave a `.orig` copy of every file the merge tool touched.
+    # After `git mergetool`, do not keep a copy of the file with the conflict.
+    # The name of this copy ends with `.orig`.
     keepBackup = false
 
 [rerere]
-    # rerere stands for "reuse recorded resolution". Git stores your fix for a
-    # conflict and uses it when that exact conflict appears again, which helps
-    # when you rebase onto a moving trunk many times.
+    # rerere means "reuse recorded resolution". Git saves how you resolved a
+    # conflict. When the same conflict comes again, git resolves it in the same
+    # way. You only check the file and stage it. This helps when you rebase a
+    # branch many times.
     enabled = true
 
 [fetch]
-    # Forget `origin/...` names when their branch is deleted on the server.
-    # Without this, `git branch -r` fills with the names of deleted branches.
+    # At every fetch, delete your records of branches that the server does not
+    # have any more. Without this setting, `git branch -r` lists more and more
+    # old branches.
     prune = true
 
 [push]
-    # Pushing a new branch creates and links its upstream instead of failing
-    # with "no upstream branch". This saves a step if you make one branch per
-    # task. Needs git 2.37 or newer.
-    #
-    # Without it you have to say so once per branch:
+    # The first push of a new branch also sets the upstream of the branch, which
+    # is the branch on the server that push and pull then use. Without this
+    # setting, the push stops with "no upstream branch", and you have to type
+    # one of these commands once for each branch:
     #     git push --set-upstream origin <branch>
-    #     git push -u origin HEAD          # same thing, no name to retype
+    #     git push -u origin HEAD          # the same, without the branch name
+    # Needs git 2.37 or newer.
     autoSetupRemote = true
 
-    # Strengthen --force-with-lease: refuse the push unless the server's commit
-    # has been part of your local branch, which git checks in the branch's
-    # reflog. This closes a gap: a fetch that runs in the background, in an
-    # editor or a shell prompt, moves your remote-tracking branch and lets the
-    # lease pass even though that commit is not in your branch.
+    # A second check for --force-with-lease. That option compares the server's
+    # branch only with your record of it, for example with origin/main. If a
+    # program such as your editor fetches in the background, it updates this
+    # record. Then --force-with-lease finds no difference, although you have
+    # never looked at the new commits. With this setting, git also checks in the
+    # reflog of your branch that the server's commit was in your branch before.
+    # If not, git refuses the push.
     #
-    # It has no effect on plain `git push --force`, or on
-    # `--force-with-lease=<ref>:<expect>`, where you name the expected commit
-    # yourself. So keep the habit as well as the setting: push with the `pushf`
-    # alias above.
+    # The setting has no effect on a normal --force, or when you name the
+    # expected commit yourself with --force-with-lease=<ref>:<expect>. So use
+    # the alias `pushf` above for every push with force.
     useForceIfIncludes = true
 
 [diff]
-    # A different way of working out a diff. It tends to put hunk boundaries
-    # where a person would, while the default (myers) can produce diffs that mix
-    # the end of one function with the start of the next.
+    # Another way to calculate a diff. In many cases, the result is easier to
+    # read than with the default, `myers`. For example, it less often mixes the
+    # end of one function with the start of the next function.
     algorithm = histogram
 
-    # Colour lines that moved rather than showing them as a deletion here and
-    # an addition there. This is the setting that detects moved code; the
-    # algorithm above does not. Off by default, so uncomment to try it:
+    # Give lines that were only moved a color of their own. This setting is off
+    # by default. To try it, delete the # in front of it:
     #   colorMoved = zebra
 
 [color]
-    # Colour when the output is a terminal, and no colour when it is piped
-    # into a file or another program. `auto` has been the default since git
-    # 1.8.4. Set it explicitly if you inherited a config that turned it off.
+    # Print colors in a terminal, but not when the output goes into a file or
+    # into another program. This is the default. Set it only if your
+    # configuration has switched the colors off.
     ui = auto
 
 [core]
-    # What comes from your machine, such as OS metadata and editor swap files,
-    # belongs in one global ignore file, so no project needs its own entry.
-    # Create it first:
+    # A file with patterns for files that git ignores in all your repositories.
+    # Use it for files that your computer creates, such as the backup files of
+    # your editor. Create the file first:
     #   printf '.DS_Store\n._*\n*.swp\n.idea/\n' >> ~/.gitignore_global
     excludesFile = ~/.gitignore_global
 
 
 # =============================================================================
 # IF YOU USE SUBMODULES
-# Uncomment these. They prevent the three classic submodule failures: pulling
-# without updating them, committing a parent that points at a submodule commit
-# nobody else has, and a clean-looking status hiding dirty submodules.
-# The aliases under "submodules" above cover the manual half of the same job.
+# Delete the "# " in front of these lines. They prevent three common problems:
+# you pull, but your submodules stay on the old commits; you push the outer
+# repository, but not the commits of a submodule that it needs; and git status
+# does not say what has changed in a submodule. See also the aliases for
+# submodules above.
 # =============================================================================
 
 # [submodule]
-#     # Make --recurse-submodules the default for the commands that accept it,
-#     # so checkout and pull move your submodules to the commit the parent
-#     # records instead of leaving them where they were.
+#     # Commands such as pull and checkout also update the submodules to the
+#     # commits that the outer repository has saved.
 #     recurse = true
 
 # [push]
-#     # Refuse to push a parent whose recorded submodule commits are not on the
-#     # submodule's own remote. Without it you can push a parent that nobody
-#     # else can check out. `on-demand` pushes them for you instead of
-#     # refusing; `check` is the conservative choice.
+#     # Refuse to push the outer repository when the server of a submodule does
+#     # not have the saved commit of the submodule yet. Without this setting,
+#     # other people can get an outer repository that they cannot use. With
+#     # `on-demand`, git does not refuse, and pushes these commits for you.
 #     recurseSubmodules = check
 
 # [status]
-#     # Add a line to `git status` for each submodule that has drifted from the
-#     # commit the parent records, which the default output leaves out.
+#     # git status lists the new commits of each submodule that is on another
+#     # commit than the outer repository has saved.
 #     submoduleSummary = true
 
 # [diff]
-#     # Show a submodule's change as the list of commits between the old and
-#     # new pointer. The default shows only the two hashes.
+#     # git diff shows a change of a submodule as a list of commits. The default
+#     # shows only the old hash and the new hash.
 #     submodule = log
 
 
 # =============================================================================
-# WRITTEN BY OTHER PROGRAMS
-# Some tools append their own sections. Recognise them so you do not mistake
-# them for something you chose. Do not write them by hand: run the tool.
+# SECTIONS FROM OTHER PROGRAMS
+# Some programs write sections of their own into your configuration. Do not
+# write or change them yourself. If a section is wrong or missing, run the
+# program again.
 # =============================================================================
 
 # [filter "lfs"]
-#     # Git Large File Storage, added by `git lfs install`. The four lines
-#     # hook LFS into git's clean/smudge filter so that large files are
-#     # replaced by pointers on the way into the object database and fetched
-#     # back on checkout. `required = true` makes a failure in the filter an
-#     # error rather than a silent pass-through of the pointer text.
+#     # Git Large File Storage (LFS). `git lfs install` writes these four lines.
+#     # You choose the files for LFS with `git lfs track`. When you commit one
+#     # of them, git saves only a small text file in its place, and LFS stores
+#     # the file itself somewhere else. When you check out the file, LFS brings
+#     # it back. `required = true` means that git stops with an error when LFS
+#     # does not work.
 #     required = true
 #     clean    = git-lfs clean -- %f
 #     smudge   = git-lfs smudge -- %f

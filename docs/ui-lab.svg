@@ -26,22 +26,21 @@
   <g filter="url(#rough)">
 
     <text class="head" x="30" y="34">The lab</text>
-    <text class="s" x="30" y="54">steps you run in a real terminal; solutions stay blurred until you ask</text>
+    <text class="s" x="30" y="54">you do the steps in your own terminal, and then compare with the solution</text>
 
-    <!-- act divider. The rule starts well clear of the label, because the
-         sketch font differs between machines and the text grows with it. -->
+    <!-- the heading of an act -->
     <text class="lbl" x="30" y="88">IV — DIVERGENCE AND A REAL CONFLICT</text>
-    <line class="fade" x1="330" y1="84" x2="518" y2="84"/>
-    <text class="mono" x="528" y="88">3/8</text>
+    <line class="fade" x1="330" y1="84" x2="508" y2="84"/>
+    <text class="mono" x="518" y="88">3/12</text>
     <circle class="fill" cx="574" cy="84" r="11"/>
     <path class="thin" d="M569 81 L574 87 L579 81"/>
-    <path class="fade" d="M520 112 C 542 112, 558 104, 566 94"/>
-    <text class="lbl" x="474" y="128">folds the act;</text>
-    <text class="lbl" x="474" y="144">the count stays</text>
+    <path class="fade" d="M548 114 C 560 110, 566 104, 570 98"/>
+    <text class="lbl" x="482" y="130">hides the steps</text>
+    <text class="lbl" x="482" y="146">of this act</text>
 
-    <!-- step card. It stops at 470 to leave the annotations a margin. -->
+    <!-- one step -->
     <rect class="paper" x="30" y="104" width="440" height="200" rx="8"/>
-    <text class="lbl" x="50" y="132">22</text>
+    <text class="lbl" x="50" y="132">25</text>
     <text class="t" x="76" y="132">Trigger the conflict and read it</text>
     <rect class="fill" x="392" y="120" width="14" height="14" rx="2"/>
     <text class="s" x="414" y="132">done</text>
@@ -53,7 +52,7 @@
     <rect class="fill" x="50" y="212" width="120" height="24" rx="3"/>
     <text class="s" x="60" y="228">show solution</text>
 
-    <!-- blurred solution: soft, doubled strokes to read as out of focus -->
+    <!-- the blurred solution -->
     <rect class="fill" x="50" y="246" width="390" height="42" rx="5"/>
     <g opacity="0.42">
       <line class="ink" x1="66" y1="262" x2="290" y2="262"/>
@@ -61,20 +60,18 @@
       <line class="ink" x1="66" y1="276" x2="356" y2="276"/>
       <line class="ink" x1="67" y1="278" x2="357" y2="278"/>
     </g>
-    <path class="fade" d="M502 268 C 490 268, 480 268, 472 268"/>
-    <text class="lbl" x="508" y="264">blurred</text>
-    <text class="lbl" x="508" y="280">until</text>
-    <text class="lbl" x="508" y="296">revealed</text>
+    <path class="fade" d="M488 268 C 480 268, 464 268, 446 268"/>
+    <text class="lbl" x="494" y="264">blurred until</text>
+    <text class="lbl" x="494" y="280">you click it</text>
 
-    <!-- optional act -->
+    <!-- an optional act, with its steps hidden -->
     <text class="s" x="30" y="342">X — WORKING WITH A REMOTE</text>
-    <rect class="fill" x="250" y="328" width="66" height="18" rx="3"/>
-    <text class="s" x="258" y="341">OPTIONAL</text>
-    <line class="fade" x1="330" y1="338" x2="518" y2="338"/>
-    <!-- shown folded: the chevron has turned, and no steps follow it -->
-    <text class="mono" x="528" y="342">6/6</text>
+    <rect class="fill" x="226" y="327" width="88" height="20" rx="3"/>
+    <text class="s" x="236" y="341">OPTIONAL</text>
+    <line class="fade" x1="330" y1="338" x2="508" y2="338"/>
+    <text class="mono" x="518" y="342">18/18</text>
     <circle class="fill" cx="574" cy="338" r="11"/>
     <path class="thin" d="M571 333 L577 338 L571 343"/>
-    <text class="lbl" x="30" y="368">adds a remote, still on your own machine, using a bare repo as the "server"</text>
+    <text class="lbl" x="30" y="370">a finished act: the next time you open the page, its steps are hidden</text>
   </g>
 </svg>
