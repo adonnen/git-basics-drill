@@ -685,8 +685,9 @@ function buildIntro(){
     'which is a computer that keeps the shared copy of a project.</p>' +
     '<p>The files in the lab are a small Python program. You do not need to know Python, ' +
     'because no step runs the program, and you can also use files of your own. Some steps ' +
-    'need a special change, for example two changes that are far apart in one file. Then ' +
-    'the task says so, and the solution explains why.</p>' +
+    'need changes of a special kind, for example two changes that are far apart in one ' +
+    'file. In these steps, the task says so, and the solution explains why. If a task does ' +
+    'not give you the text for a file or a commit message, you can write any text.</p>' +
     '<p>' +
     (level === 'basics'
       ? 'Do act X too, although it is marked optional. There you learn to send your work ' +
