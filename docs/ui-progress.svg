@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 462" width="620" height="462" role="img" aria-label="Sketch of the control block and the progress file">
-  <title>Sketch of the control block and the progress file</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 462" width="620" height="462" role="img" aria-label="Sketch of the switches, the save buttons and the progress file">
+  <title>Sketch of the switches, the save buttons and the progress file</title>
   <defs>
     <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="5" result="n"/>
@@ -26,60 +26,64 @@
   <rect width="620" height="462" fill="#f5f2ea"/>
   <g filter="url(#rough)">
 
-    <text class="head" x="30" y="34">Saving progress, and the theme</text>
+    <text class="head" x="30" y="34">Saving progress</text>
 
-    <text class="s" x="30" y="80">every control sits in one column</text>
+    <text class="s" x="30" y="84">all switches and buttons are</text>
     <text class="s" x="30" y="102">at the top right of the page</text>
-    <path class="fade" d="M212 94 C 260 94, 300 94, 336 94"/>
-    <path class="fade" d="M330 88 L 338 94 L 330 100"/>
+    <path class="fade" d="M212 90 C 260 90, 340 90, 408 90"/>
+    <path class="fade" d="M402 84 L 410 90 L 402 96"/>
 
-    <!-- the two switches, one rectangle, nothing between them -->
-    <rect class="fill" x="430" y="52" width="160" height="52" rx="4"/>
+    <!-- the three switches: view, theme, level -->
+    <rect class="fill" x="430" y="52" width="160" height="78" rx="4"/>
     <rect class="amber" x="430" y="52" width="80" height="26" rx="4"/>
     <rect class="amber" x="430" y="78" width="53" height="26" rx="4"/>
+    <rect class="amber" x="547" y="104" width="43" height="26" rx="4"/>
     <line class="thin" x1="430" y1="78" x2="590" y2="78"/>
+    <line class="thin" x1="430" y1="104" x2="590" y2="104"/>
     <line class="thin" x1="510" y1="52" x2="510" y2="78"/>
     <line class="thin" x1="483" y1="78" x2="483" y2="104"/>
     <line class="thin" x1="537" y1="78" x2="537" y2="104"/>
+    <line class="thin" x1="487" y1="104" x2="487" y2="130"/>
     <text class="t" x="452" y="71">cards</text>
-    <text class="t" x="534" y="71">lab</text>
-    <text class="s" x="440" y="96">auto</text>
-    <text class="s" x="496" y="96">light</text>
-    <text class="s" x="550" y="96">dark</text>
-    <text class="lbl" x="590" y="128" text-anchor="end">views and theme share one border</text>
+    <text class="t" x="538" y="71">lab</text>
+    <text class="s" x="444" y="96">auto</text>
+    <text class="s" x="497" y="96">light</text>
+    <text class="s" x="552" y="96">dark</text>
+    <text class="s" x="440" y="122">basics</text>
+    <text class="s" x="496" y="122">interm.</text>
+    <text class="s" x="560" y="122">all</text>
 
-    <!-- progress files, directly underneath and in a different colour -->
-    <rect class="gbtn" x="268" y="146" width="106" height="26" rx="3"/>
-    <text class="g" x="278" y="163">load progress…</text>
-    <rect class="gbtn" x="380" y="146" width="104" height="26" rx="3"/>
-    <text class="g" x="390" y="163">save progress</text>
-    <rect class="gbtn" x="490" y="146" width="100" height="26" rx="3"/>
+    <!-- the buttons for the progress file -->
+    <rect class="gbtn" x="258" y="146" width="112" height="26" rx="3"/>
+    <text class="g" x="268" y="163">load progress…</text>
+    <rect class="gbtn" x="376" y="146" width="106" height="26" rx="3"/>
+    <text class="g" x="386" y="163">save progress</text>
+    <rect class="gbtn" x="488" y="146" width="102" height="26" rx="3"/>
     <text class="g" x="500" y="163">save as…</text>
-    <text class="glbl" x="590" y="192" text-anchor="end">green; the switches above are amber</text>
-    <text class="lbl" x="590" y="212" text-anchor="end">· git-drill-progress.json</text>
+    <text class="lbl" x="590" y="192" text-anchor="end">· git-drill-progress.json</text>
+    <text class="s" x="590" y="210" text-anchor="end">the name of the file that you use</text>
 
-    <!-- what a session holds, in either store -->
+    <!-- what a session contains, in the browser and in a file -->
     <rect class="paper" x="30" y="240" width="250" height="150" rx="6"/>
-    <text class="t" x="46" y="266">a session holds</text>
+    <text class="t" x="46" y="266">your session, in the browser</text>
     <circle class="green" cx="54" cy="290" r="5"/>
-    <text class="s" x="70" y="294">every card you graded</text>
+    <text class="s" x="70" y="294">the grade of each card</text>
     <circle class="green" cx="54" cy="316" r="5"/>
-    <text class="s" x="70" y="320">every lab step you ticked</text>
+    <text class="s" x="70" y="320">each tick in the lab</text>
     <circle class="green" cx="54" cy="342" r="5"/>
-    <text class="s" x="70" y="346">your theme choice</text>
-    <text class="s" x="46" y="374">the browser keeps it as you go</text>
+    <text class="s" x="70" y="346">the theme and the level</text>
+    <text class="s" x="46" y="374">the browser saves every change</text>
 
     <path class="fade" d="M300 314 C 316 314, 326 314, 340 314"/>
     <path class="fade" d="M334 308 L 342 314 L 334 320"/>
 
     <rect class="paper" x="356" y="240" width="234" height="150" rx="6"/>
-    <text class="t" x="372" y="266">the file carries it</text>
-    <text class="s" x="372" y="292">a folder, a USB stick,</text>
-    <text class="s" x="372" y="314">or committed next to</text>
-    <text class="s" x="372" y="336">your notes</text>
-    <text class="s" x="372" y="366">load it again on any machine</text>
+    <text class="t" x="372" y="266">the same session, in a file</text>
+    <text class="s" x="372" y="294">keep the file as a copy,</text>
+    <text class="s" x="372" y="316">or load it in another browser</text>
+    <text class="s" x="372" y="338">or on another computer</text>
 
-    <text class="lbl" x="30" y="418">Chrome and Edge overwrite the same file each time. Firefox</text>
-    <text class="lbl" x="30" y="440">downloads a fresh copy instead: same file, same result.</text>
+    <text class="lbl" x="30" y="418">Chrome and Edge write to the same file every time.</text>
+    <text class="lbl" x="30" y="438">Firefox and Safari download a new file every time.</text>
   </g>
 </svg>

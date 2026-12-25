@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 438" width="620" height="438" role="img" aria-label="Sketch of the difficulty level switch">
-  <title>Sketch of the difficulty level switch</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 426" width="620" height="426" role="img" aria-label="Sketch of the level switch">
+  <title>Sketch of the level switch</title>
   <defs>
     <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n"/>
@@ -22,84 +22,70 @@
     .mono  { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; fill:#6a6355; }
     .head  { font-size:16px; }
   </style>
-  <rect width="620" height="438" fill="#f5f2ea"/>
+  <rect width="620" height="426" fill="#f5f2ea"/>
   <g filter="url(#rough)">
 
     <text class="head" x="30" y="34">Levels</text>
-    <text class="s" x="30" y="54">one switch, both views: it narrows the deck and the lab together</text>
+    <text class="s" x="30" y="54">one switch for the cards and the lab</text>
 
-    <!-- the switch itself, sitting with view and theme rather than with the
-         card filters: those hide in the lab view, and this must not. -->
+    <!-- the switch -->
     <rect class="fill" x="358" y="18" width="232" height="26" rx="4"/>
     <line class="thin" x1="424" y1="18" x2="424" y2="44"/>
     <line class="thin" x1="530" y1="18" x2="530" y2="44"/>
     <rect class="amber" x="358" y="18" width="66" height="26" rx="4"/>
     <text class="s" x="370" y="36">basics</text>
-    <text class="s" x="436" y="36">intermediate</text>
-    <text class="s" x="548" y="36">all</text>
-    <path class="fade" d="M348 62 C 366 62, 380 54, 388 46"/>
-    <text class="lbl" x="132" y="66">sits beside the view and theme switches, never with the card filters →</text>
+    <text class="s" x="440" y="36">intermediate</text>
+    <text class="s" x="550" y="36">all</text>
+    <text class="lbl" x="590" y="64" text-anchor="end">at the top right of the page</text>
 
-    <!-- cumulative nesting -->
-    <rect class="paper" x="30" y="92" width="342" height="196" rx="8"/>
+    <!-- each level contains the lower levels -->
+    <rect class="paper" x="30" y="92" width="362" height="196" rx="8"/>
     <text class="t" x="46" y="114">all</text>
-    <text class="mono" x="250" y="114">194 cards · 93 steps</text>
+    <text class="mono" x="376" y="114" text-anchor="end">194 cards · 93 steps</text>
 
-    <rect class="fill" x="52" y="126" width="298" height="146" rx="7"/>
+    <rect class="fill" x="52" y="126" width="318" height="146" rx="7"/>
     <text class="t" x="68" y="148">intermediate</text>
-    <text class="mono" x="238" y="148">180 cards · 83 steps</text>
+    <text class="mono" x="354" y="148" text-anchor="end">180 cards · 83 steps</text>
 
-    <rect class="amber" x="74" y="160" width="254" height="96" rx="6"/>
+    <rect class="amber" x="74" y="160" width="274" height="96" rx="6"/>
     <text class="t" x="90" y="182">basics</text>
-    <text class="mono" x="212" y="182">49 cards · 31 steps</text>
+    <text class="mono" x="332" y="182" text-anchor="end">49 cards · 31 steps</text>
     <text class="s" x="90" y="206">init · add · commit · status</text>
     <text class="s" x="90" y="224">branch · merge · rebase</text>
     <text class="s" x="90" y="242">push · pull · one real conflict</text>
 
-    <path class="fade" d="M396 176 C 380 176, 372 176, 334 190"/>
-    <text class="lbl" x="402" y="150">the levels nest.</text>
-    <text class="lbl" x="402" y="168">picking one shows</text>
-    <text class="lbl" x="402" y="186">everything inside it</text>
-    <text class="lbl" x="402" y="204">too, which is what</text>
-    <text class="lbl" x="402" y="222">lets any of the three</text>
-    <text class="lbl" x="402" y="240">stand on its own.</text>
+    <path class="fade" d="M422 190 C 412 190, 408 190, 398 190"/>
+    <text class="lbl" x="428" y="178">each level also has</text>
+    <text class="lbl" x="428" y="194">the cards and steps</text>
+    <text class="lbl" x="428" y="210">of the lower levels</text>
 
-    <!-- what it does to the lab -->
-    <text class="t" x="30" y="326">In the lab, whole acts go quiet</text>
-
+    <!-- the acts of the lab at the level basics -->
+    <text class="t" x="30" y="326">The acts of the lab at the level basics</text>
     <rect class="amber" x="30" y="340" width="30" height="22" rx="3"/>
-    <text class="s" x="40" y="355">I</text>
+    <text class="s" x="45" y="355" text-anchor="middle">I</text>
     <rect class="amber" x="66" y="340" width="34" height="22" rx="3"/>
-    <text class="s" x="76" y="355">II</text>
+    <text class="s" x="83" y="355" text-anchor="middle">II</text>
     <rect class="amber" x="106" y="340" width="38" height="22" rx="3"/>
-    <text class="s" x="116" y="355">III</text>
+    <text class="s" x="125" y="355" text-anchor="middle">III</text>
     <rect class="amber" x="150" y="340" width="36" height="22" rx="3"/>
-    <text class="s" x="160" y="355">IV</text>
+    <text class="s" x="168" y="355" text-anchor="middle">IV</text>
     <rect class="amber" x="192" y="340" width="32" height="22" rx="3"/>
-    <text class="s" x="202" y="355">V</text>
-
-    <!-- VI to IX: struck through, no basics steps survive in any of them -->
+    <text class="s" x="208" y="355" text-anchor="middle">V</text>
     <rect class="fill" x="230" y="340" width="36" height="22" rx="3" opacity="0.45"/>
-    <text class="s" x="240" y="355" opacity="0.45">VI</text>
+    <text class="s" x="248" y="355" text-anchor="middle" opacity="0.45">VI</text>
     <line class="fade" x1="234" y1="351" x2="262" y2="351"/>
     <rect class="fill" x="272" y="340" width="42" height="22" rx="3" opacity="0.45"/>
-    <text class="s" x="280" y="355" opacity="0.45">VII</text>
+    <text class="s" x="293" y="355" text-anchor="middle" opacity="0.45">VII</text>
     <line class="fade" x1="276" y1="351" x2="310" y2="351"/>
-
-    <rect class="fill" x="320" y="340" width="44" height="22" rx="3" opacity="0.45"/>
-    <text class="s" x="330" y="355" opacity="0.45">VIII</text>
-    <line class="fade" x1="324" y1="351" x2="360" y2="351"/>
-
-    <rect class="fill" x="370" y="340" width="34" height="22" rx="3" opacity="0.45"/>
-    <text class="s" x="380" y="355" opacity="0.45">IX</text>
-    <line class="fade" x1="374" y1="351" x2="400" y2="351"/>
-
-    <rect class="amber" x="410" y="340" width="30" height="22" rx="3"/>
-    <text class="s" x="420" y="355">X</text>
-
-    <path class="fade" d="M272 378 C 272 370, 272 368, 272 364"/>
-    <text class="lbl" x="30" y="394">acts VI to IX keep no basics steps, so they are hidden, and the numerals</text>
-    <text class="lbl" x="30" y="410">keep their gaps, which shows the lab is larger than this pass.</text>
-    <text class="s" x="30" y="430">act X stops being optional at basics: the minimum includes pushing and pulling.</text>
+    <rect class="fill" x="320" y="340" width="46" height="22" rx="3" opacity="0.45"/>
+    <text class="s" x="343" y="355" text-anchor="middle" opacity="0.45">VIII</text>
+    <line class="fade" x1="324" y1="351" x2="362" y2="351"/>
+    <rect class="fill" x="372" y="340" width="36" height="22" rx="3" opacity="0.45"/>
+    <text class="s" x="390" y="355" text-anchor="middle" opacity="0.45">IX</text>
+    <line class="fade" x1="376" y1="351" x2="404" y2="351"/>
+    <rect class="amber" x="414" y="340" width="32" height="22" rx="3"/>
+    <text class="s" x="430" y="355" text-anchor="middle">X</text>
+    <text class="lbl" x="30" y="388">acts VI to IX have no basics steps, so the page hides them</text>
+    <text class="lbl" x="30" y="408">act X is marked optional, but do it: there you learn to push and pull</text>
   </g>
 </svg>

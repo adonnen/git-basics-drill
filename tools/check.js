@@ -14,6 +14,7 @@
  *   - a smoke test of the parts most easily broken by an edit: rendering,
  *     stage filtering, keyword search, view switching, and the save/load round
  *     trip including a file written before the lab existed
+ *   - a number in the README or in its sketches that does not match the data
  *
  * Exit code 0 means everything passed; 1 means something failed.
  */
@@ -590,6 +591,41 @@ api.grades.set(5, 'again');
 api.deserialize(JSON.stringify({ app: 'git-drill', version: 1, marks: { kgonestale: 'got' }, lab: [] }));
 check(api.grades.size === 1 && api.el.pStatus.className.includes('err'),
       'a load that matches nothing leaves the session alone');
+
+/* ---------------------------------------------------------------- the README
+   The README and its sketches name a few numbers. They are counted here from
+   the data, so a new card or step cannot make them wrong without a notice. */
+
+console.log('\nREADME');
+
+const upTo = (list, ...levels) => list.filter(item => levels.includes(item.level || 'all')).length;
+const counts = {};
+for (const [name, levels] of [['basics', ['basics']], ['intermediate', ['basics', 'intermediate']],
+                              ['all', ['basics', 'intermediate', 'all']]]) {
+  counts[name] = { cards: upTo(api.DECK, ...levels), steps: upTo(api.LAB_STEPS, ...levels) };
+}
+const actSize = numeral => {
+  const start = api.LAB.findIndex(entry => entry.act && entry.act.startsWith(numeral + ' '));
+  const next  = api.LAB.findIndex((entry, i) => i > start && entry.act);
+  return (next < 0 ? api.LAB.length : next) - start - 1;
+};
+const conflictStep =
+  api.LAB_STEPS.findIndex(step => step.title === 'Trigger the conflict and read it') + 1;
+
+// Every text here has to be in its file. Line breaks count as spaces.
+const expectedTexts = {
+  'README.md': [counts.basics.cards + ' cards and ' + counts.basics.steps + ' steps'],
+  'docs/ui-levels.svg': Object.values(counts).map(n => n.cards + ' cards · ' + n.steps + ' steps'),
+  'docs/ui-lab.svg': ['>' + conflictStep + '<', '/' + actSize('IV') + '<',
+                      '>' + actSize('X') + '/' + actSize('X') + '<']
+};
+for (const [file, texts] of Object.entries(expectedTexts)) {
+  const content = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\s+/g, ' ');
+  const missing = texts.filter(text => !content.includes(text));
+  check(missing.length === 0, missing.length
+    ? file + ' has an old number, it should say: ' + missing.join(' | ')
+    : 'the numbers in ' + file + ' match the data');
+}
 
 /* ------------------------------------------------------------------- end */
 
