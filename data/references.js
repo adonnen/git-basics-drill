@@ -225,7 +225,7 @@ const ALIASES = {
   },
 
   "nuke-preview": {
-    expands: "!echo '── tracked changes that would be reset ──' && git diff --stat && echo '── untracked files that would be removed ──' && git clean -nd",
+    expands: "!echo '── tracked changes that would be reset ──' && git diff HEAD --stat && echo '── untracked files that would be removed ──' && git clean -nd",
     note: "Shows what `git nuke` would delete, and deletes nothing. Run it every time " +
           "before `git nuke`."
   },
